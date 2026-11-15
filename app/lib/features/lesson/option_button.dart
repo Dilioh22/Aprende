@@ -1,0 +1,161 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
+
+enum OptionState { idle, right, wrong, hint, used }
+
+/// Botón de respuesta grande y con relieve (clase `.opt` del prototipo HTML):
+/// `right` hace "pop", `wrong` "shake", `hint` late y `used` queda atenuado.
+class OptionButton extends StatefulWidget {
+  const OptionButton({
+    required this.label,
+    required this.onTap,
+    this.state = OptionState.idle,
+    this.color,
+    this.fontSize = 30,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final OptionState state;
+
+  /// Fondo base en `idle`/`hint`; con color el texto es blanco con sombra.
+  final Color? color;
+  final double fontSize;
+
+  @override
+  State<OptionButton> createState() => _OptionButtonState();
+}
+
+class _OptionButtonState extends State<OptionButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(vsync: this);
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      _play();
+    } else if (MediaQuery.disableAnimationsOf(context)) {
+      _ctrl.stop();
+      _ctrl.value = 0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(OptionButton old) {
+    super.didUpdateWidget(old);
+    if (old.state != widget.state) _play();
+  }
+
+  void _play() {
+    _ctrl.stop();
+    _ctrl.value = 0;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    switch (widget.state) {
+      case OptionState.right:
+        _ctrl.duration = const Duration(milliseconds: 500);
+        unawaited(_ctrl.forward());
+      case OptionState.wrong:
+        _ctrl.duration = const Duration(milliseconds: 450);
+        unawaited(_ctrl.forward());
+      case OptionState.hint:
+        _ctrl.duration = const Duration(milliseconds: 700);
+        unawaited(_ctrl.repeat(count: 3));
+      case OptionState.idle:
+      case OptionState.used:
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final tinted = widget.color != null;
+    final bg = switch (state) {
+      OptionState.right => Tokens.success,
+      OptionState.wrong => Tokens.danger,
+      _ => widget.color ?? Tokens.white,
+    };
+    final light =
+        tinted || state == OptionState.right || state == OptionState.wrong;
+    final fg = light ? Tokens.white : Tokens.ink;
+    final onTap = state == OptionState.used ? null : widget.onTap;
+
+    final button = AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      constraints: const BoxConstraints(
+        minWidth: Tokens.minTouch,
+        minHeight: Tokens.minTouch,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(Tokens.radiusM),
+        boxShadow: const [
+          BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        widget.label,
+        style: TextStyle(
+          fontSize: widget.fontSize,
+          fontWeight: FontWeight.bold,
+          color: fg,
+          shadows: light && tinted
+              ? const [Shadow(color: Colors.black38, offset: Offset(0, 2))]
+              : null,
+        ),
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      label: widget.label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Opacity(
+          opacity: state == OptionState.used ? 0.25 : 1,
+          child: AnimatedBuilder(
+            animation: _ctrl,
+            child: button,
+            builder: (context, child) {
+              final t = _ctrl.value;
+              var scale = 1.0;
+              var dx = 0.0;
+              switch (state) {
+                case OptionState.right:
+                  scale = 1 + 0.22 * sin(pi * t);
+                case OptionState.wrong:
+                  dx = 10 * sin(4 * pi * t) * (1 - t);
+                case OptionState.hint:
+                  scale = 1 + 0.15 * sin(pi * t);
+                case OptionState.idle:
+                case OptionState.used:
+                  break;
+              }
+              return Transform.translate(
+                offset: Offset(dx, 0),
+                child: Transform.scale(scale: scale, child: child),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
