@@ -1,0 +1,124 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/providers.dart';
+import 'package:silabilandia/features/players/players_screen.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  Widget app() {
+    final router = GoRouter(
+      initialLocation: '/players',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('MAPA')),
+        ),
+        GoRoute(path: '/players', builder: (_, _) => const PlayersScreen()),
+      ],
+    );
+    return ProviderScope(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      child: MaterialApp.router(routerConfig: router),
+    );
+  }
+
+  Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      if (finder.evaluate().isNotEmpty) break;
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  Future<void> start(WidgetTester tester, Finder waitFor) async {
+    tester.view
+      ..physicalSize = const Size(800, 1600)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await pumpUntil(tester, waitFor);
+  }
+
+  // Drift deja un Timer(0) al cancelar sus streams; se vacía tras desmontar.
+  Future<void> disposeApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+
+  testWidgets('sin jugadores pide el nombre y crea el jugador', (tester) async {
+    await start(tester, find.text('¡Hola! ¿Cómo te llamas?'));
+    expect(find.text('¡Hola! ¿Cómo te llamas?'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '  Ana ');
+    await tester.tap(find.text('¡Listo!'));
+    await pumpUntil(tester, find.text('MAPA'));
+
+    expect(find.text('MAPA'), findsOneWidget);
+    final rows = await tester.runAsync(() => db.select(db.players).get());
+    expect(rows, hasLength(1));
+    expect(rows!.single.name, 'Ana');
+    expect(rows.single.avatar, 'lalo');
+    await disposeApp(tester);
+  });
+
+  testWidgets('un nombre vacío muestra un aviso y no crea nada', (
+    tester,
+  ) async {
+    await start(tester, find.text('¡Hola! ¿Cómo te llamas?'));
+
+    await tester.tap(find.text('¡Listo!'));
+    await pumpUntil(tester, find.textContaining('Escribe tu nombre'));
+
+    expect(find.textContaining('Escribe tu nombre'), findsOneWidget);
+    expect(find.text('MAPA'), findsNothing);
+    final rows = await tester.runAsync(() => db.select(db.players).get());
+    expect(rows, isEmpty);
+    await disposeApp(tester);
+  });
+
+  testWidgets('se puede elegir otro avatar', (tester) async {
+    await start(tester, find.text('¡Hola! ¿Cómo te llamas?'));
+
+    await tester.enterText(find.byType(TextField), 'Beto');
+    await tester.tap(find.text('🐱'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('¡Listo!'));
+    await pumpUntil(tester, find.text('MAPA'));
+
+    final rows = await tester.runAsync(() => db.select(db.players).get());
+    expect(rows!.single.avatar, 'gato');
+    await disposeApp(tester);
+  });
+
+  testWidgets('con varios jugadores pregunta quién juega', (tester) async {
+    await tester.runAsync(() async {
+      await db.into(db.players).insert(
+            PlayersCompanion.insert(name: 'Ana', avatar: 'lalo'),
+          );
+      await db.into(db.players).insert(
+            PlayersCompanion.insert(name: 'Beto', avatar: 'gato'),
+          );
+    });
+    await start(tester, find.text('¿Quién juega?'));
+
+    expect(find.text('¿Quién juega?'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('Beto'), findsOneWidget);
+
+    await tester.tap(find.text('Beto'));
+    await pumpUntil(tester, find.text('MAPA'));
+    expect(find.text('MAPA'), findsOneWidget);
+    await disposeApp(tester);
+  });
+}
