@@ -368,6 +368,9 @@ class _LearnViewState extends State<LearnView> {
   late final List<_LearnItem> _queue;
   final Set<_LearnItem> _done = {};
   int _ti = 0;
+
+  /// Índice mostrado: solo avanza en `_ask`, junto con el mensaje.
+  int _shown = 0;
   int _errs = 0;
   bool _advancing = false;
   _LearnItem? _wrong;
@@ -378,6 +381,7 @@ class _LearnViewState extends State<LearnView> {
   ActivityContext get _c => widget.ctx;
   _LearnItem? get _target => _ti < _queue.length ? _queue[_ti] : null;
   bool get _finished => _ti >= _queue.length;
+  bool get _shownFinished => _shown >= _queue.length;
 
   @override
   void initState() {
@@ -408,6 +412,7 @@ class _LearnViewState extends State<LearnView> {
   void _ask() {
     setState(() {
       _errs = 0;
+      _shown = _ti;
       _hint = null;
       _advancing = false;
     });
@@ -488,7 +493,7 @@ class _LearnViewState extends State<LearnView> {
 
   @override
   Widget build(BuildContext context) {
-    final target = _target;
+    final target = _shown < _queue.length ? _queue[_shown] : null;
     final level = _c.level;
     final showPreview = target != null && !target.syl;
     final total = _queue.length;
@@ -502,7 +507,7 @@ class _LearnViewState extends State<LearnView> {
             borderRadius: BorderRadius.circular(Tokens.radiusL),
           ),
           child: Text(
-            '✔ $_ti de $total',
+            '✔ $_shown de $total',
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -587,12 +592,12 @@ class _LearnViewState extends State<LearnView> {
         const SizedBox(height: Tokens.s16),
         Opacity(
           key: const Key('practicar-opacity'),
-          opacity: _finished ? 1 : 0.35,
+          opacity: _shownFinished ? 1 : 0.35,
           child: OptionButton(
             label: 'Practicar ▶',
             fontSize: 24,
             color: Tokens.optionColors[3],
-            onTap: _finished ? _c.onDone : null,
+            onTap: _shownFinished ? _c.onDone : null,
           ),
         ),
       ],

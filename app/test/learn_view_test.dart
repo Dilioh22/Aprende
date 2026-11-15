@@ -168,7 +168,7 @@ void main() {
       of: itemFinder(first),
       matching: find.text('✔'),
     ), findsOneWidget);
-    expect(find.textContaining('✔ 1 de'), findsOneWidget);
+    expect(find.textContaining('✔ 0 de'), findsOneWidget);
     expect(speech.spoken.where((s) => s == first.$2).length, 2);
     expect(hud.message, msg1);
     await tester.pump(const Duration(milliseconds: 700));
@@ -332,6 +332,74 @@ void main() {
     await tapItem(tester, w);
     await tapItem(tester, w);
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 1));
+    await unmount(tester);
+  });
+
+  String? previewWord(WidgetTester tester) {
+    final f = find.byType(WordImage);
+    if (f.evaluate().isEmpty) return null;
+    return tester.widget<WordImage>(f).word;
+  }
+
+  testWidgets('la vista previa no salta antes de que llegue el mensaje', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    var checked = 0;
+    for (var i = 0; i < 40 && checked < 4; i++) {
+      final cur = target();
+      final before = previewWord(tester);
+      expect(before, cur.$1 ? isNull : cur.$2);
+      final msg = hud.message;
+      await tapTarget(tester);
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(hud.message, msg);
+      expect(previewWord(tester), before);
+      expect(find.textContaining('✔ ${i + 1} de'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.textContaining('✔ ${i + 1} de'), findsOneWidget);
+      if (hud.message.startsWith('Toca la')) {
+        final nx = target();
+        expect(previewWord(tester), nx.$1 ? isNull : nx.$2);
+      }
+      checked++;
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await unmount(tester);
+  });
+
+  testWidgets('Practicar espera al mensaje final tras el último acierto', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    final total =
+        level.silabas.length + level.palabrasConImagen.take(12).length;
+    for (var i = 0; i < total - 1; i++) {
+      await tapTarget(tester);
+      await advance(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tapTarget(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(hud.message, startsWith('Toca la '));
+    expect(
+      tester
+          .widget<Opacity>(find.byKey(const Key('practicar-opacity')))
+          .opacity,
+      closeTo(0.35, 0.001),
+    );
+    await tester.tap(find.text('Practicar ▶'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(done, 0);
+    await tester.pump(const Duration(milliseconds: 550));
+    expect(hud.message, '¡Muy bien! Ya sabes todo');
+    expect(
+      tester
+          .widget<Opacity>(find.byKey(const Key('practicar-opacity')))
+          .opacity,
+      1,
+    );
     await tester.pump(const Duration(seconds: 1));
     await unmount(tester);
   });
