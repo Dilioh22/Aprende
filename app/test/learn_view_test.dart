@@ -1,0 +1,338 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/speech/speech_service.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/data/book_repository.dart';
+import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/lesson/lesson_hud.dart';
+
+class FakeSpeech implements SpeechService {
+  final List<String> spoken = [];
+
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+
+  @override
+  Future<void> stop() async {}
+}
+
+void main() {
+  late Book book;
+  late FakeSpeech speech;
+  late LessonHud hud;
+  late Level level;
+  late int done;
+  late int mistakes;
+  var last = (false, '');
+
+  setUp(() {
+    speech = FakeSpeech();
+    hud = LessonHud();
+    done = 0;
+    mistakes = 0;
+    last = (false, '');
+  });
+
+  Future<void> pumpLearn(WidgetTester tester, {String levelId = 'm'}) async {
+    book = (await tester.runAsync(
+      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+    ))!;
+    level = book.niveles.firstWhere((l) => l.id == levelId);
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final ctx = ActivityContext(
+      book: book,
+      level: level,
+      speech: speech,
+      hud: hud,
+      onMistake: () => mistakes++,
+      onDone: () => done++,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(child: LearnView(ctx: ctx)),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+
+  /// (esSilaba, texto) del elemento pedido ahora.
+  (bool, String) target() {
+    final m = hud.message;
+    final isSyl = m.startsWith('Toca la sílaba: ');
+    if (isSyl || m.startsWith('Toca la palabra: ')) {
+      last = (isSyl, m.split(': ').last);
+    }
+    return last;
+  }
+
+  Finder itemFinder((bool, String) item) =>
+      find.byKey(Key('${item.$1 ? 'syl' : 'word'}-${item.$2}'));
+
+  Future<void> tapItem(WidgetTester tester, (bool, String) item) async {
+    final f = itemFinder(item);
+    await tester.ensureVisible(f);
+    await tester.tap(f);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  Future<void> tapTarget(WidgetTester tester) async {
+    final (s, t) = target();
+    await tapItem(tester, (s, t));
+  }
+
+  /// Un elemento que NO es el pedido (una sílaba distinta).
+  (bool, String) wrongOne() {
+    final (s, t) = target();
+    final other = level.silabas.firstWhere((x) => !(s && x == t));
+    return (true, other);
+  }
+
+  Future<void> advance(WidgetTester tester) =>
+      tester.pump(const Duration(milliseconds: 950));
+
+  testWidgets('muestra el contador y pide el primer elemento', (tester) async {
+    await pumpLearn(tester);
+    final total = level.silabas.length +
+        level.palabrasConImagen.take(12).length;
+    expect(find.text('✔ 0 de $total'), findsOneWidget);
+    expect(hud.message, startsWith('Toca la '));
+    expect(speech.spoken, hasLength(1));
+    expect(speech.spoken.single, hud.message.split(': ').last);
+    expect(find.text('Practicar ▶'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('una palabra pedida muestra su dibujo; una sílaba no', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    var sawSyl = false;
+    var sawWord = false;
+    for (var i = 0; i < 40 && !(sawSyl && sawWord); i++) {
+      final (s, _) = target();
+      if (s) {
+        sawSyl = true;
+        expect(find.byType(WordImage), findsNothing);
+      } else {
+        sawWord = true;
+        expect(find.byType(WordImage), findsOneWidget);
+      }
+      await tapTarget(tester);
+      await advance(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(sawSyl && sawWord, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('la sílaba del nivel se resalta en rosa dentro de las palabras', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    final rich = find.descendant(
+      of: find.byKey(const Key('word-loma')),
+      matching: find.byType(RichText),
+    );
+    expect(rich, findsOneWidget);
+    final root = tester.widget<RichText>(rich).text;
+    final pieces = <TextSpan>[];
+    root.visitChildren((s) {
+      if (s is TextSpan && s.text != null) pieces.add(s);
+      return true;
+    });
+    final pink = pieces.where((s) => s.style?.color == Tokens.pink).toList();
+    expect(pink.map((s) => s.text), contains('ma'));
+    expect(pink.any((s) => s.text == 'lo'), isFalse);
+    await unmount(tester);
+  });
+
+  testWidgets('acierto marca ✔ y avanza tras 900 ms', (tester) async {
+    await pumpLearn(tester);
+    final first = target();
+    final msg1 = hud.message;
+    await tapTarget(tester);
+    expect(find.descendant(
+      of: itemFinder(first),
+      matching: find.text('✔'),
+    ), findsOneWidget);
+    expect(find.textContaining('✔ 1 de'), findsOneWidget);
+    expect(speech.spoken.where((s) => s == first.$2).length, 2);
+    expect(hud.message, msg1);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(hud.message, msg1);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(hud.message, isNot(msg1));
+    expect(mistakes, 0);
+    await tester.pump(const Duration(seconds: 1));
+    await unmount(tester);
+  });
+
+  testWidgets('fallo marca ✖, dice "no" y cuenta un fallo', (tester) async {
+    await pumpLearn(tester);
+    final w = wrongOne();
+    await tapItem(tester, w);
+    expect(mistakes, 1);
+    expect(speech.spoken, contains('no'));
+    expect(find.descendant(
+      of: itemFinder(w),
+      matching: find.text('✖'),
+    ), findsOneWidget);
+    expect(hud.message, 'Ups, esa no es. Intenta otra vez');
+    expect(find.byKey(const Key('learn-hint')), findsNothing);
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(find.text('✖'), findsNothing);
+    // El objetivo sigue siendo el mismo.
+    expect(find.byKey(const Key('learn-hint')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('tras 2 fallos seguidos late la respuesta correcta', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    final (s, t) = target();
+    final w = wrongOne();
+    await tapItem(tester, w);
+    await tester.pump(const Duration(milliseconds: 750));
+    await tapItem(tester, w);
+    expect(mistakes, 2);
+    expect(hud.message, 'Inténtalo otra vez. Escucha: $t');
+    expect(
+      find.descendant(
+        of: itemFinder((s, t)),
+        matching: find.byKey(const Key('learn-hint')),
+      ),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 750));
+    // Acertar quita la pista y reinicia el contador de fallos.
+    await tapItem(tester, (s, t));
+    await advance(tester);
+    expect(find.byKey(const Key('learn-hint')), findsNothing);
+    final w2 = wrongOne();
+    await tapItem(tester, w2);
+    expect(hud.message, 'Ups, esa no es. Intenta otra vez');
+    expect(find.byKey(const Key('learn-hint')), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await unmount(tester);
+  });
+
+  testWidgets('tocar un hecho repite la voz sin contar fallo', (tester) async {
+    await pumpLearn(tester);
+    final (s, t) = target();
+    await tapItem(tester, (s, t));
+    await advance(tester);
+    await tester.pump(const Duration(seconds: 1));
+    final before = speech.spoken.where((x) => x == t).length;
+    await tapItem(tester, (s, t));
+    expect(speech.spoken.where((x) => x == t).length, before + 1);
+    expect(mistakes, 0);
+    expect(find.text('✖'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await unmount(tester);
+  });
+
+  Future<void> finishAll(WidgetTester tester) async {
+    for (var i = 0; i < 60; i++) {
+      if (hud.message.startsWith('¡Muy bien!')) break;
+      await tapTarget(tester);
+      await advance(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+  }
+
+  testWidgets('Practicar está deshabilitado hasta terminar', (tester) async {
+    await pumpLearn(tester);
+    final opacity = tester.widget<Opacity>(
+      find.byKey(const Key('practicar-opacity')),
+    );
+    expect(opacity.opacity, closeTo(0.35, 0.001));
+    await tester.tap(find.text('Practicar ▶'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(done, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('se habilita al terminar y llama onDone', (tester) async {
+    await pumpLearn(tester);
+    await finishAll(tester);
+    expect(hud.message, '¡Muy bien! Ya sabes todo');
+    expect(speech.spoken, contains('Muy bien'));
+    expect(find.byType(WordImage), findsNothing);
+    final total = level.silabas.length +
+        level.palabrasConImagen.take(12).length;
+    expect(find.text('✔ $total de $total'), findsOneWidget);
+    final opacity = tester.widget<Opacity>(
+      find.byKey(const Key('practicar-opacity')),
+    );
+    expect(opacity.opacity, 1);
+    await tester.ensureVisible(find.text('Practicar ▶'));
+    await tester.tap(find.text('Practicar ▶'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(done, 1);
+    expect(mistakes, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('salir a mitad no deja timers', (tester) async {
+    await pumpLearn(tester);
+    final w = wrongOne();
+    await tapItem(tester, w);
+    await tapTarget(tester);
+    await unmount(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sin overflow a 360x640 con movimiento reducido', (tester) async {
+    book = (await tester.runAsync(
+      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+    ))!;
+    level = book.niveles.firstWhere((l) => l.id == 'm');
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final ctx = ActivityContext(
+      book: book,
+      level: level,
+      speech: speech,
+      hud: hud,
+      onMistake: () => mistakes++,
+      onDone: () => done++,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 640),
+            disableAnimations: true,
+          ),
+          child: Scaffold(
+            body: SingleChildScrollView(child: LearnView(ctx: ctx)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    final w = wrongOne();
+    await tapItem(tester, w);
+    await tapItem(tester, w);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 1));
+    await unmount(tester);
+  });
+}

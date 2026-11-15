@@ -128,11 +128,14 @@ void main() {
 
       if (p == 'Mira y escucha') {
         await tapLabel(tester, 'Seguir ▶');
-      } else if (p.startsWith('Toca la ') || p == '¡Muy bien!') {
+      } else if (p.startsWith('Toca la ') || p.startsWith('¡Muy bien!')) {
         // Aprende: va pidiendo un elemento tras otro.
         var guard = 0;
         while (prompt().startsWith('Toca la ') && guard++ < 30) {
           await tapLabel(tester, prompt().split(': ').last);
+        }
+        if (prompt().startsWith('¡Muy bien!')) {
+          await tapLabel(tester, 'Practicar ▶');
         }
       } else if (p == 'Escucha y toca') {
         await tapLabel(tester, speech.last);
