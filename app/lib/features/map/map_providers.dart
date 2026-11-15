@@ -1,0 +1,30 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/providers.dart';
+
+/// Id del libro que se muestra (el selector de libros llega en la fase 8).
+const currentBookId = 'nacho';
+
+/// Jugador en uso. Devuelve null cuando hay que elegir o crear uno: no hay
+/// jugadores, o hay varios y todavía no se eligió ninguno. Con un único
+/// jugador se usa ese directamente.
+final currentPlayerProvider = FutureProvider<Player?>((ref) async {
+  final repo = ref.watch(playerRepositoryProvider);
+  final activeId = ref.watch(activePlayerIdProvider);
+  if (activeId != null) {
+    final p = await repo.byId(activeId);
+    if (p != null) return p;
+  }
+  final all = await repo.watchAll().first;
+  return all.length == 1 ? all.first : null;
+});
+
+/// Progreso del jugador actual en el libro, indexado por id de nivel.
+final levelProgressProvider =
+    StreamProvider.autoDispose<Map<String, LevelProgressRow>>((ref) async* {
+  final player = await ref.watch(currentPlayerProvider.future);
+  if (player == null) return;
+  yield* ref
+      .watch(progressRepositoryProvider)
+      .watchBook(player.id, currentBookId);
+});

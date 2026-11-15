@@ -1,0 +1,185 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/speech/speech_service.dart';
+import 'package:silabilandia/data/book_repository.dart';
+import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/providers.dart';
+import 'package:silabilandia/domain/syllabifier.dart';
+import 'package:silabilandia/features/home/providers.dart';
+import 'package:silabilandia/features/lesson/lesson_screen.dart';
+
+class FakeSpeech implements SpeechService {
+  String last = '';
+  final List<String> spoken = [];
+
+  @override
+  Future<void> speak(String text) async {
+    last = text;
+    spoken.add(text);
+  }
+
+  @override
+  Future<void> stop() async {}
+}
+
+void main() {
+  late AppDatabase db;
+  late FakeSpeech speech;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    speech = FakeSpeech();
+    // Con un único jugador la app lo usa directamente.
+    await db.into(db.players).insert(
+          PlayersCompanion.insert(name: 'Jugador', avatar: 'lalo'),
+        );
+  });
+  tearDown(() => db.close());
+
+  Widget app(String levelId) => ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          speechServiceProvider.overrideWithValue(speech),
+          // Un bundle nuevo por test: rootBundle cachea futuros de otros tests.
+          bookRepositoryProvider.overrideWithValue(
+            BookRepository(bundle: PlatformAssetBundle()),
+          ),
+        ],
+        child: MaterialApp(home: LessonScreen(levelId: levelId)),
+      );
+
+  Future<void> pumpUntilText(
+    WidgetTester tester,
+    Widget widget,
+    String text,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 1400)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(widget);
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text(text).evaluate().isNotEmpty) break;
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 1000));
+  }
+
+  // Drift deja un Timer(0) al cancelar sus streams; se vacía tras desmontar.
+  Future<void> disposeApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+
+  /// Texto del enunciado actual (el `Text` de 22 pt en negrita).
+  String prompt() {
+    for (final e in find.byType(Text).evaluate()) {
+      final t = e.widget as Text;
+      if (t.style?.fontSize == 22 && t.data != null) return t.data!;
+    }
+    return '';
+  }
+
+  Future<void> tapLabel(WidgetTester tester, String label) async {
+    final f = find.text(label);
+    await tester.ensureVisible(f.first);
+    await tester.tap(f.first);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  testWidgets('juega un nivel completo y guarda el resultado', (tester) async {
+    await pumpUntilText(tester, app('v'), 'Mira y escucha');
+
+    var sawTutorials = 0;
+
+    // "Jugador automático": resuelve cada actividad según su enunciado.
+    for (var step = 0; step < 60; step++) {
+      if (find.text('¡Felicitaciones!').evaluate().isNotEmpty) break;
+
+      // Tarjeta de tutorial (primera vez de cada tipo de actividad).
+      if (find.text('¡Vamos!').evaluate().isNotEmpty) {
+        sawTutorials++;
+        await tapLabel(tester, '¡Vamos!');
+        await settle(tester);
+        continue;
+      }
+      final p = prompt();
+
+      if (p == 'Mira y escucha') {
+        await tapLabel(tester, 'Continuar  ▶');
+      } else if (p.startsWith('Toca: ') || p == '¡Muy bien!') {
+        // Aprende: va pidiendo un elemento tras otro.
+        var guard = 0;
+        while (prompt().startsWith('Toca: ') && guard++ < 30) {
+          await tapLabel(tester, prompt().substring('Toca: '.length));
+        }
+      } else if (p == 'Escucha y toca') {
+        await tapLabel(tester, speech.last);
+      } else if (p == '¿Cómo se llama?') {
+        // La respuesta no se conoce desde fuera: se prueban las opciones.
+        final labels = <String>[];
+        for (final e in find.byType(Text).evaluate()) {
+          final t = e.widget as Text;
+          if (t.style?.fontSize == 28 && t.data != null) labels.add(t.data!);
+        }
+        for (final l in labels) {
+          // Si la actividad ya se resolvió, las opciones viejas desaparecen.
+          if (find.text(l).evaluate().isEmpty) break;
+          await tapLabel(tester, l);
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+      } else if (p == 'Arma la palabra') {
+        for (final s in syllabify(speech.last)) {
+          await tapLabel(tester, s);
+        }
+      } else if (p == 'Ordena la frase') {
+        for (final w in speech.last.split(' ')) {
+          await tapLabel(tester, w);
+        }
+      }
+      await settle(tester);
+    }
+
+    expect(find.text('¡Felicitaciones!'), findsOneWidget);
+    expect(speech.spoken, contains('Felicitaciones'));
+
+    final rows = await tester.runAsync(() => db.select(db.levelProgress).get());
+    expect(rows, hasLength(1));
+    expect(rows!.single.levelId, 'v');
+    expect(rows.single.stars, inInclusiveRange(1, 3));
+    expect(rows.single.bestPoints, greaterThan(0));
+
+    // Un tutorial por cada tipo de actividad que apareció (5 en este nivel) y
+    // quedan marcados como vistos.
+    expect(sawTutorials, 5);
+    final seen = await tester.runAsync(() => db.select(db.tutorialsSeen).get());
+    expect(seen!.map((t) => t.activityType).toSet(), {
+      'look',
+      'learn',
+      'syllable',
+      'image',
+      'build',
+    });
+
+    // Deja terminar la animación de las estrellas (retraso de 300 ms c/u).
+    await tester.pump(const Duration(seconds: 2));
+    await disposeApp(tester);
+  });
+
+  testWidgets('un nivel inexistente muestra un aviso', (tester) async {
+    await pumpUntilText(tester, app('zzz'), 'Nivel no encontrado');
+    expect(find.text('Nivel no encontrado'), findsOneWidget);
+    await disposeApp(tester);
+  });
+}

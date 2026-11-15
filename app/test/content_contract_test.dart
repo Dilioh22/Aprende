@@ -1,0 +1,57 @@
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/data/book_repository.dart';
+import 'package:silabilandia/domain/activity.dart';
+import 'package:silabilandia/domain/activity_generator.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  generatorOverRealBook();
+
+  test('el libro nacho cumple el contrato de contenido', () async {
+    final book = await BookRepository().load('nacho');
+
+    expect(book.mundos, hasLength(3));
+    expect(book.niveles, hasLength(45));
+
+    final ids = book.niveles.map((l) => l.id).toSet();
+    expect(ids, hasLength(book.niveles.length), reason: 'ids únicos');
+
+    final mundos = book.mundos.map((m) => m.numero).toSet();
+    for (final l in book.niveles) {
+      expect(mundos, contains(l.mundo), reason: 'mundo válido en ${l.id}');
+      expect(l.silabas, isNotEmpty, reason: 'sílabas en ${l.id}');
+      for (final w in l.palabrasConImagen) {
+        expect(book.imagenes, contains(w), reason: 'imagen mapeada: $w');
+      }
+    }
+  });
+
+  test('toda imagen mapeada existe como asset', () async {
+    final book = await BookRepository().load('nacho');
+    for (final e in book.imagenes.entries) {
+      final data = await rootBundle.load(e.value);
+      expect(data.lengthInBytes, greaterThan(0), reason: e.key);
+    }
+  });
+}
+
+void generatorOverRealBook() {
+  test('el generador funciona con los 45 niveles reales', () async {
+    final book = await BookRepository().load('nacho');
+    final pool = book.niveles.expand((l) => l.palabrasConImagen).toSet().toList();
+    final gen = ActivityGenerator(random: Random(3));
+    for (final l in book.niveles) {
+      final acts = gen.generate(l, distractorPool: pool);
+      expect(acts.length, greaterThanOrEqualTo(3), reason: l.id);
+      for (final a in acts.whereType<SyllableListenActivity>()) {
+        expect(a.options, contains(a.syllable), reason: l.id);
+      }
+      for (final a in acts.whereType<BuildWordActivity>()) {
+        expect(a.syllables.join(), a.word, reason: l.id);
+      }
+    }
+  });
+}

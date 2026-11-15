@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nacho",
+  "titulo": "Libro Nacho",
+  "idioma": "es",
+  "mascota": "lalo",
+  "version": "1.0.0",
+  "niveles": "niveles.json",
+  "imagenes": "imagenes.json",
+  "licencia": "Contenido inspirado en el Libro Nacho (Susaeta), usado como ejemplo. Ilustraciones generadas con Canva. Pendiente: revisar que textos/frases no copien el libro y confirmar términos de uso comercial de Canva."
+}

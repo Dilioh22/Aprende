@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+
+/// Tokens de diseño tomados del prototipo HTML.
+abstract final class Tokens {
+  // Color
+  static const sky = Color(0xFF8FD3FF);
+  static const skyLight = Color(0xFFD4F1FF);
+  static const grass = Color(0xFF6CC24A);
+  static const grassLight = Color(0xFF9BE37A);
+  static const accent = Color(0xFFFFB703);
+  static const ink = Color(0xFF3B2F2F);
+  static const danger = Color(0xFFE8505B);
+  static const success = Color(0xFF4CB963);
+  static const Color white = Colors.white;
+
+  // Espaciado (escala 4)
+  static const s4 = 4.0;
+  static const s8 = 8.0;
+  static const s16 = 16.0;
+  static const s24 = 24.0;
+
+  // Radios
+  static const radiusM = 18.0;
+  static const radiusL = 24.0;
+
+  // Accesibilidad: objetivo táctil mínimo
+  static const minTouch = 64.0;
+}

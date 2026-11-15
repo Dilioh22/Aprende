@@ -1,0 +1,46 @@
+import 'package:drift/drift.dart';
+import 'package:silabilandia/data/db/app_database.dart';
+
+/// El alias del jugador está vacío o es demasiado largo.
+class InvalidPlayerName implements Exception {
+  const InvalidPlayerName(this.name);
+
+  final String name;
+
+  @override
+  String toString() => 'InvalidPlayerName("$name")';
+}
+
+class PlayerRepository {
+  PlayerRepository(this._db);
+
+  final AppDatabase _db;
+
+  static const maxNameLength = 20;
+
+  /// Crea un jugador. El nombre es un alias (se recorta y se valida).
+  Future<int> create({required String name, required String avatar}) {
+    final clean = name.trim();
+    if (clean.isEmpty || clean.length > maxNameLength) {
+      throw InvalidPlayerName(name);
+    }
+    return _db.into(_db.players).insert(
+          PlayersCompanion.insert(name: clean, avatar: avatar),
+        );
+  }
+
+  Stream<List<Player>> watchAll() => (_db.select(_db.players)
+        ..orderBy([
+          (p) => OrderingTerm.asc(p.createdAt),
+          (p) => OrderingTerm.asc(p.id),
+        ]))
+      .watch();
+
+  Future<Player?> byId(int id) => (_db.select(_db.players)
+        ..where((p) => p.id.equals(id)))
+      .getSingleOrNull();
+
+  /// Borra al jugador y, en cascada, todo su progreso e historial.
+  Future<void> delete(int id) =>
+      (_db.delete(_db.players)..where((p) => p.id.equals(id))).go();
+}
