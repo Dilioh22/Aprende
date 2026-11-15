@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rive/rive.dart' as rive;
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 
@@ -106,18 +107,15 @@ class _Fallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.of(context).disableAnimations;
-    final face = Center(
+    final face = SvgPicture.asset(
+      'assets/brand/lalo.svg',
       key: ValueKey(mood),
-      child: Text(mood.emoji, style: TextStyle(fontSize: size * 0.7)),
+      width: size,
+      height: size,
     );
     if (reduce) return face;
     return face
         .animate(key: ValueKey(mood), onPlay: (c) => c.repeat(reverse: true))
-        .moveY(begin: 0, end: -size * 0.06, duration: 900.ms)
-        .scale(
-          begin: const Offset(1, 1),
-          end: const Offset(1.05, 1.05),
-          duration: 900.ms,
-        );
+        .moveY(begin: 0, end: -size * 0.06, duration: 900.ms);
   }
 }
