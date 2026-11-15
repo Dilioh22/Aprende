@@ -7,7 +7,7 @@ import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
 import 'package:silabilandia/data/providers.dart';
-import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
 
 /// Elegir quién juega o crear un jugador nuevo (alias + avatar).
 class PlayersScreen extends ConsumerStatefulWidget {

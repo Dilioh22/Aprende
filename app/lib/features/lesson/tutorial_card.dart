@@ -6,6 +6,7 @@ import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
 
 /// Texto y demostración de una actividad.
 class TutorialSpec {

@@ -7,6 +7,7 @@ import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
 
 /// Lo que cada vista necesita del exterior.
 class ActivityContext {
@@ -128,66 +129,6 @@ class WordImage extends StatelessWidget {
           ],
         ),
         child: child,
-      ),
-    );
-  }
-}
-
-enum OptionState { idle, right, wrong }
-
-/// Botón de respuesta grande y con relieve.
-class OptionButton extends StatelessWidget {
-  const OptionButton({
-    required this.label,
-    required this.onTap,
-    this.state = OptionState.idle,
-    this.fontSize = 30,
-    super.key,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final OptionState state;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final (bg, fg) = switch (state) {
-      OptionState.idle => (Tokens.white, Tokens.ink),
-      OptionState.right => (Tokens.success, Tokens.white),
-      OptionState.wrong => (Tokens.danger, Tokens.white),
-    };
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          constraints: const BoxConstraints(
-            minWidth: Tokens.minTouch,
-            minHeight: Tokens.minTouch,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(Tokens.radiusM),
-            boxShadow: const [
-              BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.bold,
-              color: fg,
-            ),
-          ),
-        ),
       ),
     );
   }

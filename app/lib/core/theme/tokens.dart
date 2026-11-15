@@ -12,6 +12,20 @@ abstract final class Tokens {
   static const danger = Color(0xFFE8505B);
   static const success = Color(0xFF4CB963);
   static const Color white = Colors.white;
+  static const cream = Color(0xFFFFFDF4);
+  static const pink = Color(0xFFD6336C);
+  static const syllableBlue = Color(0xFF7CC6D6);
+  static const dirt = Color(0xFFC99A5B);
+  static const sand = Color(0xFFF5DEB3);
+
+  /// Colores de los botones de respuesta (`.opt`), por posición % 5.
+  static const optionColors = [
+    Color(0xFFFF9F1C),
+    Color(0xFF3A86FF),
+    Color(0xFFE8505B),
+    Color(0xFF2A9D8F),
+    Color(0xFF8E6BD8),
+  ];
 
   // Espaciado (escala 4)
   static const s4 = 4.0;
