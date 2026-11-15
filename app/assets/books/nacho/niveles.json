@@ -1313,13 +1313,21 @@
     "playa",
     "planeta",
     "pluma",
-    "plato"
+    "plato",
+    "plaza",
+    "templo",
+    "placa",
+    "plomo"
    ],
    "palabrasConImagen": [
     "pluma",
     "plato",
     "playa",
-    "planeta"
+    "planeta",
+    "plaza",
+    "templo",
+    "placa",
+    "plomo"
    ],
    "frases": [
     "vamos de paseo a la plaza",
@@ -1345,12 +1353,18 @@
    "palabras": [
     "clavo",
     "chicle",
-    "bicicleta"
+    "bicicleta",
+    "clase",
+    "clima",
+    "tecla"
    ],
    "palabrasConImagen": [
     "bicicleta",
     "clavo",
-    "chicle"
+    "chicle",
+    "clase",
+    "clima",
+    "tecla"
    ],
    "frases": [
     "el recluta toca el clarín",
@@ -1412,12 +1426,14 @@
    "palabras": [
     "regla",
     "iglesia",
-    "globo"
+    "globo",
+    "gladiolo"
    ],
    "palabrasConImagen": [
     "iglesia",
     "globo",
-    "regla"
+    "regla",
+    "gladiolo"
    ],
    "frases": [
     "eleva tu globo blanco",
@@ -1477,13 +1493,15 @@
     "primo",
     "precio",
     "profesor",
-    "prado"
+    "prado",
+    "primero"
    ],
    "palabrasConImagen": [
     "prado",
     "primo",
     "precio",
-    "profesor"
+    "profesor",
+    "primero"
    ],
    "frases": [
     "yo cumplo todas las promesas",
