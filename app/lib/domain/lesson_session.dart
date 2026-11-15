@@ -3,7 +3,8 @@ import 'package:silabilandia/domain/scoring.dart';
 
 /// Estado de una lección en curso: actividad actual, fallos y puntaje.
 ///
-/// "Mira" y "Aprende" son de enseñanza: no suman puntos ni cuentan fallos.
+/// "Mira" y "Aprende" son de enseñanza: no suman puntos, pero sus fallos
+/// cuentan para las estrellas.
 class LessonSession {
   LessonSession(this.activities);
 
@@ -18,8 +19,7 @@ class LessonSession {
   Activity? get current => isFinished ? null : activities[_index];
 
   /// Avance de 0 a 1.
-  double get progress =>
-      activities.isEmpty ? 1 : _index / activities.length;
+  double get progress => activities.isEmpty ? 1 : _index / activities.length;
 
   /// Registra un fallo en la actividad actual.
   void mistake() {
@@ -34,7 +34,9 @@ class LessonSession {
     final a = current;
     if (a == null) return;
     final teaching = a is LookActivity || a is LearnActivity;
-    if (!teaching && !practice) {
+    if (teaching) {
+      if (!practice) _score.addMistakes(_itemMistakes);
+    } else if (!practice) {
       _score.answer(
         correctOnFirstTry: _itemMistakes == 0,
         mistakes: _itemMistakes,

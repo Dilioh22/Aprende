@@ -45,9 +45,12 @@ class ScoreCalculator {
     }
   }
 
+  /// Suma fallos sin otorgar puntos.
+  void addMistakes(int count) => _mistakes += max(0, count);
+
   LevelResult result() => LevelResult(
-        stars: starsForMistakes(_mistakes),
-        points: _points,
-        mistakes: _mistakes,
-      );
+    stars: starsForMistakes(_mistakes),
+    points: _points,
+    mistakes: _mistakes,
+  );
 }
