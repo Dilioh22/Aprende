@@ -185,11 +185,13 @@ class _TutorialCardState extends State<TutorialCard> {
           ),
         ),
         const SizedBox(height: Tokens.s16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Tokens.s16,
+          runSpacing: Tokens.s8,
           children: [
             SpeakerButton(onTap: _say),
-            const SizedBox(width: Tokens.s16),
             OptionButton(
               label: '¡Vamos!',
               fontSize: 26,

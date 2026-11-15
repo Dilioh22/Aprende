@@ -7,6 +7,7 @@ import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 
 /// Lo que cada vista necesita del exterior.
@@ -15,6 +16,7 @@ class ActivityContext {
     required this.book,
     required this.level,
     required this.speech,
+    required this.hud,
     required this.onMistake,
     required this.onDone,
   });
@@ -23,6 +25,9 @@ class ActivityContext {
   final Level level;
   final SpeechService speech;
 
+  /// Mensaje del globo y altavoz del escenario de la lección.
+  final LessonHud hud;
+
   /// Se llama en cada fallo.
   final VoidCallback onMistake;
 
@@ -30,20 +35,27 @@ class ActivityContext {
   final VoidCallback onDone;
 
   void say(String text) => unawaited(speech.speak(text));
+
+  /// Fija el mensaje del globo y el altavoz (llamar tras el primer frame).
+  void announce(String message, VoidCallback? speaker) {
+    hud
+      ..setMessage(message)
+      ..setSpeaker(speaker);
+  }
 }
 
 /// Elige la vista según el tipo de actividad (`switch` exhaustivo).
-Widget buildActivityView(Activity activity, ActivityContext ctx) =>
-    switch (activity) {
-      LookActivity() => LookView(ctx: ctx),
-      LearnActivity() => LearnView(ctx: ctx),
-      SyllableListenActivity() =>
-        SyllableListenView(activity: activity, ctx: ctx),
-      ImageToWordActivity() => ImageToWordView(activity: activity, ctx: ctx),
-      BuildWordActivity() => BuildWordView(activity: activity, ctx: ctx),
-      OrderSentenceActivity() =>
-        OrderSentenceView(activity: activity, ctx: ctx),
-    };
+Widget buildActivityView(
+  Activity activity,
+  ActivityContext ctx,
+) => switch (activity) {
+  LookActivity() => LookView(ctx: ctx),
+  LearnActivity() => LearnView(ctx: ctx),
+  SyllableListenActivity() => SyllableListenView(activity: activity, ctx: ctx),
+  ImageToWordActivity() => ImageToWordView(activity: activity, ctx: ctx),
+  BuildWordActivity() => BuildWordView(activity: activity, ctx: ctx),
+  OrderSentenceActivity() => OrderSentenceView(activity: activity, ctx: ctx),
+};
 
 const _doneDelay = Duration(milliseconds: 900);
 const _wrongFlash = Duration(milliseconds: 450);
@@ -141,47 +153,30 @@ class SpeakerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: 'Escuchar otra vez',
-        excludeSemantics: true,
-        onTap: onTap,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: Tokens.minTouch,
-            height: Tokens.minTouch,
-            decoration: const BoxDecoration(
-              color: Tokens.accent,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
-              ],
-            ),
-            child: const Icon(
-              Icons.volume_up_rounded,
-              size: 34,
-              color: Tokens.ink,
-            ),
-          ),
+    button: true,
+    label: 'Escuchar otra vez',
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: Tokens.minTouch,
+        height: Tokens.minTouch,
+        decoration: const BoxDecoration(
+          color: Tokens.accent,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+          ],
         ),
-      );
-}
-
-class _Prompt extends StatelessWidget {
-  const _Prompt(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
+        child: const Icon(
+          Icons.volume_up_rounded,
+          size: 34,
           color: Tokens.ink,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Casillas donde se van colocando sílabas o palabras.
@@ -193,36 +188,34 @@ class _Slots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        alignment: WrapAlignment.center,
-        spacing: Tokens.s8,
-        runSpacing: Tokens.s8,
-        children: [
-          for (var i = 0; i < total; i++)
-            Container(
-              constraints: const BoxConstraints(
-                minWidth: Tokens.minTouch,
-                minHeight: 56,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: i < filled.length
-                    ? Tokens.success
-                    : const Color(0x66FFFFFF),
-                borderRadius: BorderRadius.circular(Tokens.radiusM),
-                border: Border.all(color: Tokens.white, width: 3),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                i < filled.length ? filled[i] : '',
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Tokens.white,
-                ),
-              ),
+    alignment: WrapAlignment.center,
+    spacing: Tokens.s8,
+    runSpacing: Tokens.s8,
+    children: [
+      for (var i = 0; i < total; i++)
+        Container(
+          constraints: const BoxConstraints(
+            minWidth: Tokens.minTouch,
+            minHeight: 56,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: i < filled.length ? Tokens.success : const Color(0x66FFFFFF),
+            borderRadius: BorderRadius.circular(Tokens.radiusM),
+            border: Border.all(color: Tokens.white, width: 3),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            i < filled.length ? filled[i] : '',
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+              color: Tokens.white,
             ),
-        ],
-      );
+          ),
+        ),
+    ],
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -247,7 +240,12 @@ class _LookViewState extends State<LookView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.ctx.say(_word));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.ctx
+        ..announce('Mira y escucha', () => widget.ctx.say(_word))
+        ..say(_word);
+    });
   }
 
   @override
@@ -256,14 +254,10 @@ class _LookViewState extends State<LookView> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const _Prompt('Mira y escucha'),
-        const SizedBox(height: Tokens.s16),
         GestureDetector(
           onTap: () => c.say(_word),
           child: WordImage(book: c.book, word: _word, size: 200),
         ),
-        const SizedBox(height: Tokens.s16),
-        SpeakerButton(onTap: () => c.say(_word)),
         const SizedBox(height: Tokens.s24),
         OptionButton(
           label: 'Continuar  ▶',
@@ -299,14 +293,28 @@ class _LearnViewState extends State<LearnView> with _Solvable<LearnView> {
     final words = l.palabrasConImagen.take(6).toList();
     _items = [...l.silabas, ...words];
     _queue = ([..._items]..shuffle(Random()));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _askNext());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _askNext();
+    });
   }
 
-  String? get _target => _found.length < _queue.length ? _queue[_found.length] : null;
+  String? get _target =>
+      _found.length < _queue.length ? _queue[_found.length] : null;
 
   void _askNext() {
     final t = _target;
     if (t != null) widget.ctx.say(t);
+    _syncHud();
+  }
+
+  void _syncHud() {
+    final t = _target;
+    if (t == null) {
+      widget.ctx.announce('¡Muy bien!', null);
+      return;
+    }
+    final kind = widget.ctx.level.silabas.contains(t) ? 'sílaba' : 'palabra';
+    widget.ctx.announce('Toca la $kind: $t', _askNext);
   }
 
   void _tap(String item) {
@@ -314,6 +322,7 @@ class _LearnViewState extends State<LearnView> with _Solvable<LearnView> {
     if (item == _target) {
       setState(() => _found.add(item));
       if (_target == null) {
+        _syncHud();
         widget.ctx.say('Muy bien');
         solve(widget.ctx.onDone);
       } else {
@@ -328,14 +337,9 @@ class _LearnViewState extends State<LearnView> with _Solvable<LearnView> {
 
   @override
   Widget build(BuildContext context) {
-    final t = _target;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _Prompt(t == null ? '¡Muy bien!' : 'Toca: $t'),
-        const SizedBox(height: Tokens.s8),
-        if (t != null) SpeakerButton(onTap: _askNext),
-        const SizedBox(height: Tokens.s16),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: Tokens.s8,
@@ -384,8 +388,13 @@ class _SyllableListenViewState extends State<SyllableListenView>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => widget.ctx.say(widget.activity.syllable));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final syl = widget.activity.syllable;
+      widget.ctx
+        ..announce('Escucha y toca', () => widget.ctx.say(syl))
+        ..say(syl);
+    });
   }
 
   void _tap(String option) {
@@ -405,10 +414,6 @@ class _SyllableListenViewState extends State<SyllableListenView>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const _Prompt('Escucha y toca'),
-        const SizedBox(height: Tokens.s16),
-        SpeakerButton(onTap: () => widget.ctx.say(a.syllable)),
-        const SizedBox(height: Tokens.s24),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: Tokens.s16,
@@ -445,6 +450,18 @@ class _ImageToWordViewState extends State<ImageToWordView>
     with _Solvable<ImageToWordView> {
   String? _wrong;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.ctx.announce(
+        '¿Cómo se llama?',
+        () => widget.ctx.say(widget.activity.word),
+      );
+    });
+  }
+
   void _tap(String option) {
     if (solved) return;
     if (option == widget.activity.word) {
@@ -463,8 +480,6 @@ class _ImageToWordViewState extends State<ImageToWordView>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const _Prompt('¿Cómo se llama?'),
-        const SizedBox(height: Tokens.s16),
         WordImage(book: widget.ctx.book, word: a.word, size: 180),
         const SizedBox(height: Tokens.s24),
         Wrap(
@@ -501,8 +516,8 @@ class BuildWordView extends StatefulWidget {
 
 class _BuildWordViewState extends State<BuildWordView>
     with _Solvable<BuildWordView> {
-  late final List<String> _chips =
-      ([...widget.activity.syllables]..shuffle(Random()));
+  late final List<String> _chips = ([...widget.activity.syllables]
+    ..shuffle(Random()));
   final Set<int> _used = {};
   final List<String> _placed = [];
   int? _wrong;
@@ -510,8 +525,13 @@ class _BuildWordViewState extends State<BuildWordView>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => widget.ctx.say(widget.activity.word));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final w = widget.activity.word;
+      widget.ctx
+        ..announce('Arma la palabra', () => widget.ctx.say(w))
+        ..say(w);
+    });
   }
 
   void _tap(int i) {
@@ -539,8 +559,6 @@ class _BuildWordViewState extends State<BuildWordView>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const _Prompt('Arma la palabra'),
-        const SizedBox(height: Tokens.s16),
         GestureDetector(
           onTap: () => widget.ctx.say(a.word),
           child: WordImage(book: widget.ctx.book, word: a.word, size: 150),
@@ -593,8 +611,13 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => widget.ctx.say(widget.activity.sentence));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final sen = widget.activity.sentence;
+      widget.ctx
+        ..announce('Ordena la frase', () => widget.ctx.say(sen))
+        ..say(sen);
+    });
   }
 
   void _tap(int i) {
@@ -617,31 +640,25 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
 
   @override
   Widget build(BuildContext context) => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      _Slots(filled: _placed, total: _words.length),
+      const SizedBox(height: Tokens.s24),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: Tokens.s16,
+        runSpacing: Tokens.s16,
         children: [
-          const _Prompt('Ordena la frase'),
-          const SizedBox(height: Tokens.s16),
-          SpeakerButton(
-            onTap: () => widget.ctx.say(widget.activity.sentence),
-          ),
-          const SizedBox(height: Tokens.s24),
-          _Slots(filled: _placed, total: _words.length),
-          const SizedBox(height: Tokens.s24),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: Tokens.s16,
-            runSpacing: Tokens.s16,
-            children: [
-              for (var i = 0; i < _chips.length; i++)
-                if (!_used.contains(i))
-                  OptionButton(
-                    label: _chips[i],
-                    fontSize: 24,
-                    state: _wrong == i ? OptionState.wrong : OptionState.idle,
-                    onTap: () => _tap(i),
-                  ),
-            ],
-          ),
+          for (var i = 0; i < _chips.length; i++)
+            if (!_used.contains(i))
+              OptionButton(
+                label: _chips[i],
+                fontSize: 24,
+                state: _wrong == i ? OptionState.wrong : OptionState.idle,
+                onTap: () => _tap(i),
+              ),
         ],
-      );
+      ),
+    ],
+  );
 }

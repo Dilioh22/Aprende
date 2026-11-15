@@ -33,23 +33,25 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     speech = FakeSpeech();
     // Con un único jugador la app lo usa directamente.
-    await db.into(db.players).insert(
+    await db
+        .into(db.players)
+        .insert(
           PlayersCompanion.insert(name: 'Jugador', avatar: 'lalo'),
         );
   });
   tearDown(() => db.close());
 
   Widget app(String levelId) => ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(db),
-          speechServiceProvider.overrideWithValue(speech),
-          // Un bundle nuevo por test: rootBundle cachea futuros de otros tests.
-          bookRepositoryProvider.overrideWithValue(
-            BookRepository(bundle: PlatformAssetBundle()),
-          ),
-        ],
-        child: MaterialApp(home: LessonScreen(levelId: levelId)),
-      );
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      speechServiceProvider.overrideWithValue(speech),
+      // Un bundle nuevo por test: rootBundle cachea futuros de otros tests.
+      bookRepositoryProvider.overrideWithValue(
+        BookRepository(bundle: PlatformAssetBundle()),
+      ),
+    ],
+    child: MaterialApp(home: LessonScreen(levelId: levelId)),
+  );
 
   Future<void> pumpUntilText(
     WidgetTester tester,
@@ -82,11 +84,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   }
 
-  /// Texto del enunciado actual (el `Text` de 22 pt en negrita).
+  /// Mensaje actual del globo del búho.
   String prompt() {
-    for (final e in find.byType(Text).evaluate()) {
+    final bubble = find.byKey(const Key('lesson-bubble'));
+    if (bubble.evaluate().isEmpty) return '';
+    final texts = find.descendant(of: bubble, matching: find.byType(Text));
+    for (final e in texts.evaluate()) {
       final t = e.widget as Text;
-      if (t.style?.fontSize == 22 && t.data != null) return t.data!;
+      if (t.data != null && t.data!.isNotEmpty) return t.data!;
     }
     return '';
   }
@@ -118,11 +123,11 @@ void main() {
 
       if (p == 'Mira y escucha') {
         await tapLabel(tester, 'Continuar  ▶');
-      } else if (p.startsWith('Toca: ') || p == '¡Muy bien!') {
+      } else if (p.startsWith('Toca la ') || p == '¡Muy bien!') {
         // Aprende: va pidiendo un elemento tras otro.
         var guard = 0;
-        while (prompt().startsWith('Toca: ') && guard++ < 30) {
-          await tapLabel(tester, prompt().substring('Toca: '.length));
+        while (prompt().startsWith('Toca la ') && guard++ < 30) {
+          await tapLabel(tester, prompt().split(': ').last);
         }
       } else if (p == 'Escucha y toca') {
         await tapLabel(tester, speech.last);
@@ -174,6 +179,43 @@ void main() {
 
     // Deja terminar la animación de las estrellas (retraso de 300 ms c/u).
     await tester.pump(const Duration(seconds: 2));
+    await disposeApp(tester);
+  });
+
+  testWidgets('el mensaje va en el globo y hay un solo altavoz', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpUntilText(tester, app('v'), 'Mira y escucha');
+    // La primera vez aparece la tarjeta de tutorial: se pasa a la práctica.
+    if (find.text('¡Vamos!').evaluate().isNotEmpty) {
+      await tapLabel(tester, '¡Vamos!');
+      await settle(tester);
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('lesson-bubble')),
+        matching: find.text('Mira y escucha'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Escuchar otra vez'), findsOneWidget);
+    await disposeApp(tester);
+    handle.dispose();
+  });
+
+  testWidgets('sin desbordes en 360x640', (tester) async {
+    await pumpUntilText(tester, app('v'), 'Mira y escucha');
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    if (find.text('¡Vamos!').evaluate().isNotEmpty) {
+      await tapLabel(tester, '¡Vamos!');
+      await settle(tester);
+    }
+    expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
 

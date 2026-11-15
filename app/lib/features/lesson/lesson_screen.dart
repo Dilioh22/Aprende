@@ -16,6 +16,7 @@ import 'package:silabilandia/domain/lesson_session.dart';
 import 'package:silabilandia/domain/scoring.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/tutorial_card.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
 
@@ -52,9 +53,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     if (mounted) setState(() => _seen = seen);
   }
 
+  final LessonHud _hud = LessonHud();
+
   @override
   void dispose() {
     _moodTimer?.cancel();
+    _hud.dispose();
     super.dispose();
   }
 
@@ -77,7 +81,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     if (_saved) return;
     _saved = true;
     unawaited(
-      ref.read(progressRepositoryProvider).recordLevelResult(
+      ref
+          .read(progressRepositoryProvider)
+          .recordLevelResult(
             playerId: playerId,
             bookId: currentBookId,
             levelId: level.id,
@@ -162,6 +168,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   book: b,
                   level: level,
                   speech: speech,
+                  hud: _hud,
                   onMistake: () {
                     s.mistake();
                     _setMood(
@@ -220,14 +227,21 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       );
     }
 
+    final tutorialTitle = showCard ? tutorialSpecs[typeKey]?.title : null;
+
     return Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Tokens.sky, Tokens.skyLight, Tokens.grassLight],
-            stops: [0, 0.55, 0.55],
+            colors: [
+              Tokens.sky,
+              Tokens.skyLight,
+              Tokens.grassLight,
+              Tokens.grass,
+            ],
+            stops: [0, 0.45, 0.45, 1],
           ),
         ),
         child: SafeArea(
@@ -235,10 +249,41 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             children: [
               _TopBar(
                 progress: s.progress,
-                mood: _mood,
                 onClose: () => context.go('/'),
               ),
-              Expanded(child: shown),
+              if (!s.isFinished)
+                ListenableBuilder(
+                  listenable: _hud,
+                  builder: (_, _) => _Stage(
+                    mood: _mood,
+                    message: tutorialTitle ?? _hud.message,
+                    // La tarjeta de tutorial trae su propio altavoz.
+                    onSpeak: showCard ? null : _hud.onSpeak,
+                  ),
+                ),
+              if (s.isFinished)
+                Expanded(child: shown)
+              else
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(
+                      Tokens.s16,
+                      Tokens.s8,
+                      Tokens.s16,
+                      Tokens.s16,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: Tokens.cream,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Tokens.white, width: 5),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black26, offset: Offset(0, 8)),
+                      ],
+                    ),
+                    child: shown,
+                  ),
+                ),
             ],
           ),
         ),
@@ -247,100 +292,215 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 }
 
+/// Escenario: el búho con su globo de diálogo y el altavoz.
+class _Stage extends StatelessWidget {
+  const _Stage({
+    required this.mood,
+    required this.message,
+    required this.onSpeak,
+  });
+
+  final LaloMood mood;
+  final String message;
+  final VoidCallback? onSpeak;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
+    child: Row(
+      children: [
+        LaloMascot(mood: mood, size: 92),
+        const SizedBox(width: Tokens.s4),
+        CustomPaint(
+          size: const Size(12, 20),
+          painter: _BubbleTail(),
+        ),
+        Expanded(
+          child: Container(
+            key: const Key('lesson-bubble'),
+            constraints: const BoxConstraints(minHeight: Tokens.minTouch),
+            padding: const EdgeInsets.all(Tokens.s8),
+            decoration: BoxDecoration(
+              color: Tokens.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+              ],
+            ),
+            child: Row(
+              children: [
+                if (onSpeak != null) ...[
+                  _StageSpeaker(onTap: onSpeak!),
+                  const SizedBox(width: Tokens.s8),
+                ],
+                Expanded(
+                  child: Text(
+                    message,
+                    style: const TextStyle(
+                      fontSize: 18.4,
+                      fontWeight: FontWeight.bold,
+                      color: Tokens.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Flecha del globo, apuntando al búho (a la izquierda).
+class _BubbleTail extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width, 0)
+      ..lineTo(0, size.height / 2)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = Tokens.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _StageSpeaker extends StatelessWidget {
+  const _StageSpeaker({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Escuchar otra vez',
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: Tokens.minTouch,
+        height: Tokens.minTouch,
+        decoration: const BoxDecoration(
+          color: Color(0xFF3A86FF),
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+          ],
+        ),
+        child: const Icon(
+          Icons.volume_up_rounded,
+          size: 34,
+          color: Tokens.white,
+        ),
+      ),
+    ),
+  );
+}
+
 /// Aviso de que el ejercicio actual es de práctica (no suma puntos).
 class _PracticeBanner extends StatelessWidget {
   const _PracticeBanner();
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.symmetric(horizontal: Tokens.s16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Tokens.accent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: const Text(
-          '¡Practicamos! Aquí no se pierden puntos',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-      );
+    margin: const EdgeInsets.symmetric(horizontal: Tokens.s16),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    decoration: BoxDecoration(
+      color: Tokens.accent,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: const Text(
+      '¡Practicamos! Aquí no se pierden puntos',
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    ),
+  );
 }
 
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.progress,
-    required this.mood,
     required this.onClose,
   });
 
   final double progress;
-  final LaloMood mood;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Tokens.s16,
-          vertical: Tokens.s8,
-        ),
-        child: Row(
-          children: [
-            Semantics(
-              button: true,
-              label: 'Salir al mapa',
-              excludeSemantics: true,
-              onTap: onClose,
-              child: GestureDetector(
-                onTap: onClose,
-                child: Container(
-                  width: Tokens.minTouch,
-                  height: Tokens.minTouch,
-                  decoration: const BoxDecoration(
-                    color: Tokens.accent,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: const Icon(Icons.close_rounded, size: 32),
-                ),
+    padding: const EdgeInsets.symmetric(
+      horizontal: Tokens.s16,
+      vertical: Tokens.s8,
+    ),
+    child: Row(
+      children: [
+        Semantics(
+          button: true,
+          label: 'Salir al mapa',
+          excludeSemantics: true,
+          onTap: onClose,
+          child: GestureDetector(
+            onTap: onClose,
+            child: Container(
+              width: Tokens.minTouch,
+              height: Tokens.minTouch,
+              decoration: const BoxDecoration(
+                color: Tokens.accent,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+                ],
+              ),
+              child: const Icon(
+                Icons.arrow_back_rounded,
+                size: 32,
+                color: Tokens.ink,
               ),
             ),
-            const SizedBox(width: Tokens.s16),
-            Expanded(
-              child: Semantics(
-                label: 'Avance ${(progress * 100).round()} por ciento',
-                excludeSemantics: true,
-                child: Container(
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: Tokens.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(3),
-                  alignment: Alignment.centerLeft,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: progress),
-                    duration: const Duration(milliseconds: 500),
-                    builder: (_, v, _) => FractionallySizedBox(
-                      widthFactor: v.clamp(0.0, 1.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Tokens.success,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+          ),
+        ),
+        const SizedBox(width: Tokens.s16),
+        Expanded(
+          child: Semantics(
+            label: 'Avance ${(progress * 100).round()} por ciento',
+            excludeSemantics: true,
+            child: Container(
+              height: 22,
+              decoration: BoxDecoration(
+                color: Tokens.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Tokens.white, width: 3),
+              ),
+              clipBehavior: Clip.antiAlias,
+              alignment: Alignment.centerLeft,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: progress),
+                duration: const Duration(milliseconds: 500),
+                builder: (_, v, _) => FractionallySizedBox(
+                  widthFactor: v.clamp(0.0, 1.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        end: Alignment(-0.85, 0),
+                        colors: [Tokens.success, Color(0xFF6FD882)],
+                        stops: [0.5, 0.5],
+                        tileMode: TileMode.repeated,
                       ),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: Tokens.s8),
-            LaloMascot(mood: mood, size: 64),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _ResultView extends StatelessWidget {
@@ -458,7 +618,9 @@ class _AnimatedStar extends StatelessWidget {
       color: earned ? Tokens.accent : const Color(0x66FFFFFF),
     );
     if (!earned || !animate) return star;
-    return star.animate(delay: delay).scale(
+    return star
+        .animate(delay: delay)
+        .scale(
           begin: Offset.zero,
           end: const Offset(1, 1),
           duration: 500.ms,
@@ -482,25 +644,25 @@ class _ResultButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        onTap: onTap,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(color: Tokens.white, width: 5),
-              boxShadow: const [
-                BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
-              ],
-            ),
-            child: Icon(icon, size: 44, color: Tokens.white),
-          ),
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 96,
+        height: 96,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: Tokens.white, width: 5),
+          boxShadow: const [
+            BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+          ],
         ),
-      );
+        child: Icon(icon, size: 44, color: Tokens.white),
+      ),
+    ),
+  );
 }
