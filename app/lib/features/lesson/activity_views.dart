@@ -232,10 +232,37 @@ class LookView extends StatefulWidget {
   State<LookView> createState() => _LookViewState();
 }
 
-class _LookViewState extends State<LookView> {
+class _LookViewState extends State<LookView>
+    with SingleTickerProviderStateMixin {
   late final String _word = widget.ctx.level.palabrasConImagen.isNotEmpty
       ? widget.ctx.level.palabrasConImagen.first
       : widget.ctx.level.etiqueta;
+
+  late final AnimationController _bob = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  );
+  bool _bobStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _bob
+        ..stop()
+        ..value = 0.5;
+      _bobStarted = false;
+    } else if (!_bobStarted) {
+      _bobStarted = true;
+      unawaited(_bob.repeat(reverse: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    _bob.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -251,21 +278,63 @@ class _LookViewState extends State<LookView> {
   @override
   Widget build(BuildContext context) {
     final c = widget.ctx;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onTap: () => c.say(_word),
-          child: WordImage(book: c.book, word: _word, size: 200),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Tokens.s16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Tokens.white, width: 5),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFBFE9FF),
+            Color(0xFFE8F8FF),
+            Color(0xFF8FDC6A),
+            Color(0xFF6CC24A),
+          ],
+          stops: [0, 0.55, 0.55, 1],
         ),
-        const SizedBox(height: Tokens.s24),
-        OptionButton(
-          label: 'Continuar  ▶',
-          fontSize: 24,
-          state: OptionState.right,
-          onTap: c.onDone,
-        ),
-      ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedBuilder(
+            animation: _bob,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, 8 * (2 * _bob.value - 1)),
+              child: child,
+            ),
+            child: GestureDetector(
+              onTap: () => c.say(_word),
+              child: WordImage(book: c.book, word: _word, size: 230),
+            ),
+          ),
+          const SizedBox(height: Tokens.s16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 4),
+            decoration: BoxDecoration(
+              color: Tokens.white,
+              borderRadius: BorderRadius.circular(Tokens.radiusL),
+              border: Border.all(color: const Color(0xFFFFE08A), width: 4),
+            ),
+            child: Text(
+              _word,
+              style: const TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.bold,
+                color: Tokens.pink,
+              ),
+            ),
+          ),
+          const SizedBox(height: Tokens.s16),
+          OptionButton(
+            label: 'Seguir ▶',
+            fontSize: 24,
+            color: Tokens.optionColors[3],
+            onTap: c.onDone,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -127,7 +127,7 @@ void main() {
       final p = prompt();
 
       if (p == 'Mira y escucha') {
-        await tapLabel(tester, 'Continuar  ▶');
+        await tapLabel(tester, 'Seguir ▶');
       } else if (p.startsWith('Toca la ') || p == '¡Muy bien!') {
         // Aprende: va pidiendo un elemento tras otro.
         var guard = 0;
