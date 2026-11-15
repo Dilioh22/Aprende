@@ -251,16 +251,19 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 progress: s.progress,
                 onClose: () => context.go('/'),
               ),
-              if (!s.isFinished)
-                ListenableBuilder(
-                  listenable: _hud,
-                  builder: (_, _) => _Stage(
-                    mood: _mood,
-                    message: tutorialTitle ?? _hud.message,
-                    // La tarjeta de tutorial trae su propio altavoz.
-                    onSpeak: showCard ? null : _hud.onSpeak,
-                  ),
+              ListenableBuilder(
+                listenable: _hud,
+                builder: (_, _) => _Stage(
+                  mood: _mood,
+                  message: s.isFinished
+                      ? '¡Felicitaciones!'
+                      : (tutorialTitle ?? _hud.message),
+                  // La tarjeta de tutorial trae su propio altavoz.
+                  onSpeak: s.isFinished
+                      ? () => unawaited(speech.speak('Felicitaciones'))
+                      : (showCard ? null : _hud.onSpeak),
                 ),
+              ),
               if (s.isFinished)
                 Expanded(child: shown)
               else
@@ -526,16 +529,6 @@ class _ResultView extends StatelessWidget {
         padding: const EdgeInsets.all(Tokens.s24),
         child: Column(
           children: [
-            const Text(
-              '¡Felicitaciones!',
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.bold,
-                color: Tokens.white,
-                shadows: [Shadow(color: Tokens.danger, offset: Offset(0, 3))],
-              ),
-            ),
-            const SizedBox(height: Tokens.s16),
             Semantics(
               label: '${result.stars} estrellas',
               excludeSemantics: true,

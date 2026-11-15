@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
@@ -75,7 +76,9 @@ void main() {
   }
 
   Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump();
   }
 
   // Drift deja un Timer(0) al cancelar sus streams; se vacía tras desmontar.
@@ -110,6 +113,8 @@ void main() {
 
     // "Jugador automático": resuelve cada actividad según su enunciado.
     for (var step = 0; step < 60; step++) {
+      await tester
+          .pump(); // Aplica el announce pendiente antes de leer el globo.
       if (find.text('¡Felicitaciones!').evaluate().isNotEmpty) break;
 
       // Tarjeta de tutorial (primera vez de cada tipo de actividad).
@@ -157,6 +162,14 @@ void main() {
     }
 
     expect(find.text('¡Felicitaciones!'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('lesson-bubble')),
+        matching: find.text('¡Felicitaciones!'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(LaloMascot), findsOneWidget);
     expect(speech.spoken, contains('Felicitaciones'));
 
     final rows = await tester.runAsync(() => db.select(db.levelProgress).get());
