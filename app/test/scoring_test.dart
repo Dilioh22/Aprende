@@ -57,4 +57,10 @@ void main() {
       expect(s.result().stars, 1);
     });
   });
+
+  test('addMistakes suma fallos sin puntos', () {
+    final c = ScoreCalculator()..addMistakes(3);
+    expect(c.mistakes, 3);
+    expect(c.points, 0);
+  });
 }

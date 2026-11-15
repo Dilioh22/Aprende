@@ -139,4 +139,30 @@ void main() {
       ..complete();
     expect(s.result().stars, 1);
   });
+
+  test('los fallos de Aprende cuentan para las estrellas', () {
+    final s = session()..complete();
+    for (var i = 0; i < 6; i++) {
+      s.mistake();
+    }
+    s
+      ..complete()
+      ..complete()
+      ..complete();
+    expect(s.result().stars, 1);
+    final t = session()
+      ..complete()
+      ..mistake()
+      ..complete();
+    expect(t.result().points, 0);
+  });
+
+  test('la práctica de Aprende no cuenta fallos', () {
+    final s = session()..complete();
+    for (var i = 0; i < 6; i++) {
+      s.mistake();
+    }
+    s.complete(practice: true);
+    expect(s.result().mistakes, 0);
+  });
 }
