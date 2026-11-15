@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
+import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 
@@ -23,6 +24,7 @@ class SyllableListenView extends StatefulWidget {
 class _SyllableListenViewState extends State<SyllableListenView>
     with SolvableMixin<SyllableListenView> {
   String? _wrong;
+  bool _hint = false;
 
   @override
   void initState() {
@@ -39,33 +41,47 @@ class _SyllableListenViewState extends State<SyllableListenView>
   void _tap(String option) {
     if (solved) return;
     if (option == widget.activity.syllable) {
+      widget.ctx.say('muy bien');
+      burstConfetti(context);
       solve(widget.ctx.onDone);
     } else {
       widget.ctx.onMistake();
-      setState(() => _wrong = option);
+      setState(() {
+        _wrong = option;
+        _hint = true;
+      });
       flash(() => _wrong = null);
     }
   }
 
+  OptionState _stateOf(String o) {
+    final correct = o == widget.activity.syllable;
+    if (solved && correct) return OptionState.right;
+    if (_wrong == o) return OptionState.wrong;
+    if (_hint && correct) return OptionState.hint;
+    return OptionState.idle;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final a = widget.activity;
+    final options = widget.activity.options;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        const Text('👂', style: TextStyle(fontSize: 48)),
+        const SizedBox(height: Tokens.s16),
         Wrap(
           alignment: WrapAlignment.center,
-          spacing: Tokens.s16,
-          runSpacing: Tokens.s16,
+          spacing: 14,
+          runSpacing: 14,
           children: [
-            for (final o in a.options)
+            for (var i = 0; i < options.length; i++)
               OptionButton(
-                label: o,
+                label: options[i],
                 fontSize: 36,
-                state: solved && o == a.syllable
-                    ? OptionState.right
-                    : (_wrong == o ? OptionState.wrong : OptionState.idle),
-                onTap: () => _tap(o),
+                color: Tokens.optionColors[i % Tokens.optionColors.length],
+                state: _stateOf(options[i]),
+                onTap: () => _tap(options[i]),
               ),
           ],
         ),

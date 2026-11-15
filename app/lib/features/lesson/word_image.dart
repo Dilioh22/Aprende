@@ -10,12 +10,16 @@ class WordImage extends StatelessWidget {
     required this.book,
     required this.word,
     this.size = 170,
+    this.borderColor = Tokens.white,
+    this.borderWidth = 5,
     super.key,
   });
 
   final Book book;
   final String word;
   final double size;
+  final Color borderColor;
+  final double borderWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,7 @@ class WordImage extends StatelessWidget {
         decoration: BoxDecoration(
           color: Tokens.white,
           borderRadius: BorderRadius.circular(Tokens.radiusL),
-          border: Border.all(color: Tokens.white, width: 5),
+          border: Border.all(color: borderColor, width: borderWidth),
           boxShadow: const [
             BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
           ],
