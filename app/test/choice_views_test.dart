@@ -34,11 +34,34 @@ void main() {
     mistakes = 0;
   });
 
+  /// Sin scroll: cada botón cabe en 360 px lógicos, su texto no se parte en
+  /// varias líneas y el contenido cabe en 640 px de alto.
+  void expectFits(WidgetTester tester, List<String> labels) {
+    expect(tester.takeException(), isNull);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(screen, const Size(360, 640));
+    for (final label in labels) {
+      final button = find.widgetWithText(OptionButton, label);
+      final rect = tester.getRect(button);
+      expect(rect.left, greaterThanOrEqualTo(0), reason: label);
+      expect(rect.right, lessThanOrEqualTo(360), reason: label);
+      final text = tester.widget<OptionButton>(button).fontSize;
+      final textSize = tester.getSize(
+        find.descendant(of: button, matching: find.text(label)),
+      );
+      expect(textSize.height, lessThan(text * 1.6), reason: '$label en 1 línea');
+    }
+    final content = tester.getRect(find.byType(Column).first);
+    expect(content.bottom, lessThanOrEqualTo(640));
+    expect(content.top, greaterThanOrEqualTo(0));
+  }
+
   Future<void> pumpView(
     WidgetTester tester,
     Widget Function(ActivityContext ctx) build, {
     Size size = const Size(360, 640),
     double dpr = 1,
+    bool scroll = true,
   }) async {
     book = (await tester.runAsync(
       () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
@@ -57,7 +80,11 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: SingleChildScrollView(child: build(ctx))),
+        home: Scaffold(
+          body: scroll
+              ? SingleChildScrollView(child: build(ctx))
+              : build(ctx),
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
@@ -139,14 +166,16 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('no se desborda en 360x640', (tester) async {
+
+    testWidgets('no se desborda en 360x640 con 4 opciones', (tester) async {
       await pumpView(
         tester,
         (ctx) => SyllableListenView(activity: listen, ctx: ctx),
         size: const Size(720, 1280),
         dpr: 2,
+        scroll: false,
       );
-      expect(tester.takeException(), isNull);
+      expectFits(tester, listen.options);
       await unmount(tester);
     });
   });
@@ -208,19 +237,23 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('no se desborda en 360x640', (tester) async {
-      const long = ImageToWordActivity(
-        word: 'bicicleta',
-        options: ['bicicleta', 'mariposa', 'refrigerador'],
-      );
-      await pumpView(
-        tester,
-        (ctx) => ImageToWordView(activity: long, ctx: ctx),
-        size: const Size(720, 1280),
-        dpr: 2,
-      );
-      expect(tester.takeException(), isNull);
-      await unmount(tester);
-    });
+
+    for (final long in ['bicicleta', 'esternocleidomastoideo']) {
+      testWidgets('no se desborda en 360x640 ($long)', (tester) async {
+        final a = ImageToWordActivity(
+          word: long,
+          options: [long, 'mariposa', 'refrigerador'],
+        );
+        await pumpView(
+          tester,
+          (ctx) => ImageToWordView(activity: a, ctx: ctx),
+          size: const Size(720, 1280),
+          dpr: 2,
+          scroll: false,
+        );
+        expectFits(tester, a.options);
+        await unmount(tester);
+      });
+    }
   });
 }
