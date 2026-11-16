@@ -55,6 +55,24 @@ void main() {
     expect(shown(tester), 10);
   });
 
+  testWidgets('el saludo (cambiar de jugador) mide al menos 64 dp de alto', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpHeader(tester, stars: 0, reduce: true);
+    final target = find.bySemanticsLabel(RegExp('^Cambiar de jugador'));
+    expect(target, findsOneWidget);
+    final node = tester.getSemantics(target);
+    expect(node.rect.height, greaterThanOrEqualTo(64));
+    // La zona que recibe el toque es la misma.
+    final tap = find.ancestor(
+      of: find.text('¡Hola, Ana!'),
+      matching: find.byType(GestureDetector),
+    );
+    expect(tester.getSize(tap.first).height, greaterThanOrEqualTo(64));
+    handle.dispose();
+  });
+
   testWidgets('sin reducir movimiento el contador rueda (control)', (
     tester,
   ) async {
