@@ -1,14 +1,22 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
-import 'package:silabilandia/features/lesson/answer_slots.dart';
+import 'package:silabilandia/features/lesson/confetti.dart';
+import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
+import 'package:silabilandia/features/lesson/trace_pad.dart';
+import 'package:silabilandia/features/lesson/word_image.dart';
 
-/// Ordena la frase tocando sus palabras en orden.
+/// Máximo de mini-dibujos sobre las casillas.
+const _kMaxMinis = 3;
+
+/// Ordena la frase tocando sus palabras en orden; con `trace` termina
+/// copiándola con el dedo en un [TracePad].
 class OrderSentenceView extends StatefulWidget {
   const OrderSentenceView({
     required this.activity,
@@ -29,7 +37,11 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   late final List<String> _chips = ([..._words]..shuffle(Random()));
   final Set<int> _used = {};
   final List<String> _placed = [];
+  final GlobalKey _slotsBox = GlobalKey();
   int? _wrong;
+  bool _hint = false;
+  bool _tracing = false;
+  Timer? _traceTimer;
 
   @override
   void initState() {
@@ -43,45 +55,148 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     });
   }
 
+  @override
+  void dispose() {
+    _traceTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Con palabras repetidas ('mi ... mi') vale cualquier ficha sin usar con
+  /// el mismo texto que la esperada (igual que en `BuildWordView`).
   void _tap(int i) {
     if (solved || _used.contains(i)) return;
     if (_chips[i] == _words[_placed.length]) {
       setState(() {
         _used.add(i);
         _placed.add(_chips[i]);
+        _hint = false;
       });
-      if (_placed.length == _words.length) {
-        widget.ctx.say(widget.activity.sentence);
-        solve(widget.ctx.onDone);
-      }
+      if (_placed.length == _words.length) _complete();
     } else {
       widget.ctx.onMistake();
-      setState(() => _wrong = i);
+      setState(() {
+        _wrong = i;
+        _hint = true;
+      });
       flash(() => _wrong = null);
     }
   }
 
+  void _complete() {
+    widget.ctx.say(widget.activity.sentence);
+    final box = _slotsBox.currentContext;
+    if (box != null) burstConfetti(box);
+    if (!widget.activity.trace) {
+      solve(widget.ctx.onDone);
+      return;
+    }
+    setState(() => solved = true);
+    _traceTimer = Timer(kDoneDelay, () {
+      if (!mounted) return;
+      widget.ctx.announce('Ahora cópiala', null);
+      setState(() => _tracing = true);
+    });
+  }
+
+  /// Ficha de la siguiente palabra esperada que aún no se usó.
+  int? get _hintIndex {
+    if (!_hint || solved) return null;
+    final expected = _words[_placed.length];
+    for (var i = 0; i < _chips.length; i++) {
+      if (!_used.contains(i) && _chips[i] == expected) return i;
+    }
+    return null;
+  }
+
+  OptionState _stateOf(int i, int? hint) {
+    if (_used.contains(i)) return OptionState.used;
+    if (_wrong == i) return OptionState.wrong;
+    if (hint == i) return OptionState.hint;
+    return OptionState.idle;
+  }
+
+  /// Palabras de la frase con dibujo (sin repetir, en orden), hasta 3.
+  List<String> get _miniWords => [
+    for (final w in _words.toSet())
+      if (widget.ctx.book.imagenes.containsKey(w)) w,
+  ].take(_kMaxMinis).toList();
+
+  Widget _minis() {
+    final minis = _miniWords;
+    if (minis.isEmpty) {
+      return const Text('📖', style: TextStyle(fontSize: 48));
+    }
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Tokens.s16,
+      runSpacing: Tokens.s8,
+      children: [
+        for (final w in minis)
+          GestureDetector(
+            onTap: () => widget.ctx.say(w),
+            child: WordImage(
+              book: widget.ctx.book,
+              word: w,
+              size: 86,
+              borderColor: const Color(0xFFFFE08A),
+              borderWidth: 3,
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      AnswerSlots(filled: _placed, total: _words.length),
-      const SizedBox(height: Tokens.s24),
-      Wrap(
-        alignment: WrapAlignment.center,
-        spacing: Tokens.s16,
-        runSpacing: Tokens.s16,
-        children: [
-          for (var i = 0; i < _chips.length; i++)
-            if (!_used.contains(i))
+  Widget build(BuildContext context) {
+    if (_tracing) {
+      return Center(
+        child: TracePad(
+          phrase: widget.activity.sentence,
+          onDone: widget.ctx.onDone,
+        ),
+      );
+    }
+    final hint = _hintIndex;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _minis(),
+        const SizedBox(height: Tokens.s16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
+          child: SizedBox(
+            key: _slotsBox,
+            width: double.infinity,
+            child: DashedSlots(
+              key: const Key('order-slots'),
+              placed: _placed,
+              placeholder: 'toca en orden',
+              chipFontSize: 22,
+              chipPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Tokens.s24),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          runSpacing: 14,
+          children: [
+            for (var i = 0; i < _chips.length; i++)
               OptionButton(
+                key: ValueKey(i),
                 label: _chips[i],
+                color: Tokens.optionColors[i % 5],
                 fontSize: 24,
-                state: _wrong == i ? OptionState.wrong : OptionState.idle,
+                state: _stateOf(i, hint),
                 onTap: () => _tap(i),
               ),
-        ],
-      ),
-    ],
-  );
+          ],
+        ),
+      ],
+    );
+  }
 }

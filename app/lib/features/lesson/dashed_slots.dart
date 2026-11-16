@@ -14,8 +14,14 @@ class DashedSlots extends StatelessWidget {
   const DashedSlots({
     required this.placed,
     required this.placeholder,
+    this.chipFontSize = 35,
+    this.chipPadding = const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
     super.key,
   });
+
+  /// Tamaño del texto y relleno de cada ficha (más chicos para frases).
+  final double chipFontSize;
+  final EdgeInsets chipPadding;
 
   final List<String> placed;
 
@@ -56,7 +62,12 @@ class DashedSlots extends StatelessWidget {
                   runSpacing: 10,
                   children: [
                     for (var i = 0; i < placed.length; i++)
-                      _PopChip(key: ValueKey('chip-$i'), label: placed[i]),
+                      _PopChip(
+                        key: ValueKey('chip-$i'),
+                        label: placed[i],
+                        fontSize: chipFontSize,
+                        padding: chipPadding,
+                      ),
                   ],
                 ),
         ),
@@ -67,9 +78,16 @@ class DashedSlots extends StatelessWidget {
 
 /// Ficha verde que aparece con una animación "pop".
 class _PopChip extends StatefulWidget {
-  const _PopChip({required this.label, super.key});
+  const _PopChip({
+    required this.label,
+    required this.fontSize,
+    required this.padding,
+    super.key,
+  });
 
   final String label;
+  final double fontSize;
+  final EdgeInsets padding;
 
   @override
   State<_PopChip> createState() => _PopChipState();
@@ -106,15 +124,15 @@ class _PopChipState extends State<_PopChip>
     return ScaleTransition(
       scale: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        padding: widget.padding,
         decoration: BoxDecoration(
           color: Tokens.success,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           widget.label,
-          style: const TextStyle(
-            fontSize: 35,
+          style: TextStyle(
+            fontSize: widget.fontSize,
             fontWeight: FontWeight.bold,
             color: Tokens.white,
           ),

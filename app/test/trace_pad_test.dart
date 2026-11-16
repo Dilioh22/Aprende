@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/trace_pad.dart';
+
+void main() {
+  late int done;
+
+  setUp(() => done = 0);
+
+  Future<void> pumpPad(
+    WidgetTester tester, {
+    String phrase = 'mi mamá me ama',
+    bool scroll = false,
+    bool disableAnimations = false,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final pad = TracePad(phrase: phrase, onDone: () => done++);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: disableAnimations),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: scroll
+              ? SingleChildScrollView(
+                  // Relleno para que de verdad haya algo que desplazar.
+                  child: Column(children: [pad, const SizedBox(height: 900)]),
+                )
+              : pad,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+
+  Finder canvas() => find.byKey(const Key('trace-canvas'));
+  TracePainter painter(WidgetTester tester) =>
+      tester.widget<CustomPaint>(canvas()).painter! as TracePainter;
+  Finder button(String label) => find.widgetWithText(OptionButton, label);
+
+  Future<void> scribble(WidgetTester tester) async {
+    final start = tester.getCenter(canvas());
+    final g = await tester.startGesture(start);
+    for (var k = 1; k <= 5; k++) {
+      await g.moveBy(const Offset(10, 4));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pump();
+  }
+
+  testWidgets('dibujar con el dedo deja trazos (CustomPaint repinta)', (
+    tester,
+  ) async {
+    await pumpPad(tester);
+    expect(painter(tester).strokes, isEmpty);
+    await scribble(tester);
+    final strokes = painter(tester).strokes;
+    expect(strokes, hasLength(1));
+    expect(strokes.first.length, greaterThan(2));
+    await scribble(tester);
+    expect(painter(tester).strokes, hasLength(2));
+    expect(painter(tester).phrase, 'mi mamá me ama');
+    await unmount(tester);
+  });
+
+  testWidgets('un toque suelto deja un punto', (tester) async {
+    await pumpPad(tester);
+    await tester.tapAt(tester.getCenter(canvas()));
+    await tester.pump();
+    final strokes = painter(tester).strokes;
+    expect(strokes, hasLength(1));
+    expect(strokes.first, hasLength(1));
+    await unmount(tester);
+  });
+
+  testWidgets('🧽 borra los trazos', (tester) async {
+    await pumpPad(tester);
+    await scribble(tester);
+    await tester.tapAt(tester.getCenter(canvas()) + const Offset(30, 30));
+    await tester.pump();
+    expect(painter(tester).strokes, hasLength(2));
+    await tester.tap(button('🧽'));
+    await tester.pump();
+    expect(painter(tester).strokes, isEmpty);
+    expect(painter(tester).lines, isNotEmpty);
+    expect(done, 0);
+    // Se puede volver a dibujar.
+    await scribble(tester);
+    expect(painter(tester).strokes, hasLength(1));
+    await unmount(tester);
+  });
+
+  testWidgets('✔ Listo llama onDone aunque no se haya dibujado', (
+    tester,
+  ) async {
+    await pumpPad(tester);
+    expect(painter(tester).strokes, isEmpty);
+    await tester.tap(button('✔ Listo'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(done, 1);
+    expect(find.text('⭐'), findsWidgets);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await unmount(tester);
+  });
+
+  testWidgets('sin animaciones: Listo no lanza confeti y dibujar funciona', (
+    tester,
+  ) async {
+    await pumpPad(tester, disableAnimations: true);
+    await scribble(tester);
+    expect(painter(tester).strokes, hasLength(1));
+    await tester.tap(button('✔ Listo'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(done, 1);
+    expect(find.text('⭐'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('una frase larga usa fuente 32', (tester) async {
+    const long = 'mi mamá me ama mucho y mi papá también me ama';
+    await pumpPad(tester, phrase: long);
+    expect(painter(tester).fontSize, 32);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  test('layoutTracePhrase: 44 si cabe en 3 renglones, 32 si no', () {
+    const base = TextStyle();
+    final short = layoutTracePhrase('mi mamá me ama', 328, base);
+    expect(short.fontSize, 44);
+    expect(short.lines.length, lessThanOrEqualTo(3));
+    expect(short.lines.join(' '), 'mi mamá me ama');
+
+    const long = 'mi mamá me ama mucho y mi papá también me ama';
+    final big = layoutTracePhrase(long, 328, base);
+    expect(big.fontSize, 32);
+    expect(big.lines.join(' '), long);
+    // A 44 la frase larga no cabría en 3 renglones (prueba de que la
+    // decisión depende del ancho real, no es una constante).
+    final wide = layoutTracePhrase(long, 2000, base);
+    expect(wide.fontSize, 44);
+    expect(wide.lines, hasLength(1));
+  });
+
+  testWidgets('arrastrar sobre el lienzo dentro de un scroll dibuja y no '
+      'desplaza', (tester) async {
+    await pumpPad(tester, scroll: true);
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scrollable.position.maxScrollExtent, greaterThan(100));
+    final start = tester.getCenter(canvas());
+    final g = await tester.startGesture(start);
+    for (var k = 1; k <= 6; k++) {
+      await g.moveBy(const Offset(0, -20));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pump();
+    expect(painter(tester).strokes, hasLength(1));
+    expect(painter(tester).strokes.first.length, greaterThan(3));
+    expect(scrollable.position.pixels, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('el lienzo mide 210 de alto y los botones caben en 360x640', (
+    tester,
+  ) async {
+    await pumpPad(tester);
+    expect(tester.takeException(), isNull);
+    final c = tester.getRect(canvas());
+    expect(c.height, 210);
+    expect(c.left, greaterThanOrEqualTo(0));
+    expect(c.right, lessThanOrEqualTo(360));
+    for (final l in ['🧽', '✔ Listo']) {
+      final r = tester.getRect(button(l));
+      expect(r.left, greaterThanOrEqualTo(0), reason: l);
+      expect(r.right, lessThanOrEqualTo(360), reason: l);
+      expect(r.bottom, lessThanOrEqualTo(640), reason: l);
+      expect(r.height, greaterThanOrEqualTo(Tokens.minTouch), reason: l);
+      expect(r.width, greaterThanOrEqualTo(Tokens.minTouch), reason: l);
+    }
+    expect(find.text('Copia esta frase con el dedo ✏️'), findsOneWidget);
+    await unmount(tester);
+  });
+}
