@@ -10,9 +10,11 @@ ThemeData buildTheme() {
     colorScheme: scheme,
     useMaterial3: true,
     scaffoldBackgroundColor: Tokens.skyLight,
+    fontFamily: 'Nunito',
     textTheme: ThemeData.light().textTheme.apply(
           bodyColor: Tokens.ink,
           displayColor: Tokens.ink,
+          fontFamily: 'Nunito',
         ),
   );
 }
