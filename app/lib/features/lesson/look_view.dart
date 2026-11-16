@@ -101,12 +101,18 @@ class _LookViewState extends State<LookView>
               borderRadius: BorderRadius.circular(Tokens.radiusL),
               border: Border.all(color: const Color(0xFFFFE08A), width: 4),
             ),
-            child: Text(
-              _word,
-              style: const TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.bold,
-                color: Tokens.pink,
+            // Una sola línea aunque el texto del sistema sea grande.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _word,
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(
+                  fontSize: 48,
+                  fontWeight: FontWeight.bold,
+                  color: Tokens.pink,
+                ),
               ),
             ),
           ),

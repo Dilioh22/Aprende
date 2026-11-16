@@ -55,6 +55,9 @@ void main() {
     Widget child, {
     required double scale,
     double height = 640,
+    // Margen de la tarjeta crema de la lección (16) + borde (5) + relleno
+    // (16): el ancho real que recibe la actividad.
+    double inset = 0,
   }) async {
     tester.view
       ..physicalSize = Size(360, height)
@@ -69,7 +72,12 @@ void main() {
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: Scaffold(body: SingleChildScrollView(child: child)),
+        home: Scaffold(
+          body: Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            child: SingleChildScrollView(child: child),
+          ),
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
@@ -144,5 +152,90 @@ void main() {
         await unmount(tester);
       });
     }
+  }
+
+  /// La palabra con dibujo más ancha del libro (Nunito Bold 48).
+  String widestWord() {
+    var best = '';
+    var bestW = 0.0;
+    for (final l in book.niveles) {
+      for (final w in l.palabrasConImagen) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: w,
+            style: const TextStyle(
+              fontFamily: kAppFontFamily,
+              fontSize: 48,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        if (tp.width > bestW) {
+          bestW = tp.width;
+          best = w;
+        }
+        tp.dispose();
+      }
+    }
+    return best;
+  }
+
+  for (final scale in [1.0, 1.3, 1.6]) {
+    testWidgets('Mira x$scale: la palabra más ancha cabe en un renglón', (
+      tester,
+    ) async {
+      await loadBook(tester);
+      final word = widestWord();
+      final base = book.niveles.firstWhere((l) => l.id == 'm');
+      final level = Level(
+        orden: base.orden,
+        id: base.id,
+        mundo: base.mundo,
+        etiqueta: base.etiqueta,
+        silabas: base.silabas,
+        palabras: base.palabras,
+        palabrasConImagen: [word],
+        frases: base.frases,
+        color: base.color,
+      );
+      await pumpSized(
+        tester,
+        LookView(ctx: ctxFor(level)),
+        scale: scale,
+        inset: 37,
+      );
+      expect(tester.takeException(), isNull);
+      final textFinder = find.text(word);
+      expect(textFinder, findsOneWidget, reason: 'palabra $word');
+      final para = tester.renderObject<RenderParagraph>(textFinder);
+      final boxes = para.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: word.length),
+      );
+      final lines = boxes.map((b) => b.top.round()).toSet();
+      expect(
+        lines,
+        hasLength(1),
+        reason: '"$word" se parte en ${lines.length} renglones',
+      );
+      final textW =
+          boxes.map((b) => b.right).reduce((a, b) => a > b ? a : b) -
+          boxes.map((b) => b.left).reduce((a, b) => a < b ? a : b);
+      final paraRect = tester.getRect(textFinder);
+      final k = paraRect.width / para.size.width;
+      // La píldora: relleno 22 + borde 4 por lado.
+      final pill = tester.getRect(
+        find
+            .ancestor(of: textFinder, matching: find.byType(Container))
+            .first,
+      );
+      expect(
+        textW * k,
+        lessThanOrEqualTo(pill.width - 2 * 26 + 0.5),
+        reason: '"$word" pinta ${(textW * k).toStringAsFixed(1)} px',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await unmount(tester);
+    });
   }
 }
