@@ -24,18 +24,34 @@ class WordImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = book.imagenes[word];
+    // Sin dibujo (o si el asset falta o está dañado) se muestra la palabra:
+    // nunca un cuadro en blanco que deje la pregunta sin respuesta.
+    Widget fallback() => Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Tokens.s8),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(word, maxLines: 1, style: const TextStyle(fontSize: 32)),
+        ),
+      ),
+    );
     final Widget child;
     if (path == null) {
-      child = Center(
-        child: Text(word, style: const TextStyle(fontSize: 32)),
-      );
+      child = fallback();
     } else if (path.endsWith('.svg')) {
       child = Padding(
         padding: const EdgeInsets.all(Tokens.s8),
-        child: SvgPicture.asset(path),
+        child: SvgPicture.asset(
+          path,
+          errorBuilder: (_, _, _) => fallback(),
+        ),
       );
     } else {
-      child = Image.asset(path, fit: BoxFit.cover);
+      child = Image.asset(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback(),
+      );
     }
     return Semantics(
       label: 'Dibujo',
