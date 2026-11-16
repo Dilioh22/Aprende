@@ -97,15 +97,36 @@ class _LevelNodeState extends State<LevelNode>
             ? base
             : Tokens.white;
 
+    final labelText = Padding(
+      padding: const EdgeInsets.all(10),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            widget.level.etiqueta,
+            style: const TextStyle(
+              color: Tokens.white,
+              fontSize: 34,
+              fontWeight: FontWeight.bold,
+              shadows: [Shadow(color: Colors.black38, offset: Offset(0, 2))],
+            ),
+          ),
+        ),
+      ),
+    );
+    // Si el dibujo no carga se muestra lo mismo que sin imagen (la etiqueta).
+    Widget onError(BuildContext _, Object _, StackTrace? _) =>
+        ColoredBox(color: base, child: labelText);
+
     final Widget content;
     if (path != null) {
       content = Stack(
         fit: StackFit.expand,
         children: [
           if (path.endsWith('.svg'))
-            SvgPicture.asset(path, fit: BoxFit.cover)
+            SvgPicture.asset(path, fit: BoxFit.cover, errorBuilder: onError)
           else
-            Image.asset(path, fit: BoxFit.cover),
+            Image.asset(path, fit: BoxFit.cover, errorBuilder: onError),
           if (locked) ...[
             ColoredBox(color: _lockedGrey.withValues(alpha: 0.55)),
             const Center(
@@ -115,27 +136,11 @@ class _LevelNodeState extends State<LevelNode>
         ],
       );
     } else {
-      content = Padding(
-        padding: const EdgeInsets.all(10),
-        child: Center(
-          child: locked
-              ? const Icon(Icons.lock_rounded, color: Tokens.white, size: 34)
-              : FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    widget.level.etiqueta,
-                    style: const TextStyle(
-                      color: Tokens.white,
-                      fontSize: 34,
-                      fontWeight: FontWeight.bold,
-                      shadows: [
-                        Shadow(color: Colors.black38, offset: Offset(0, 2)),
-                      ],
-                    ),
-                  ),
-                ),
-        ),
-      );
+      content = locked
+          ? const Center(
+              child: Icon(Icons.lock_rounded, color: Tokens.white, size: 34),
+            )
+          : labelText;
     }
 
     Widget button = Container(
