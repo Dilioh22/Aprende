@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
@@ -62,6 +63,14 @@ class _LookViewState extends State<LookView>
   @override
   Widget build(BuildContext context) {
     final c = widget.ctx;
+    // El dibujo se achica en pantallas bajas para que "Seguir ▶" quepa sin
+    // desplazar: la lección ocupa ~460 dp en barra, búho, tarjeta, palabra y
+    // botón; en pantallas altas sigue midiendo 230.
+    final picture = clampDouble(
+      MediaQuery.sizeOf(context).height - 460,
+      110,
+      230,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Tokens.s16),
       decoration: BoxDecoration(
@@ -90,7 +99,7 @@ class _LookViewState extends State<LookView>
             ),
             child: GestureDetector(
               onTap: () => c.say(_word),
-              child: WordImage(book: c.book, word: _word, size: 230),
+              child: WordImage(book: c.book, word: _word, size: picture),
             ),
           ),
           const SizedBox(height: Tokens.s16),
