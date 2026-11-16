@@ -92,10 +92,13 @@ void main() {
     await tapItem(tester, (s, t));
   }
 
-  /// Un elemento que NO es el pedido (una sílaba distinta).
-  (bool, String) wrongOne() {
+  /// Una sílaba que NO es la pedida ni una ya acertada ([done]); tocar una
+  /// acertada solo repite la voz y no cuenta como fallo.
+  (bool, String) wrongOne({Set<String> done = const {}}) {
     final (s, t) = target();
-    final other = level.silabas.firstWhere((x) => !(s && x == t));
+    final other = level.silabas.firstWhere(
+      (x) => !(s && x == t) && !done.contains(x),
+    );
     return (true, other);
   }
 
@@ -222,7 +225,7 @@ void main() {
     await tapItem(tester, (s, t));
     await advance(tester);
     expect(find.byKey(const Key('learn-hint')), findsNothing);
-    final w2 = wrongOne();
+    final w2 = wrongOne(done: {t});
     await tapItem(tester, w2);
     expect(hud.message, 'Ups, esa no es. Intenta otra vez');
     expect(find.byKey(const Key('learn-hint')), findsNothing);
