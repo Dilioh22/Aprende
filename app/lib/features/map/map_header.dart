@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:silabilandia/core/avatars.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/data/db/app_database.dart';
+
+/// Encabezado del mapa: título, píldoras de progreso y barra del jugador.
+class MapHeader extends StatelessWidget {
+  const MapHeader({
+    required this.player,
+    required this.levelsDone,
+    required this.levelsTotal,
+    required this.stars,
+    required this.points,
+    super.key,
+  });
+
+  final Player player;
+  final int levelsDone;
+  final int levelsTotal;
+  final int stars;
+  final int points;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: Tokens.s8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Lalo y las sílabas',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Tokens.white,
+                fontSize: 36,
+                fontWeight: FontWeight.bold,
+                shadows: [
+                  Shadow(color: Tokens.danger, offset: Offset(0, 3)),
+                  Shadow(
+                    color: Colors.black26,
+                    offset: Offset(0, 5),
+                    blurRadius: 8,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Tokens.s8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: Tokens.s8,
+          runSpacing: Tokens.s8,
+          children: [
+            _Pill(
+              semantics: '$levelsDone de $levelsTotal niveles',
+              emoji: '📘',
+              child: _pillText('$levelsDone/$levelsTotal'),
+            ),
+            _Pill(
+              semantics: '$stars estrellas',
+              emoji: '⭐',
+              child: _RollingNumber(value: stars),
+            ),
+            _Pill(
+              semantics: '$points puntos',
+              emoji: '🏆',
+              child: _RollingNumber(value: points),
+            ),
+          ],
+        ),
+        const SizedBox(height: Tokens.s8),
+        // Tocar el nombre abre "¿Quién juega?" para cambiar de jugador.
+        Semantics(
+          button: true,
+          label: 'Cambiar de jugador. Juega ${player.name}',
+          excludeSemantics: true,
+          onTap: () => context.go('/players'),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.go('/players'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: Tokens.s4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    avatarEmoji(player.avatar),
+                    style: const TextStyle(fontSize: 28),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '¡Hola, ${player.name}!',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Tokens.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Widget _pillText(String text) => Text(
+      text,
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        fontSize: 18,
+        color: Tokens.ink,
+      ),
+    );
+
+/// El número "rueda" al cambiar, como en las apps de recompensas.
+class _RollingNumber extends StatelessWidget {
+  const _RollingNumber({required this.value});
+
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: value.toDouble()),
+        duration: const Duration(milliseconds: 600),
+        builder: (_, v, _) => _pillText(v.round().toString()),
+      );
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.semantics,
+    required this.emoji,
+    required this.child,
+  });
+
+  final String semantics;
+  final String emoji;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: semantics,
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: Tokens.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(color: Colors.black12, offset: Offset(0, 3)),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 18)),
+              const SizedBox(width: 6),
+              child,
+            ],
+          ),
+        ),
+      );
+}
