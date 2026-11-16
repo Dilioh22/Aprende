@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_status.dart';
@@ -18,12 +19,16 @@ class LevelNode extends StatefulWidget {
     required this.stars,
     required this.onOpen,
     required this.onLockedTap,
+    this.imagePath,
     super.key,
   });
 
   static const width = 120.0;
-  static const circle = 84.0;
-  static const height = 120.0;
+  static const circle = 96.0;
+  static const height = 146.0;
+
+  /// Distancia del borde superior del nodo al círculo (deja sitio al pulso).
+  static const circleTop = 4.0;
 
   final Level level;
   final LevelStatus status;
@@ -31,9 +36,15 @@ class LevelNode extends StatefulWidget {
   final VoidCallback onOpen;
   final VoidCallback onLockedTap;
 
+  /// Asset del dibujo del nivel; null muestra la etiqueta como texto.
+  final String? imagePath;
+
   @override
   State<LevelNode> createState() => _LevelNodeState();
 }
+
+const _gold = Color(0xFFFFC107);
+const _lockedGrey = Color(0xFFB8B8B8);
 
 class _LevelNodeState extends State<LevelNode>
     with SingleTickerProviderStateMixin {
@@ -76,20 +87,72 @@ class _LevelNodeState extends State<LevelNode>
     final reduce = MediaQuery.of(context).disableAnimations;
     final locked = widget.status == LevelStatus.locked;
     final current = widget.status == LevelStatus.current;
-    final base = locked ? const Color(0xFFB8B8B8) : Color(widget.level.color);
+    final base = locked ? _lockedGrey : Color(widget.level.color);
+
+    final done = widget.status == LevelStatus.completed;
+    final path = widget.imagePath;
+    final borderColor = done
+        ? _gold
+        : path != null
+            ? base
+            : Tokens.white;
+
+    final Widget content;
+    if (path != null) {
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          if (path.endsWith('.svg'))
+            SvgPicture.asset(path, fit: BoxFit.cover)
+          else
+            Image.asset(path, fit: BoxFit.cover),
+          if (locked) ...[
+            ColoredBox(color: _lockedGrey.withValues(alpha: 0.55)),
+            const Center(
+              child: Icon(Icons.lock_rounded, color: Tokens.white, size: 34),
+            ),
+          ],
+        ],
+      );
+    } else {
+      content = Padding(
+        padding: const EdgeInsets.all(10),
+        child: Center(
+          child: locked
+              ? const Icon(Icons.lock_rounded, color: Tokens.white, size: 34)
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.level.etiqueta,
+                    style: const TextStyle(
+                      color: Tokens.white,
+                      fontSize: 34,
+                      fontWeight: FontWeight.bold,
+                      shadows: [
+                        Shadow(color: Colors.black38, offset: Offset(0, 2)),
+                      ],
+                    ),
+                  ),
+                ),
+        ),
+      );
+    }
 
     Widget button = Container(
+      key: const ValueKey('level-circle'),
       width: LevelNode.circle,
       height: LevelNode.circle,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: base,
-        border: Border.all(color: Tokens.white, width: 5),
+        color: path != null ? Tokens.white : base,
+        border: Border.all(color: borderColor, width: 6),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.25),
             offset: const Offset(0, 6),
           ),
+          if (done) const BoxShadow(color: Color(0xFFFFF3B0), spreadRadius: 4),
           if (current)
             BoxShadow(
               color: Tokens.accent.withValues(alpha: 0.8),
@@ -98,23 +161,7 @@ class _LevelNodeState extends State<LevelNode>
             ),
         ],
       ),
-      alignment: Alignment.center,
-      padding: const EdgeInsets.all(10),
-      child: locked
-          ? const Icon(Icons.lock_rounded, color: Tokens.white, size: 34)
-          : FittedBox(
-              child: Text(
-                widget.level.etiqueta,
-                style: const TextStyle(
-                  color: Tokens.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(color: Colors.black38, offset: Offset(0, 2)),
-                  ],
-                ),
-              ),
-            ),
+      child: content,
     );
 
     if (current && !reduce) {
@@ -172,10 +219,39 @@ class _LevelNodeState extends State<LevelNode>
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
               children: [
-                Positioned(top: 4, child: button),
-                if (widget.status == LevelStatus.completed)
+                Positioned(top: LevelNode.circleTop, child: button),
+                if (path != null)
                   Positioned(
-                    top: LevelNode.circle + 8,
+                    top: LevelNode.circleTop + LevelNode.circle - 14,
+                    child: Container(
+                      key: const ValueKey('level-pill'),
+                      constraints:
+                          const BoxConstraints(maxWidth: LevelNode.width),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: base,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Tokens.white, width: 3),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.level.etiqueta,
+                          style: const TextStyle(
+                            color: Tokens.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (done)
+                  Positioned(
+                    top: LevelNode.circleTop + LevelNode.circle + 20,
                     child: _Stars(count: widget.stars),
                   ),
                 if (current) Positioned(top: -30, child: bubble),
@@ -200,7 +276,7 @@ class _Stars extends StatelessWidget {
           for (var i = 0; i < 3; i++)
             Icon(
               Icons.star_rounded,
-              size: 26,
+              size: 22,
               color: i < count ? Tokens.accent : const Color(0x66FFFFFF),
             ),
         ],

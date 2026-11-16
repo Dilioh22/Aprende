@@ -8,6 +8,7 @@ import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/level_status.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/map/level_node.dart';
@@ -135,6 +136,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           levels: b.nivelesDeMundo(w.numero),
                           statusById: statusById,
                           stars: stars,
+                          imagenes: b.imagenes,
                           currentKey: _currentKey,
                           onLockedTap: _lockedMessage,
                           onOpen: (l) => context.push('/level/${l.id}'),
@@ -270,10 +272,13 @@ class _WorldSection extends StatelessWidget {
     required this.levels,
     required this.statusById,
     required this.stars,
+    required this.imagenes,
     required this.currentKey,
     required this.onLockedTap,
     required this.onOpen,
   });
+
+  final Map<String, String> imagenes;
 
   final World world;
   final int index;
@@ -351,7 +356,10 @@ class _WorldSection extends StatelessWidget {
               final w = c.maxWidth;
               final points = [
                 for (var j = 0; j < levels.length; j++)
-                  Offset(_xs[j % 4] * w, 40.0 + j * _rowHeight + 46),
+                  Offset(
+                    _xs[j % 4] * w,
+                    40.0 + j * _rowHeight + LevelNode.circleTop + LevelNode.circle / 2,
+                  ),
               ];
               return Stack(
                 clipBehavior: Clip.none,
@@ -387,6 +395,7 @@ class _WorldSection extends StatelessWidget {
                           level: levels[j],
                           status: statusById[levels[j].id]!,
                           stars: stars[levels[j].id] ?? 0,
+                          imagePath: imagenes[levelIconWord(levels[j], imagenes)],
                           onLockedTap: onLockedTap,
                           onOpen: () => onOpen(levels[j]),
                         ),
