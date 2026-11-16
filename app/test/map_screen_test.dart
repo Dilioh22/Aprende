@@ -8,6 +8,7 @@ import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/features/home/providers.dart';
+import 'package:silabilandia/features/map/level_node.dart';
 import 'package:silabilandia/features/map/map_screen.dart';
 
 void main() {
@@ -108,6 +109,41 @@ void main() {
     expect(find.byIcon(Icons.lock_rounded), findsNWidgets(43));
     expect(find.text('1/24'), findsOneWidget);
     expect(find.text('45'), findsOneWidget); // puntos totales
+    await disposeApp(tester);
+  });
+
+  testWidgets('el nodo del primer nivel usa el JPG de su primera palabra', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+
+    final names = tester
+        .widgetList<Image>(find.byType(Image))
+        .map((i) => i.image)
+        .whereType<AssetImage>()
+        .map((a) => a.assetName);
+    expect(names.any((n) => n.endsWith('anillo.jpg')), isTrue);
+    await disposeApp(tester);
+  });
+
+  testWidgets('dos nodos consecutivos no se solapan', (tester) async {
+    await pumpMap(tester);
+    // pumpMap fija 800x1400; se pasa al tamaño de un móvil pequeño.
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final rects = [
+      for (final e in find.byType(LevelNode).evaluate().take(6))
+        tester.getRect(find.byWidget(e.widget)),
+    ];
+    expect(rects.length, 6);
+    for (var i = 0; i < rects.length; i++) {
+      for (var j = i + 1; j < rects.length; j++) {
+        expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i vs $j');
+      }
+    }
     await disposeApp(tester);
   });
 
