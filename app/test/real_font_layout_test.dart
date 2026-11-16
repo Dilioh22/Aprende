@@ -10,6 +10,7 @@ import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/trace_pad.dart';
 
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];
@@ -179,6 +180,41 @@ void main() {
       }
     }
     return best;
+  }
+
+  // Lienzo del trazo a 360 dp y a 320 dp, menos los márgenes internos.
+  for (final maxWidth in [222.0, 190.0]) {
+    testWidgets('Trazo a $maxWidth px: cada frase del libro cabe a lo ancho '
+        'y a lo alto', (tester) async {
+      await loadBook(tester);
+      final phrases = {for (final l in book.niveles) ...l.frases};
+      expect(phrases, isNotEmpty);
+      final problems = <String>[];
+      for (final phrase in phrases) {
+        final layout = layoutTracePhrase(phrase, maxWidth);
+        for (final line in layout.lines) {
+          final tp = TextPainter(
+            text: TextSpan(text: line, style: layout.style),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          final w = tp.width;
+          tp.dispose();
+          // Sólo una palabra suelta a 32 puede pasarse (no hay más chico).
+          final lonelyWord = !line.contains(' ') && layout.fontSize == 32;
+          if (w > maxWidth + 0.5 && !lonelyWord) {
+            problems.add(
+              '"$phrase": "$line" mide ${w.toStringAsFixed(1)} px '
+              'a ${layout.fontSize}',
+            );
+          }
+        }
+        final h = layout.lines.length * layout.fontSize * 1.25;
+        if (h > 210) {
+          problems.add('"$phrase": ${layout.lines.length} renglones, alto $h');
+        }
+      }
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
   }
 
   for (final scale in [1.0, 1.3, 1.6]) {
