@@ -147,6 +147,62 @@ void main() {
     await unmount(tester);
   });
 
+  for (final bogus in [
+    'assets/books/nacho/imagenes/no_existe.jpg',
+    'assets/books/nacho/imagenes/no_existe.svg',
+  ]) {
+    testWidgets(
+      'una imagen que no existe cae a la etiqueta sin lanzar excepciones '
+      '($bogus)',
+      (tester) async {
+        await pumpNode(
+          tester,
+          status: LevelStatus.current,
+          imagePath: bogus,
+        );
+        // Deja resolver la carga fallida del asset.
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+
+        expect(tester.takeException(), isNull);
+        final circle = find.byKey(const ValueKey('level-circle'));
+        final label = find.descendant(of: circle, matching: find.text('v'));
+        expect(label, findsOneWidget);
+        expect(
+          tester.widget<Text>(label).style!.fontWeight,
+          FontWeight.bold,
+        );
+        expect(find.descendant(of: circle, matching: find.byType(Icon)),
+            findsNothing);
+        expect(find.byType(ErrorWidget), findsNothing);
+        await unmount(tester);
+      },
+    );
+  }
+
+  testWidgets('sin imagePath una etiqueta larga no desborda el círculo', (
+    tester,
+  ) async {
+    await pumpNode(
+      tester,
+      etiqueta: 'a e i o u',
+      status: LevelStatus.current,
+      imagePath: null,
+    );
+
+    final circle = tester.getRect(find.byKey(const ValueKey('level-circle')));
+    final text = tester.getRect(find.text('a e i o u'));
+    expect(text.width, lessThanOrEqualTo(circle.width));
+    expect(circle.contains(text.topLeft), isTrue);
+    expect(circle.contains(text.bottomRight), isTrue);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
   testWidgets('una etiqueta larga no desborda la píldora ni el nodo', (
     tester,
   ) async {
