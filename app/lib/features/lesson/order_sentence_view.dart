@@ -132,14 +132,20 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
       runSpacing: Tokens.s8,
       children: [
         for (final w in minis)
-          GestureDetector(
+          Semantics(
+            button: true,
+            label: w,
+            excludeSemantics: true,
             onTap: () => widget.ctx.say(w),
-            child: WordImage(
-              book: widget.ctx.book,
-              word: w,
-              size: 86,
-              borderColor: const Color(0xFFFFE08A),
-              borderWidth: 3,
+            child: GestureDetector(
+              onTap: () => widget.ctx.say(w),
+              child: WordImage(
+                book: widget.ctx.book,
+                word: w,
+                size: 86,
+                borderColor: const Color(0xFFFFE08A),
+                borderWidth: 3,
+              ),
             ),
           ),
       ],

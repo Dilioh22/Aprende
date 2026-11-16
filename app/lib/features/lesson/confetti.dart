@@ -67,18 +67,21 @@ class _ConfettiBurstState extends State<_ConfettiBurst>
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedBuilder(
+    // Decoración: el lector de pantalla no debe leer "⭐ ✨ 🎉".
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: AnimatedBuilder(
         animation: _c,
-        builder: (context, _) {
-          final t = Curves.easeOut.transform(_c.value);
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (var i = 0; i < widget.count; i++) _particle(i, t),
-            ],
-          );
-        },
+          builder: (context, _) {
+            final t = Curves.easeOut.transform(_c.value);
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (var i = 0; i < widget.count; i++) _particle(i, t),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
@@ -337,4 +338,62 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
     await unmount(tester);
   });
+
+  testWidgets('lector de pantalla: cada mini-dibujo es un botón con su '
+      'palabra y al activarlo la dice', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpView(tester, plain);
+    final shown = [
+      for (final e in minis().evaluate()) (e.widget as WordImage).word,
+    ];
+    expect(shown, isNotEmpty);
+    for (final w in shown) {
+      // Sólo el mini (aún no hay fichas colocadas; las fichas de respuesta
+      // también se llaman como la palabra, por eso se busca el botón con
+      // el dibujo dentro).
+      final node = find.descendant(
+        of: find.byType(Wrap).first,
+        matching: find.bySemanticsLabel(w),
+      );
+      expect(node, findsOneWidget, reason: 'mini $w');
+      expect(
+        tester.getSemantics(node),
+        matchesSemantics(label: w, isButton: true, hasTapAction: true),
+      );
+      speech.spoken.clear();
+      semanticTap(tester, node);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(speech.spoken, [w]);
+    }
+    await unmount(tester);
+    handle.dispose();
+  });
+
+  testWidgets('lector de pantalla: una ficha usada no se anuncia como botón '
+      'y la colocada en las casillas sí se lee', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpView(tester, plain);
+    await tapWord(tester, 'mi');
+    // 'mi' sólo aparece una vez en la frase: la ficha quedó usada.
+    expect(fresh('mi'), findsNothing);
+    final reads = find.bySemanticsLabel('mi');
+    expect(reads, findsOneWidget, reason: 'se lee una sola vez');
+    expect(
+      find.descendant(of: slots(), matching: reads),
+      findsOneWidget,
+      reason: 'la que se lee es la de las casillas',
+    );
+    final data = tester.getSemantics(reads).getSemanticsData();
+    expect(data.hasAction(SemanticsAction.tap), isFalse);
+    expect(data.flagsCollection.isButton, isFalse);
+    await tester.pump(const Duration(milliseconds: 500));
+    await unmount(tester);
+    handle.dispose();
+  });
+}
+
+/// Activa el nodo como lo haría un lector de pantalla (doble toque).
+void semanticTap(WidgetTester tester, Finder f) {
+  final node = tester.getSemantics(f);
+  node.owner!.performAction(node.id, SemanticsAction.tap);
 }
