@@ -131,7 +131,9 @@ class _RollingNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(end: value.toDouble()),
-        duration: const Duration(milliseconds: 600),
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 600),
         builder: (_, v, _) => _pillText(v.round().toString()),
       );
 }

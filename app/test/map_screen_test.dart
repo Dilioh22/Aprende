@@ -230,6 +230,96 @@ void main() {
     await disposeApp(tester);
   });
 
+  // Completa los primeros [n] niveles del libro (el siguiente queda actual).
+  Future<void> seedCompleted(WidgetTester tester, int n) =>
+      tester.runAsync(() async {
+        final id = (await db.select(db.players).getSingle()).id;
+        final book = await BookRepository(bundle: PlatformAssetBundle())
+            .load('nacho');
+        for (final l in book.niveles.take(n)) {
+          await db.into(db.levelProgress).insert(
+                LevelProgressCompanion.insert(
+                  playerId: id,
+                  bookId: 'nacho',
+                  levelId: l.id,
+                  stars: 2,
+                  bestPoints: 10,
+                  completedAt: DateTime(2026, 11, 15),
+                ),
+              );
+        }
+      });
+
+  /// Comprueba el búho junto al nivel actual: lado esperado, dentro del mundo
+  /// y casi sin solapar el círculo (medido: ~2 px a 400 de ancho). Devuelve (búho, círculo).
+  (Rect, Rect) expectOwl(
+    WidgetTester tester, {
+    required String worldKey,
+    required bool toTheRight,
+  }) {
+    final owl = find.byType(LaloMascot);
+    expect(owl, findsOneWidget);
+    final node = find.ancestor(
+      of: find.text('¡Juega!'),
+      matching: find.byType(LevelNode),
+    );
+    final circle = tester.getRect(
+      find.descendant(
+        of: node,
+        matching: find.byKey(const ValueKey('level-circle')),
+      ),
+    );
+    final o = tester.getRect(owl);
+    final world = tester.getRect(find.byKey(ValueKey(worldKey)));
+    if (toTheRight) {
+      expect(o.center.dx, greaterThan(circle.center.dx));
+    } else {
+      expect(o.center.dx, lessThan(circle.center.dx));
+    }
+    expect(o.center.dy, lessThan(circle.center.dy));
+    expect(o.left, greaterThanOrEqualTo(world.left - 0.5));
+    expect(o.right, lessThanOrEqualTo(world.right + 0.5));
+    expect(o.top, greaterThanOrEqualTo(world.top - 0.5));
+    expect(o.bottom, lessThanOrEqualTo(world.bottom + 0.5));
+    final inter = o.intersect(circle);
+    final overlapW = inter.width < 0 ? 0 : inter.width;
+    expect(overlapW, lessThan(6), reason: 'solape horizontal con el círculo');
+    return (o, circle);
+  }
+
+  testWidgets('con el nivel actual en x=24 % el búho va a su derecha', (
+    tester,
+  ) async {
+    await seedCompleted(tester, 1);
+    await pumpMap(tester);
+    expectOwl(tester, worldKey: 'world-path-1', toTheRight: true);
+    await disposeApp(tester);
+  });
+
+  testWidgets('con el nivel actual en x=76 % el búho va a su izquierda', (
+    tester,
+  ) async {
+    await seedCompleted(tester, 3);
+    await pumpMap(tester);
+    expectOwl(tester, worldKey: 'world-path-1', toTheRight: false);
+    await disposeApp(tester);
+  });
+
+  testWidgets('con el nivel actual en el mundo 2 el búho está en ese mundo', (
+    tester,
+  ) async {
+    await seedCompleted(tester, 24);
+    await pumpMap(tester);
+    final (owl, _) = expectOwl(
+      tester,
+      worldKey: 'world-path-2',
+      toTheRight: false,
+    );
+    final w1 = tester.getRect(find.byKey(const ValueKey('world-path-1')));
+    expect(owl.top, greaterThan(w1.bottom));
+    await disposeApp(tester);
+  });
+
   testWidgets('sin niveles por jugar no hay búho', (tester) async {
     await tester.runAsync(() async {
       final id = (await db.select(db.players).getSingle()).id;
