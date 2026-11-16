@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
@@ -138,20 +139,33 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('el trazo usa Nunito y mide con el mismo estilo con que pinta', (
+    tester,
+  ) async {
+    await pumpPad(tester);
+    final p = painter(tester);
+    expect(p.style.fontFamily, kAppFontFamily);
+    expect(p.style.fontSize, p.fontSize);
+    expect(p.style, traceTextStyle(p.fontSize));
+    final layout = layoutTracePhrase('mi oso me ama', 328);
+    expect(layout.style, traceTextStyle(layout.fontSize));
+    expect(layout.style.fontFamily, kAppFontFamily);
+    await unmount(tester);
+  });
+
   test('layoutTracePhrase: 44 si cabe en 3 renglones, 32 si no', () {
-    const base = TextStyle();
-    final short = layoutTracePhrase('mi oso me ama', 328, base);
+    final short = layoutTracePhrase('mi oso me ama', 328);
     expect(short.fontSize, 44);
     expect(short.lines.length, lessThanOrEqualTo(3));
     expect(short.lines.join(' '), 'mi oso me ama');
 
     const long = 'mi oso me ama mucho y mi papá también me ama';
-    final big = layoutTracePhrase(long, 328, base);
+    final big = layoutTracePhrase(long, 328);
     expect(big.fontSize, 32);
     expect(big.lines.join(' '), long);
     // A 44 la frase larga no cabría en 3 renglones (prueba de que la
     // decisión depende del ancho real, no es una constante).
-    final wide = layoutTracePhrase(long, 2000, base);
+    final wide = layoutTracePhrase(long, 2000);
     expect(wide.fontSize, 44);
     expect(wide.lines, hasLength(1));
   });

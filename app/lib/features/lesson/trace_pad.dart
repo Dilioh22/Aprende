@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
@@ -16,7 +17,10 @@ const _kStrokeWidth = 9.0;
 const _kPhraseColor = Color(0xFFD9D9D9);
 const _kAmber = Color(0xFFFFB703);
 
-TextStyle _phraseStyle(double size) => TextStyle(
+/// Ãšnico estilo de la frase del trazo: lo usan tanto la mediciÃ³n de renglones
+/// como el pintado (un TextPainter no hereda el DefaultTextStyle).
+TextStyle traceTextStyle(double size) => TextStyle(
+  fontFamily: kAppFontFamily,
   fontSize: size,
   fontWeight: FontWeight.bold,
   color: _kPhraseColor,
@@ -25,17 +29,13 @@ TextStyle _phraseStyle(double size) => TextStyle(
 
 /// Parte [phrase] en renglones por palabras que caben en [maxWidth]. Usa
 /// fuente 44 y, si necesita más de 3 renglones, 32 (como el prototipo HTML).
-({double fontSize, List<String> lines}) layoutTracePhrase(
+({double fontSize, List<String> lines, TextStyle style}) layoutTracePhrase(
   String phrase,
-  double maxWidth, [
-  TextStyle? base,
-]) {
+  double maxWidth,
+) {
   final words = phrase.split(' ').where((w) => w.isNotEmpty).toList();
   List<String> wrap(double size) {
-    final style = (base ?? const TextStyle()).copyWith(
-      fontSize: size,
-      fontWeight: FontWeight.bold,
-    );
+    final style = traceTextStyle(size);
     double measure(String s) {
       final tp = TextPainter(
         text: TextSpan(text: s, style: style),
@@ -62,8 +62,14 @@ TextStyle _phraseStyle(double size) => TextStyle(
   }
 
   final big = wrap(_kBigFont);
-  if (big.length <= _kMaxLines) return (fontSize: _kBigFont, lines: big);
-  return (fontSize: _kSmallFont, lines: wrap(_kSmallFont));
+  if (big.length <= _kMaxLines) {
+    return (fontSize: _kBigFont, lines: big, style: traceTextStyle(_kBigFont));
+  }
+  return (
+    fontSize: _kSmallFont,
+    lines: wrap(_kSmallFont),
+    style: traceTextStyle(_kSmallFont),
+  );
 }
 
 /// Pinta la frase en gris claro y encima los trazos del dedo.
@@ -80,6 +86,9 @@ class TracePainter extends CustomPainter {
   final double fontSize;
   final List<String> lines;
 
+  /// Estilo con que se pinta (el mismo con que se midieron los renglones).
+  TextStyle get style => traceTextStyle(fontSize);
+
   @override
   void paint(Canvas canvas, Size size) {
     final box = RRect.fromRectAndRadius(
@@ -95,7 +104,7 @@ class TracePainter extends CustomPainter {
     var y = (size.height - blockHeight) / 2;
     for (final line in lines) {
       final tp = TextPainter(
-        text: TextSpan(text: line, style: _phraseStyle(fontSize)),
+        text: TextSpan(text: line, style: style),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset((size.width - tp.width) / 2, y));
