@@ -1,19 +1,20 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:silabilandia/core/avatars.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
-import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/level_status.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/map/level_node.dart';
+import 'package:silabilandia/features/map/map_header.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
 import 'package:silabilandia/features/map/path_painter.dart';
+import 'package:silabilandia/features/map/sticker_album.dart';
 
 const _rowHeight = 150.0;
 const _xs = [0.5, 0.24, 0.5, 0.76];
@@ -104,6 +105,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     };
     final totalStars = rows.values.fold<int>(0, (s, r) => s + r.stars);
     final totalPoints = rows.values.fold<int>(0, (s, r) => s + r.bestPoints);
+    final completed = [
+      for (final l in b.niveles)
+        if (statusById[l.id] == LevelStatus.completed) l,
+    ];
+    final completedLevels = completed.length;
+    final albumPaths = [
+      for (final l in completed)
+        ?b.imagenes[levelIconWord(l, b.imagenes)],
+    ];
     _scrollToCurrentOnce();
 
     return Scaffold(
@@ -116,154 +126,44 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              _Header(player: p, stars: totalStars, points: totalPoints),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    Tokens.s16,
-                    Tokens.s8,
-                    Tokens.s16,
-                    Tokens.s24,
-                  ),
-                  child: Column(
-                    children: [
-                      for (final w in b.mundos)
-                        _WorldSection(
-                          world: w,
-                          index: w.numero - 1,
-                          levels: b.nivelesDeMundo(w.numero),
-                          statusById: statusById,
-                          stars: stars,
-                          imagenes: b.imagenes,
-                          currentKey: _currentKey,
-                          onLockedTap: _lockedMessage,
-                          onOpen: (l) => context.push('/level/${l.id}'),
-                        ),
-                    ],
-                  ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              Tokens.s16,
+              Tokens.s8,
+              Tokens.s16,
+              Tokens.s24,
+            ),
+            child: Column(
+              children: [
+                MapHeader(
+                  player: p,
+                  levelsDone: completedLevels,
+                  levelsTotal: b.niveles.length,
+                  stars: totalStars,
+                  points: totalPoints,
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.player,
-    required this.stars,
-    required this.points,
-  });
-
-  final Player player;
-  final int stars;
-  final int points;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Tokens.s16,
-        vertical: Tokens.s8,
-      ),
-      child: Row(
-        children: [
-          const LaloMascot(size: 56),
-          const SizedBox(width: Tokens.s8),
-          Expanded(
-            // Tocar el nombre abre "¿Quién juega?" para cambiar de jugador.
-            child: Semantics(
-              button: true,
-              label: 'Cambiar de jugador. Juega ${player.name}',
-              excludeSemantics: true,
-              onTap: () => context.go('/players'),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => context.go('/players'),
-                child: Row(
-                  children: [
-                    Text(
-                      avatarEmoji(player.avatar),
-                      style: const TextStyle(fontSize: 28),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '¡Hola, ${player.name}!',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Tokens.ink,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                for (final w in b.mundos)
+                  _WorldSection(
+                    world: w,
+                    index: w.numero - 1,
+                    levels: b.nivelesDeMundo(w.numero),
+                    statusById: statusById,
+                    stars: stars,
+                    imagenes: b.imagenes,
+                    currentKey: _currentKey,
+                    onLockedTap: _lockedMessage,
+                    onOpen: (l) => context.push('/level/${l.id}'),
+                  ),
+                StickerAlbum(imagePaths: albumPaths),
+              ],
             ),
           ),
-          _Chip(icon: Icons.star_rounded, color: Tokens.accent, value: stars),
-          const SizedBox(width: Tokens.s8),
-          _Chip(
-            icon: Icons.emoji_events_rounded,
-            color: Tokens.danger,
-            value: points,
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.color, required this.value});
-
-  final IconData icon;
-  final Color color;
-  final int value;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        label: '$value',
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: Tokens.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(color: Colors.black12, offset: Offset(0, 3)),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(width: 4),
-              // El número "rueda" al cambiar, como en las apps de recompensas.
-              TweenAnimationBuilder<double>(
-                tween: Tween(end: value.toDouble()),
-                duration: const Duration(milliseconds: 600),
-                builder: (_, v, _) => Text(
-                  v.round().toString(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: Tokens.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-}
 
 class _WorldSection extends StatelessWidget {
   const _WorldSection({
@@ -289,6 +189,20 @@ class _WorldSection extends StatelessWidget {
   final VoidCallback onLockedTap;
   final void Function(Level) onOpen;
 
+  /// El búho espera junto al nivel actual: a la derecha si el nodo está en la
+  /// mitad izquierda, a la izquierda si no. Es decorativo: ni se toca ni se lee.
+  Widget _owl(Offset node, double w) {
+    const size = 70.0;
+    final cx = node.dx + (node.dx < w / 2 ? 0.22 : -0.22) * w;
+    return Positioned(
+      left: (cx - size / 2).clamp(0.0, w - size),
+      top: max(0, node.dy - 30 - size / 2),
+      child: const IgnorePointer(
+        child: ExcludeSemantics(child: LaloMascot(size: size)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final i = index % _worldGradients.length;
@@ -301,6 +215,9 @@ class _WorldSection extends StatelessWidget {
       contiguous++;
     }
     final height = levels.length * _rowHeight + 60;
+    final currentIdx = levels.indexWhere(
+      (l) => statusById[l.id] == LevelStatus.current,
+    );
 
     return Column(
       children: [
@@ -366,6 +283,7 @@ class _WorldSection extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
+                      key: ValueKey('world-path-${world.numero}'),
                       painter: PathPainter(
                         points: points,
                         doneUpTo: contiguous,
@@ -383,6 +301,8 @@ class _WorldSection extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (currentIdx >= 0)
+                    _owl(points[currentIdx], w),
                   for (var j = 0; j < levels.length; j++)
                     Positioned(
                       left: points[j].dx - LevelNode.width / 2,
