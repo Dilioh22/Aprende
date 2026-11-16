@@ -41,6 +41,21 @@ void main() {
     expect(find.text('✨'), findsNothing);
   });
 
+  testWidgets('el lector de pantalla no anuncia el confeti', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_host());
+    await tester.tap(find.text('go'));
+    await tester.pump(const Duration(milliseconds: 100));
+    // Control: las partículas están en pantalla...
+    expect(find.text('⭐'), findsWidgets);
+    // ...pero no en el árbol de semántica.
+    expect(find.bySemanticsLabel('⭐'), findsNothing);
+    expect(find.bySemanticsLabel('✨'), findsNothing);
+    expect(find.bySemanticsLabel('🎉'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1200));
+    handle.dispose();
+  });
+
   testWidgets('desmontar el árbol no deja temporizadores', (tester) async {
     await tester.pumpWidget(_host());
     await tester.tap(find.text('go'));

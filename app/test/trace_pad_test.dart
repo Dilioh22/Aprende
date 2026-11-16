@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
@@ -209,4 +210,39 @@ void main() {
     expect(find.text('Copia esta frase con el dedo ✏️'), findsOneWidget);
     await unmount(tester);
   });
+
+  testWidgets('lector de pantalla: "Borrar" y el lienzo con la frase', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPad(tester);
+    expect(find.bySemanticsLabel('Borrar'), findsOneWidget);
+    expect(find.bySemanticsLabel('🧽'), findsNothing);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Borrar')),
+      matchesSemantics(label: 'Borrar', isButton: true, hasTapAction: true),
+    );
+    expect(
+      find.bySemanticsLabel(
+        RegExp('^Lienzo para copiar la frase: mi oso me ama'),
+      ),
+      findsOneWidget,
+    );
+    // Los botones siguen accesibles por separado.
+    expect(find.bySemanticsLabel('✔ Listo'), findsOneWidget);
+    // Borrar por el lector borra los trazos.
+    await scribble(tester);
+    expect(painter(tester).strokes, hasLength(1));
+    semanticTap(tester, find.bySemanticsLabel('Borrar'));
+    await tester.pump();
+    expect(painter(tester).strokes, isEmpty);
+    await unmount(tester);
+    handle.dispose();
+  });
+}
+
+/// Activa el nodo como lo haría un lector de pantalla (doble toque).
+void semanticTap(WidgetTester tester, Finder f) {
+  final node = tester.getSemantics(f);
+  node.owner!.performAction(node.id, SemanticsAction.tap);
 }

@@ -239,7 +239,7 @@ class _TracePadState extends State<TracePad> {
                 widget.phrase,
                 constraints.maxWidth - 2 * _kMargin,
               );
-              return RawGestureDetector(
+              final canvas = RawGestureDetector(
                 // Gana la arena al instante: arrastrar dibuja y no desplaza
                 // el scroll que envuelve la actividad.
                 gestures: {
@@ -267,6 +267,11 @@ class _TracePadState extends State<TracePad> {
                   ),
                 ),
               );
+              return Semantics(
+                container: true,
+                label: 'Lienzo para copiar la frase: ${widget.phrase}',
+                child: canvas,
+              );
             },
           ),
           const SizedBox(height: Tokens.s16),
@@ -277,6 +282,7 @@ class _TracePadState extends State<TracePad> {
             children: [
               OptionButton(
                 label: '🧽',
+                semanticLabel: 'Borrar',
                 color: Tokens.optionColors[2],
                 fontSize: 24,
                 onTap: _clear,

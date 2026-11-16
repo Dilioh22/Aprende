@@ -15,10 +15,15 @@ class OptionButton extends StatefulWidget {
     this.state = OptionState.idle,
     this.color,
     this.fontSize = 30,
+    this.semanticLabel,
     super.key,
   });
 
   final String label;
+
+  /// Lo que dice el lector de pantalla (por defecto, [label]); útil cuando el
+  /// texto es un emoji (🧽 → "Borrar").
+  final String? semanticLabel;
   final VoidCallback? onTap;
   final OptionState state;
 
@@ -121,9 +126,12 @@ class _OptionButtonState extends State<OptionButton>
       ),
     );
 
+    // Una ficha ya usada no es un botón para el lector de pantalla: su
+    // palabra ya se lee en las casillas, no se anuncia dos veces.
+    final used = state == OptionState.used;
     return Semantics(
-      button: true,
-      label: widget.label,
+      button: !used,
+      label: used ? null : (widget.semanticLabel ?? widget.label),
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
