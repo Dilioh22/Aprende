@@ -81,8 +81,9 @@ class MapHeader extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => context.go('/players'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Tokens.s4),
+            // Objetivo táctil mínimo de la app (64 dp), contenido centrado.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Tokens.minTouch),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
