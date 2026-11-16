@@ -11,6 +11,7 @@ import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
 
 class FakeSpeech implements SpeechService {
   String last = '';
@@ -153,8 +154,17 @@ void main() {
           await tester.pump(const Duration(milliseconds: 500));
         }
       } else if (p == 'Arma la palabra') {
+        // Las casillas colocadas repiten el texto: se toca el botón sin usar.
         for (final s in syllabify(speech.last)) {
-          await tapLabel(tester, s);
+          final b = find.byWidgetPredicate(
+            (w) =>
+                w is OptionButton &&
+                w.label == s &&
+                w.state != OptionState.used,
+          );
+          await tester.ensureVisible(b.first);
+          await tester.tap(b.first);
+          await tester.pump(const Duration(milliseconds: 50));
         }
       } else if (p == 'Ordena la frase') {
         for (final w in speech.last.split(' ')) {

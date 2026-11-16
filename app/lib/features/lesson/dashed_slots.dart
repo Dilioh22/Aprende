@@ -1,0 +1,152 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
+
+const _amber = Color(0xFFFFB703);
+const _fill = Color(0xFFFFF8DC);
+const _radius = 26.0;
+const _stroke = 5.0;
+
+/// Contenedor de borde punteado donde se van colocando fichas verdes
+/// (clase `.slots` del prototipo HTML). Genérico: solo muestra textos.
+class DashedSlots extends StatelessWidget {
+  const DashedSlots({
+    required this.placed,
+    required this.placeholder,
+    super.key,
+  });
+
+  final List<String> placed;
+
+  /// Texto tenue mientras no hay nada colocado.
+  final String placeholder;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      foregroundPainter: _DashedBorderPainter(),
+      // IntrinsicHeight: un Container con `alignment` ocuparía todo el alto
+      // disponible; así mide su contenido (mínimo 96) y lo centra.
+      child: IntrinsicHeight(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsets.all(Tokens.s8),
+          decoration: BoxDecoration(
+            color: _fill,
+            borderRadius: BorderRadius.circular(_radius),
+          ),
+          alignment: Alignment.center,
+          child: placed.isEmpty
+              ? Opacity(
+                  opacity: 0.4,
+                  child: Text(
+                    placeholder,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Tokens.ink,
+                    ),
+                  ),
+                )
+              : Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (var i = 0; i < placed.length; i++)
+                      _PopChip(key: ValueKey('chip-$i'), label: placed[i]),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ficha verde que aparece con una animación "pop".
+class _PopChip extends StatefulWidget {
+  const _PopChip({required this.label, super.key});
+
+  final String label;
+
+  @override
+  State<_PopChip> createState() => _PopChipState();
+}
+
+class _PopChipState extends State<_PopChip>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ctrl.value = 1;
+    } else {
+      unawaited(_ctrl.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: Tokens.success,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          widget.label,
+          style: const TextStyle(
+            fontSize: 35,
+            fontWeight: FontWeight.bold,
+            color: Tokens.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(_stroke / 2);
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(_radius)),
+      );
+    final paint = Paint()
+      ..color = _amber
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _stroke;
+    const dash = 14.0;
+    const gap = 9.0;
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        canvas.drawPath(metric.extractPath(d, d + dash), paint);
+        d += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter old) => false;
+}

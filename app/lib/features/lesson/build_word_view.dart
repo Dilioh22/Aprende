@@ -1,15 +1,20 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
-import 'package:silabilandia/features/lesson/answer_slots.dart';
+import 'package:silabilandia/features/lesson/confetti.dart';
+import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
-/// Arma la palabra tocando sus sílabas en orden.
+/// Pausa entre la última sílaba y decir la palabra completa.
+const _kSayWordDelay = Duration(milliseconds: 450);
+
+/// Arma la palabra tocando o arrastrando sus sílabas en orden.
 class BuildWordView extends StatefulWidget {
   const BuildWordView({required this.activity, required this.ctx, super.key});
 
@@ -26,7 +31,10 @@ class _BuildWordViewState extends State<BuildWordView>
     ..shuffle(Random()));
   final Set<int> _used = {};
   final List<String> _placed = [];
+  final GlobalKey _slotsBox = GlobalKey();
   int? _wrong;
+  bool _hint = false;
+  Timer? _sayTimer;
 
   @override
   void initState() {
@@ -40,51 +48,135 @@ class _BuildWordViewState extends State<BuildWordView>
     });
   }
 
-  void _tap(int i) {
+  @override
+  void dispose() {
+    _sayTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Toque o arrastre soltado sobre el contenedor: misma lógica.
+  void _try(int i) {
     if (solved || _used.contains(i)) return;
     final expected = widget.activity.syllables[_placed.length];
     if (_chips[i] == expected) {
       setState(() {
         _used.add(i);
         _placed.add(_chips[i]);
+        _hint = false;
       });
+      widget.ctx.say(_chips[i]);
       if (_placed.length == widget.activity.syllables.length) {
-        widget.ctx.say(widget.activity.word);
+        _sayTimer = Timer(_kSayWordDelay, () {
+          if (mounted) widget.ctx.say(widget.activity.word);
+        });
+        final box = _slotsBox.currentContext;
+        if (box != null) burstConfetti(box);
         solve(widget.ctx.onDone);
       }
     } else {
       widget.ctx.onMistake();
-      setState(() => _wrong = i);
+      setState(() {
+        _wrong = i;
+        _hint = true;
+      });
       flash(() => _wrong = null);
     }
+  }
+
+  /// Ficha de la siguiente sílaba esperada que aún no se usó.
+  int? get _hintIndex {
+    if (!_hint || solved) return null;
+    final expected = widget.activity.syllables[_placed.length];
+    for (var i = 0; i < _chips.length; i++) {
+      if (!_used.contains(i) && _chips[i] == expected) return i;
+    }
+    return null;
+  }
+
+  OptionState _stateOf(int i, int? hint) {
+    if (_used.contains(i)) return OptionState.used;
+    if (_wrong == i) return OptionState.wrong;
+    if (hint == i) return OptionState.hint;
+    return OptionState.idle;
+  }
+
+  Widget _chip(int i, int? hint) {
+    final button = OptionButton(
+      label: _chips[i],
+      color: Tokens.optionColors[1 + i % 4],
+      state: _stateOf(i, hint),
+      onTap: () => _try(i),
+    );
+    if (_used.contains(i)) return KeyedSubtree(key: ValueKey(i), child: button);
+    return Draggable<int>(
+      key: ValueKey(i),
+      data: i,
+      maxSimultaneousDrags: 1,
+      feedback: Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Tokens.radiusM),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 12,
+                offset: Offset(0, 12),
+              ),
+            ],
+          ),
+          child: OptionButton(
+            label: _chips[i],
+            color: Tokens.optionColors[1 + i % 4],
+            onTap: null,
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: button),
+      child: button,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final a = widget.activity;
+    final hint = _hintIndex;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         GestureDetector(
           onTap: () => widget.ctx.say(a.word),
-          child: WordImage(book: widget.ctx.book, word: a.word, size: 150),
+          child: WordImage(
+            book: widget.ctx.book,
+            word: a.word,
+            size: 150,
+            borderColor: const Color(0xFFFFE08A),
+            borderWidth: 4,
+          ),
         ),
         const SizedBox(height: Tokens.s16),
-        AnswerSlots(filled: _placed, total: a.syllables.length),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
+          child: SizedBox(
+            key: _slotsBox,
+            width: double.infinity,
+            child: DragTarget<int>(
+              onWillAcceptWithDetails: (_) => !solved,
+              onAcceptWithDetails: (d) => _try(d.data),
+              builder: (context, candidates, rejected) => DashedSlots(
+                key: const Key('build-slots'),
+                placed: _placed,
+                placeholder: 'toca o arrastra',
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: Tokens.s24),
         Wrap(
           alignment: WrapAlignment.center,
-          spacing: Tokens.s16,
-          runSpacing: Tokens.s16,
-          children: [
-            for (var i = 0; i < _chips.length; i++)
-              if (!_used.contains(i))
-                OptionButton(
-                  label: _chips[i],
-                  state: _wrong == i ? OptionState.wrong : OptionState.idle,
-                  onTap: () => _tap(i),
-                ),
-          ],
+          spacing: 14,
+          runSpacing: 14,
+          children: [for (var i = 0; i < _chips.length; i++) _chip(i, hint)],
         ),
       ],
     );
