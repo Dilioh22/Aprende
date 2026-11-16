@@ -41,7 +41,6 @@ class PlayLog {
   bool strokeDrawn = false;
   bool scrollUntouched = true;
   bool listoTapped = false;
-  bool confettiSeenWhilePlaying = false;
   int steps = 0;
 }
 
@@ -219,6 +218,7 @@ void main() {
         await tapFinder(tester, find.byKey(wrongKeys[0]));
         log.learnWrongTaps++;
         log.hintAbsentAfterFirstWrong = hintIn(target).evaluate().isEmpty;
+        expect(wrongKeys[0], isNot(wrongKeys[1]));
         await tapFinder(tester, find.byKey(wrongKeys[1]));
         log.learnWrongTaps++;
         log.hintShownAfterSecondWrong = hintIn(target).evaluate().length == 1;
@@ -268,7 +268,11 @@ void main() {
                   w.state == OptionState.used,
             )
             .evaluate()
-            .isNotEmpty;
+            .isNotEmpty &&
+            find
+                .descendant(of: slots, matching: find.text(syls[0]))
+                .evaluate()
+                .isNotEmpty;
       } else {
         await tester.tap(chip.first);
         await tester.pump(const Duration(milliseconds: 50));
@@ -323,9 +327,6 @@ void main() {
       log.steps = step;
       final p = await prompt(tester);
       if (find.text('¡Felicitaciones!').evaluate().isNotEmpty) return log;
-      if (find.text('⭐').evaluate().isNotEmpty) {
-        log.confettiSeenWhilePlaying = true;
-      }
 
       if (find.text('¡Vamos!').evaluate().isNotEmpty) {
         log.tutorialTitles.add(p);
@@ -350,6 +351,13 @@ void main() {
       await settle(tester);
     }
     fail('el nivel no terminó en 80 pasos');
+  }
+
+  /// Mismo instante para el control positivo (movimiento normal) y el negativo
+  /// (reducir movimiento): justo tras aparecer la pantalla final.
+  Future<void> pumpToEndScreen(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
   }
 
   /// Fin de test: deja correr las animaciones de la pantalla final y desmonta.
@@ -397,7 +405,8 @@ void main() {
     });
     expect(seen, hasLength(5));
 
-    // Fallos y pista de Aprende, y el arrastre dentro del scroll real.
+    // Fallos y pista de Aprende, y el arrastre: la prueba es que la ficha
+    // cae en las casillas (a 800x1400 el contenido no llega a desplazarse).
     expect(log.learnWrongTaps, 2);
     expect(log.hintAbsentAfterFirstWrong, isTrue);
     expect(log.hintShownAfterSecondWrong, isTrue);
@@ -425,6 +434,11 @@ void main() {
     expect(find.bySemanticsLabel('Repetir'), findsOneWidget);
     expect(find.bySemanticsLabel('Mapa'), findsOneWidget);
     expect(find.bySemanticsLabel('Siguiente'), findsOneWidget);
+
+    // Control positivo: con movimiento normal el confeti SÍ se ve al aparecer
+    // la pantalla final (el test de reducir movimiento mira el mismo instante).
+    await pumpToEndScreen(tester);
+    expect(find.text('⭐'), findsWidgets);
 
     // El confeti termina solo.
     await tester.pump(const Duration(milliseconds: 1200));
@@ -482,10 +496,9 @@ void main() {
     expect(find.text('¡Felicitaciones!'), findsOneWidget);
     expect(log.tutorialTitles, hasLength(5));
     expect(log.hintShownAfterSecondWrong, isTrue);
-    // Sin movimiento no hay confeti, ni al jugar ni en la pantalla final.
-    expect(log.confettiSeenWhilePlaying, isFalse);
-    expect(find.text('⭐'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 300));
+    // Sin movimiento no hay confeti. Control positivo: el test 'v completo'
+    // (mismo flujo, mismo instante vía pumpToEndScreen) sí ve '⭐'.
+    await pumpToEndScreen(tester);
     expect(find.text('⭐'), findsNothing);
 
     final rows = await tester.runAsync(() => db.select(db.levelProgress).get());
