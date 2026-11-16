@@ -194,12 +194,19 @@ class _LearnViewState extends State<LearnView> {
               _tile(
                 item,
                 size: 76,
-                child: Text(
-                  item.text,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: Tokens.pink,
+                // Siempre en un renglón y entera ("que", "pra" con texto
+                // grande): se achica lo justo para caber en la ficha.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.text,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: Tokens.pink,
+                    ),
                   ),
                 ),
               ),
