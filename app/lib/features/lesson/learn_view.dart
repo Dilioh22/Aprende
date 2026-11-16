@@ -46,6 +46,7 @@ class _LearnViewState extends State<LearnView> {
   _LearnItem? _hint;
   Timer? _advanceTimer;
   Timer? _flashTimer;
+  final GlobalKey _practiceKey = GlobalKey();
 
   ActivityContext get _c => widget.ctx;
   _LearnItem? get _target => _ti < _queue.length ? _queue[_ti] : null;
@@ -90,6 +91,7 @@ class _LearnViewState extends State<LearnView> {
       _c
         ..announce('¡Muy bien! Ya sabes todo', null)
         ..say('Muy bien');
+      _revealPractice();
       return;
     }
     _c
@@ -98,6 +100,26 @@ class _LearnViewState extends State<LearnView> {
         () => _c.say(t.text),
       )
       ..say(t.text);
+  }
+
+  /// En pantallas chicas "Practicar ▶" queda bajo el pliegue: al terminar se
+  /// desplaza lo justo para mostrarlo.
+  void _revealPractice() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final target = _practiceKey.currentContext;
+      if (target == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          target,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        ),
+      );
+    });
   }
 
   void _tap(_LearnItem item, BuildContext tileContext) {
@@ -266,14 +288,17 @@ class _LearnViewState extends State<LearnView> {
           },
         ),
         const SizedBox(height: Tokens.s16),
-        Opacity(
-          key: const Key('practicar-opacity'),
-          opacity: _shownFinished ? 1 : 0.35,
-          child: OptionButton(
-            label: 'Practicar ▶',
-            fontSize: 24,
-            color: Tokens.optionColors[3],
-            onTap: _shownFinished ? _c.onDone : null,
+        KeyedSubtree(
+          key: _practiceKey,
+          child: Opacity(
+            key: const Key('practicar-opacity'),
+            opacity: _shownFinished ? 1 : 0.35,
+            child: OptionButton(
+              label: 'Practicar ▶',
+              fontSize: 24,
+              color: Tokens.optionColors[3],
+              onTap: _shownFinished ? _c.onDone : null,
+            ),
           ),
         ),
       ],
