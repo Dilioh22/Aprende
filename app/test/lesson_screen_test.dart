@@ -112,13 +112,11 @@ void main() {
     await pumpUntilText(tester, app('v'), 'Mira y escucha');
 
     var sawTutorials = 0;
-    var sawConfetti = false;
 
     // "Jugador automático": resuelve cada actividad según su enunciado.
     for (var step = 0; step < 60; step++) {
       await tester
           .pump(); // Aplica el announce pendiente antes de leer el globo.
-      if (find.text('⭐').evaluate().isNotEmpty) sawConfetti = true;
       if (find.text('¡Felicitaciones!').evaluate().isNotEmpty) break;
 
       // Tarjeta de tutorial (primera vez de cada tipo de actividad).
@@ -221,9 +219,7 @@ void main() {
     expect(find.bySemanticsLabel('Mapa'), findsOneWidget);
     expect(find.bySemanticsLabel('Siguiente'), findsOneWidget);
 
-    // Confeti al aparecer la pantalla final, y desaparece solo.
-    if (find.text('⭐').evaluate().isNotEmpty) sawConfetti = true;
-    expect(sawConfetti, isTrue);
+    // El confeti (probado en result_view_test) termina solo.
     await tester.pump(const Duration(milliseconds: 1200));
     expect(find.text('⭐'), findsNothing);
 
