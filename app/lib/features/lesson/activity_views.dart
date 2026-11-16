@@ -9,7 +9,6 @@ import 'package:silabilandia/features/lesson/order_sentence_view.dart';
 import 'package:silabilandia/features/lesson/syllable_listen_view.dart';
 
 export 'package:silabilandia/features/lesson/activity_context.dart';
-export 'package:silabilandia/features/lesson/answer_slots.dart';
 export 'package:silabilandia/features/lesson/build_word_view.dart';
 export 'package:silabilandia/features/lesson/image_to_word_view.dart';
 export 'package:silabilandia/features/lesson/learn_view.dart';
