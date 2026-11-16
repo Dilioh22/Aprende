@@ -211,6 +211,17 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('dibujar no vuelve a medir la frase (diseño en caché)', (
+    tester,
+  ) async {
+    await pumpPad(tester);
+    final before = painter(tester).lines;
+    await scribble(tester);
+    expect(painter(tester).strokes, hasLength(1));
+    expect(identical(painter(tester).lines, before), isTrue);
+    await unmount(tester);
+  });
+
   testWidgets('lector de pantalla: "Borrar" y el lienzo con la frase', (
     tester,
   ) async {

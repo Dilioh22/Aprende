@@ -17,7 +17,7 @@ const _kStrokeWidth = 9.0;
 const _kPhraseColor = Color(0xFFD9D9D9);
 const _kAmber = Color(0xFFFFB703);
 
-/// Ãšnico estilo de la frase del trazo: lo usan tanto la mediciÃ³n de renglones
+/// Único estilo de la frase del trazo: lo usan tanto la medición de renglones
 /// como el pintado (un TextPainter no hereda el DefaultTextStyle).
 TextStyle traceTextStyle(double size) => TextStyle(
   fontFamily: kAppFontFamily,
@@ -28,13 +28,15 @@ TextStyle traceTextStyle(double size) => TextStyle(
 );
 
 /// Parte [phrase] en renglones por palabras que caben en [maxWidth]. Usa
-/// fuente 44 y, si necesita más de 3 renglones, 32 (como el prototipo HTML).
+/// fuente 44 y, si necesita más de 3 renglones o alguna palabra sola no cabe
+/// a lo ancho, 32 (como el prototipo HTML). Una palabra más ancha que
+/// [maxWidth] queda sola en su renglón.
 ({double fontSize, List<String> lines, TextStyle style}) layoutTracePhrase(
   String phrase,
   double maxWidth,
 ) {
   final words = phrase.split(' ').where((w) => w.isNotEmpty).toList();
-  List<String> wrap(double size) {
+  ({List<String> lines, bool fits}) wrap(double size) {
     final style = traceTextStyle(size);
     double measure(String s) {
       final tp = TextPainter(
@@ -47,6 +49,7 @@ TextStyle traceTextStyle(double size) => TextStyle(
     }
 
     final lines = <String>[];
+    var fits = true;
     var line = '';
     for (final w in words) {
       final candidate = line.isEmpty ? w : '$line $w';
@@ -58,16 +61,23 @@ TextStyle traceTextStyle(double size) => TextStyle(
       }
     }
     if (line.isNotEmpty) lines.add(line);
-    return lines;
+    for (final l in lines) {
+      if (measure(l) > maxWidth) fits = false;
+    }
+    return (lines: lines, fits: fits);
   }
 
   final big = wrap(_kBigFont);
-  if (big.length <= _kMaxLines) {
-    return (fontSize: _kBigFont, lines: big, style: traceTextStyle(_kBigFont));
+  if (big.lines.length <= _kMaxLines && big.fits) {
+    return (
+      fontSize: _kBigFont,
+      lines: big.lines,
+      style: traceTextStyle(_kBigFont),
+    );
   }
   return (
     fontSize: _kSmallFont,
-    lines: wrap(_kSmallFont),
+    lines: wrap(_kSmallFont).lines,
     style: traceTextStyle(_kSmallFont),
   );
 }
@@ -188,6 +198,26 @@ class _TracePadState extends State<TracePad> {
   int? _pointer;
   bool _finished = false;
 
+  /// Diseño de la frase, guardado por (frase, ancho): cada movimiento del
+  /// dedo repinta, pero no vuelve a medir los renglones.
+  ({double fontSize, List<String> lines, TextStyle style})? _layout;
+  String? _layoutPhrase;
+  double? _layoutWidth;
+
+  ({double fontSize, List<String> lines, TextStyle style}) _layoutFor(
+    double maxWidth,
+  ) {
+    final cached = _layout;
+    if (cached != null &&
+        _layoutPhrase == widget.phrase &&
+        _layoutWidth == maxWidth) {
+      return cached;
+    }
+    _layoutPhrase = widget.phrase;
+    _layoutWidth = maxWidth;
+    return _layout = layoutTracePhrase(widget.phrase, maxWidth);
+  }
+
   void _down(PointerDownEvent e) {
     if (_pointer != null) return;
     _pointer = e.pointer;
@@ -235,10 +265,7 @@ class _TracePadState extends State<TracePad> {
           const SizedBox(height: Tokens.s8),
           LayoutBuilder(
             builder: (context, constraints) {
-              final layout = layoutTracePhrase(
-                widget.phrase,
-                constraints.maxWidth - 2 * _kMargin,
-              );
+              final layout = _layoutFor(constraints.maxWidth - 2 * _kMargin);
               final canvas = RawGestureDetector(
                 // Gana la arena al instante: arrastrar dibuja y no desplaza
                 // el scroll que envuelve la actividad.
