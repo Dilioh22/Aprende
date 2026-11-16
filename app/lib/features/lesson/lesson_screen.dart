@@ -13,9 +13,11 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/activity_generator.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/lesson_session.dart';
+import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/scoring.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/tutorial_card.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
@@ -144,6 +146,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final Widget body;
     if (s.isFinished) {
       body = _ResultView(
+        book: b,
+        level: level,
         result: s.result(),
         hasNext: next != null,
         onMap: () => context.go('/'),
@@ -506,8 +510,10 @@ class _TopBar extends StatelessWidget {
   );
 }
 
-class _ResultView extends StatelessWidget {
+class _ResultView extends StatefulWidget {
   const _ResultView({
+    required this.book,
+    required this.level,
     required this.result,
     required this.hasNext,
     required this.onMap,
@@ -515,6 +521,8 @@ class _ResultView extends StatelessWidget {
     required this.onNext,
   });
 
+  final Book book;
+  final Level level;
   final LevelResult result;
   final bool hasNext;
   final VoidCallback onMap;
@@ -522,14 +530,44 @@ class _ResultView extends StatelessWidget {
   final VoidCallback onNext;
 
   @override
+  State<_ResultView> createState() => _ResultViewState();
+}
+
+class _ResultViewState extends State<_ResultView> {
+  final _starsKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Una sola vez por pantalla final; los rebuilds no lo repiten.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final origin = _starsKey.currentContext;
+      if (mounted && origin != null) burstConfetti(origin);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final result = widget.result;
     final reduce = MediaQuery.of(context).disableAnimations;
+    final word = levelIconWord(widget.level, widget.book.imagenes);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Tokens.s24),
         child: Column(
           children: [
+            if (word != null) ...[
+              WordImage(
+                book: widget.book,
+                word: word,
+                size: 130,
+                borderColor: const Color(0xFFFFE08A),
+                borderWidth: 4,
+              ),
+              const SizedBox(height: Tokens.s16),
+            ],
             Semantics(
+              key: _starsKey,
               label: '${result.stars} estrellas',
               excludeSemantics: true,
               child: Row(
@@ -568,20 +606,20 @@ class _ResultView extends StatelessWidget {
                   icon: Icons.replay_rounded,
                   label: 'Repetir',
                   color: const Color(0xFF3A86FF),
-                  onTap: onRepeat,
+                  onTap: widget.onRepeat,
                 ),
                 _ResultButton(
                   icon: Icons.map_rounded,
                   label: 'Mapa',
                   color: Tokens.success,
-                  onTap: onMap,
+                  onTap: widget.onMap,
                 ),
-                if (hasNext)
+                if (widget.hasNext)
                   _ResultButton(
                     icon: Icons.arrow_forward_rounded,
                     label: 'Siguiente',
                     color: Tokens.danger,
-                    onTap: onNext,
+                    onTap: widget.onNext,
                   ),
               ],
             ),
