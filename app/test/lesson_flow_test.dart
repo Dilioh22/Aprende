@@ -39,7 +39,6 @@ class PlayLog {
   bool dragPlaced = false;
   bool sawTraceStep = false;
   bool strokeDrawn = false;
-  bool scrollUntouched = true;
   bool listoTapped = false;
   int steps = 0;
 }
@@ -244,11 +243,9 @@ void main() {
       final chip = unusedOption(syls[i]);
       await tester.ensureVisible(chip.first);
       if (dragFirst && i == 0) {
+        // Que el arrastre no lo robe el scroll se prueba con scroll real en
+        // small_screen_lesson_test.dart (a 800x1400 aquí nada se desplaza).
         final slots = find.byKey(const Key('build-slots'));
-        final scroll = tester.state<ScrollableState>(
-          find.ancestor(of: slots, matching: find.byType(Scrollable)).first,
-        );
-        final before = scroll.position.pixels;
         final start = tester.getCenter(chip.first);
         final target = tester.getCenter(slots);
         final g = await tester.startGesture(start);
@@ -259,7 +256,6 @@ void main() {
         }
         await g.up();
         await tester.pump(const Duration(milliseconds: 50));
-        log.scrollUntouched = scroll.position.pixels == before;
         log.dragPlaced = find
             .byWidgetPredicate(
               (w) =>
@@ -294,6 +290,8 @@ void main() {
     int strokes() => (tester.widget<CustomPaint>(canvas).painter! as TracePainter)
         .strokes
         .length;
+    // A 800x1400 esto no se desplaza; el caso con scroll real está en
+    // small_screen_lesson_test.dart.
     final scroll = tester.state<ScrollableState>(
       find.ancestor(of: canvas, matching: find.byType(Scrollable)).first,
     );
@@ -405,13 +403,11 @@ void main() {
     });
     expect(seen, hasLength(5));
 
-    // Fallos y pista de Aprende, y el arrastre: la prueba es que la ficha
-    // cae en las casillas (a 800x1400 el contenido no llega a desplazarse).
+    // Fallos y pista de Aprende, y el arrastre: la ficha cae en las casillas.
     expect(log.learnWrongTaps, 2);
     expect(log.hintAbsentAfterFirstWrong, isTrue);
     expect(log.hintShownAfterSecondWrong, isTrue);
     expect(log.dragPlaced, isTrue);
-    expect(log.scrollUntouched, isTrue);
 
     // Los fallos de Aprende fueron en la práctica del tutorial: no cuentan.
     final rows = await tester.runAsync(() => db.select(db.levelProgress).get());
@@ -465,7 +461,6 @@ void main() {
       expect(log.hintAbsentAfterFirstWrong, isTrue);
       expect(log.hintShownAfterSecondWrong, isTrue);
       expect(log.dragPlaced, isTrue);
-      expect(log.scrollUntouched, isTrue);
       expect(log.sawTraceStep, isTrue);
       expect(log.strokeDrawn, isTrue);
       expect(log.listoTapped, isTrue);
