@@ -1,0 +1,9 @@
+{
+  "name": "gen-voz",
+  "private": true,
+  "type": "module",
+  "description": "Genera los audios de voz neuronal de Silabilandia",
+  "dependencies": {
+    "msedge-tts": "2.1.1"
+  }
+}

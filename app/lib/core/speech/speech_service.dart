@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:silabilandia/core/speech/audio_speech.dart';
 
 /// Voz de la app. Hoy es sintética; más adelante puede reemplazarse por
 /// audios grabados sin tocar las actividades.
@@ -51,8 +52,12 @@ class FlutterTtsSpeech implements SpeechService {
   }
 }
 
+/// Voz neuronal pregenerada; la voz del dispositivo queda como respaldo.
 final speechServiceProvider = Provider<SpeechService>((ref) {
-  final service = FlutterTtsSpeech();
+  final service = AudioSpeech(
+    fallback: FlutterTtsSpeech(),
+    player: AudioplayersClipPlayer(),
+  );
   ref.onDispose(service.stop);
   return service;
 });

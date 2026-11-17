@@ -2,3 +2,11 @@
 app/build/
 *.apk
 app/test/failures/
+
+# Generador de voz
+tools/gen_voz/node_modules/
+tools/gen_voz/muestras/
+
+# Generador de voz
+tools/gen_voz/node_modules/
+tools/gen_voz/muestras/
