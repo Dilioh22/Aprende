@@ -295,7 +295,9 @@ void main() {
   testWidgets('Armar en pantalla chica con scroll real: arrastrar coloca la '
       'sílaba y no mueve el scroll', (tester) async {
     await seed(tester);
-    await pumpSmall(tester, app('m'), 'Mira y escucha');
+    // Con botones compactos las fichas caben en una fila: para que el scroll
+    // siga siendo real, la pantalla es aún más baja que 568.
+    await pumpSmall(tester, app('m'), 'Mira y escucha', height: 420);
     await playUntil(tester, 'Arma la palabra');
     final slots = find.byKey(const Key('build-slots'));
     final position = scrollOf(tester, slots);

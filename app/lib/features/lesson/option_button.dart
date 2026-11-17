@@ -112,16 +112,22 @@ class _OptionButtonState extends State<OptionButton>
           BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
         ],
       ),
-      alignment: Alignment.center,
-      child: Text(
-        widget.label,
-        style: TextStyle(
-          fontSize: widget.fontSize,
-          fontWeight: FontWeight.bold,
-          color: fg,
-          shadows: light && tinted
-              ? const [Shadow(color: Colors.black38, offset: Offset(0, 2))]
-              : null,
+      // Sin `alignment`: un Container con alignment se expande al ancho maximo
+      // del padre (en un Wrap, toda la fila). Center con factores 1 centra la
+      // etiqueta y deja que el boton mida lo que su texto.
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(
+          widget.label,
+          style: TextStyle(
+            fontSize: widget.fontSize,
+            fontWeight: FontWeight.bold,
+            color: fg,
+            shadows: light && tinted
+                ? const [Shadow(color: Colors.black38, offset: Offset(0, 2))]
+                : null,
+          ),
         ),
       ),
     );

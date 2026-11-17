@@ -128,6 +128,49 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('las 4 opciones van en una sola fila en 360 de ancho', (
+      tester,
+    ) async {
+      // La fuente de prueba (Ahem) mide cada letra como el cuerpo completo:
+      // en 360 dp las 4 sílabas de 36 pt no caben en una fila (tampoco con
+      // Roboto), así que se acomodan 2 y 2, nunca una por fila.
+      await pumpView(
+        tester,
+        (ctx) => SyllableListenView(activity: listen, ctx: ctx),
+        scroll: false,
+      );
+      final tops = {
+        for (final l in listen.options)
+          tester.getRect(find.widgetWithText(OptionButton, l)).top,
+      };
+      expect(tops.length, lessThanOrEqualTo(2));
+      for (final l in listen.options) {
+        expect(
+          tester.getSize(find.widgetWithText(OptionButton, l)).width,
+          lessThan(180),
+          reason: l,
+        );
+      }
+      await unmount(tester);
+    });
+
+    testWidgets('con ancho de sobra las 4 opciones van en una fila', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        (ctx) => SyllableListenView(activity: listen, ctx: ctx),
+        size: const Size(628, 640),
+        scroll: false,
+      );
+      final tops = {
+        for (final l in listen.options)
+          tester.getRect(find.widgetWithText(OptionButton, l)).top,
+      };
+      expect(tops, hasLength(1));
+      await unmount(tester);
+    });
+
     testWidgets('acierto: pop, confeti y avanza a 900 ms', (tester) async {
       await pumpListen(tester);
       await tester.tap(find.text('ma'));
