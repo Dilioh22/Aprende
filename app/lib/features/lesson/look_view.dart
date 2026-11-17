@@ -66,8 +66,10 @@ class _LookViewState extends State<LookView>
     // El dibujo se achica en pantallas bajas para que "Seguir ▶" quepa sin
     // desplazar: la lección ocupa ~460 dp en barra, búho, tarjeta, palabra y
     // botón; en pantallas altas sigue midiendo 230.
+    // SafeArea no cambia `size`: se restan a mano las barras del sistema.
+    final bars = MediaQueryData.fromView(View.of(context)).padding;
     final picture = clampDouble(
-      MediaQuery.sizeOf(context).height - 460,
+      MediaQuery.sizeOf(context).height - bars.top - bars.bottom - 460,
       110,
       230,
     );
