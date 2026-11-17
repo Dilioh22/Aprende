@@ -109,6 +109,18 @@ void main() {
         (e.widget as Text).data!,
   ];
 
+  testWidgets('las 3 sílabas de tomate van en una sola fila en 360', (
+    tester,
+  ) async {
+    await pumpView(tester, tomate, scroll: false);
+    final tops = {
+      for (final l in tomate.syllables)
+        tester.getRect(find.widgetWithText(OptionButton, l)).top,
+    };
+    expect(tops, hasLength(1));
+    await unmount(tester);
+  });
+
   testWidgets('tocar sílabas en orden completa la palabra', (tester) async {
     await pumpView(tester, tomate);
     expect(hud.message, 'Arma la palabra');

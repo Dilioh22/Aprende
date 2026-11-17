@@ -110,6 +110,19 @@ void main() {
     }
   }
 
+  testWidgets('las 4 palabras se acomodan en a lo sumo 2 filas', (
+    tester,
+  ) async {
+    await pumpView(tester, plain, scroll: false);
+    final tops = {
+      for (final e in find.byType(OptionButton).evaluate())
+        tester.getRect(find.byWidget(e.widget)).top,
+    };
+    expect(find.byType(OptionButton), findsNWidgets(4));
+    expect(tops.length, lessThanOrEqualTo(2));
+    await unmount(tester);
+  });
+
   testWidgets('muestra hasta 3 mini-dibujos y al tocarlos dice la palabra', (
     tester,
   ) async {

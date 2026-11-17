@@ -117,6 +117,75 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
+  testWidgets('el botón es compacto: mide lo que su texto, no el ancho de la fila', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                children: [
+                  for (final l in ['ma', 'me', 'mi', 'mo'])
+                    OptionButton(label: l, fontSize: 16, onTap: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final rects = [
+      for (final l in ['ma', 'me', 'mi', 'mo'])
+        tester.getRect(find.widgetWithText(OptionButton, l)),
+    ];
+    expect({for (final r in rects) r.top}, hasLength(1), reason: 'una fila');
+    for (final r in rects) {
+      expect(r.width, lessThan(140));
+      expect(r.width, greaterThanOrEqualTo(Tokens.minTouch));
+      expect(r.height, greaterThanOrEqualTo(Tokens.minTouch));
+    }
+
+    await tester.pumpWidget(
+      _host(
+        SizedBox(
+          width: 360,
+          child: Column(
+            children: [OptionButton(label: 'Seguir ▶', onTap: () {})],
+          ),
+        ),
+      ),
+    );
+    final single = tester.getSize(find.byType(OptionButton));
+    expect(single.width, lessThan(360));
+    expect(single.width, greaterThanOrEqualTo(Tokens.minTouch));
+  });
+
+  testWidgets('una etiqueta larga sigue sin desbordar', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        SizedBox(
+          width: 360,
+          child: Wrap(
+            children: [
+              OptionButton(label: 'mariposa', fontSize: 36, onTap: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final b = find.byType(OptionButton);
+    expect(tester.getSize(b).width, lessThanOrEqualTo(360));
+    final text = tester.getSize(find.text('mariposa'));
+    expect(text.height, lessThan(36 * 1.6), reason: 'una sola línea');
+  });
+
   testWidgets('semántica: label y botón', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(_host(OptionButton(label: 'ma', onTap: () {})));
