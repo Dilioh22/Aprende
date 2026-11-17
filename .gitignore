@@ -1,3 +1,4 @@
 .superpowers/
 app/build/
 *.apk
+app/test/failures/
