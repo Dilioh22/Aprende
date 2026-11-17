@@ -383,4 +383,61 @@ void main() {
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
+
+  // ---- Barra de avance y reducir movimiento ----
+
+  /// Avance que anuncia la barra (Semantics 'Avance N por ciento').
+  double announced(WidgetTester tester) {
+    final sem = tester.widget<Semantics>(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            (w.properties.label ?? '').startsWith('Avance '),
+      ),
+    );
+    return int.parse(sem.properties.label!.split(' ')[1]) / 100;
+  }
+
+  double barWidth(WidgetTester tester) => tester
+      .widget<FractionallySizedBox>(find.byType(FractionallySizedBox))
+      .widthFactor!;
+
+  Future<void> tapSeguirOneFrame(WidgetTester tester) async {
+    final seguir = find.text('Seguir ▶');
+    await tester.ensureVisible(seguir);
+    await tester.pump();
+    expect(barWidth(tester), 0);
+    await tester.tap(seguir);
+    await tester.pump();
+  }
+
+  testWidgets('con reducir movimiento la barra salta al avance al instante', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpSmall(tester, app('m', reduceMotion: true), 'Mira y escucha');
+    await tapSeguirOneFrame(tester);
+    final target = announced(tester);
+    expect(target, greaterThan(0));
+    expect(barWidth(tester), closeTo(target, 0.006));
+    await disposeApp(tester);
+  });
+
+  testWidgets('sin reducir movimiento la barra avanza animada (control)', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpSmall(tester, app('m'), 'Mira y escucha');
+    await tapSeguirOneFrame(tester);
+    final target = announced(tester);
+    expect(target, greaterThan(0));
+    expect(barWidth(tester), lessThan(target - 0.006));
+    await tester.pump(const Duration(milliseconds: 250));
+    final mid = barWidth(tester);
+    expect(mid, greaterThan(0));
+    expect(mid, lessThan(target - 0.006));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(barWidth(tester), closeTo(target, 0.006));
+    await disposeApp(tester);
+  });
 }
