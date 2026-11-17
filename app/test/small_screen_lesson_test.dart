@@ -11,8 +11,12 @@ import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/features/home/providers.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/trace_pad.dart';
+import 'package:silabilandia/features/lesson/word_image.dart';
 
 class FakeSpeech implements SpeechService {
   String last = '';
@@ -54,6 +58,9 @@ void main() {
   });
   tearDown(() => db.close());
 
+  /// Palabra de cada archivo de dibujo (para responder "¿Cómo se llama?").
+  var wordByBasename = <String, String>{};
+
   Future<void> seed(WidgetTester tester) async {
     await tester.runAsync(() async {
       final id = await db
@@ -66,6 +73,12 @@ void main() {
               TutorialsSeenCompanion.insert(playerId: id, activityType: t),
             );
       }
+      final book = await BookRepository(
+        bundle: PlatformAssetBundle(),
+      ).load('nacho');
+      wordByBasename = {
+        for (final e in book.imagenes.entries) e.value.split('/').last: e.key,
+      };
     });
   }
 
@@ -208,6 +221,165 @@ void main() {
       viewportOf(tester, practicar),
       'Practicar',
     );
+    expect(tester.takeException(), isNull);
+    await disposeApp(tester);
+  });
+
+  // ---- Jugador automático hasta una actividad (decide por el globo) ----
+
+  Finder unusedOption(String label) => find.byWidgetPredicate(
+    (w) => w is OptionButton && w.label == label && w.state != OptionState.used,
+  );
+
+  Future<void> tapFinder(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f.first);
+    await tester.pump();
+    await tester.tap(f.first);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  String wordOfPicture(WidgetTester tester) {
+    final pic = find.byType(WordImage);
+    final imgs = find.descendant(of: pic, matching: find.byType(Image));
+    String asset;
+    if (imgs.evaluate().isNotEmpty) {
+      var p = tester.widget<Image>(imgs.first).image;
+      while (p is ResizeImage) {
+        p = p.imageProvider;
+      }
+      asset = (p as AssetImage).assetName;
+    } else {
+      final svg = tester.widget<SvgPicture>(
+        find.descendant(of: pic, matching: find.byType(SvgPicture)),
+      );
+      asset = (svg.bytesLoader as SvgAssetLoader).assetName;
+    }
+    return wordByBasename[asset.split('/').last]!;
+  }
+
+  /// Juega hasta que el globo diga [stopAt] (sin resolver esa actividad).
+  Future<void> playUntil(WidgetTester tester, String stopAt) async {
+    for (var step = 0; step < 60; step++) {
+      final p = await prompt(tester);
+      if (p == stopAt) return;
+      if (p == 'Mira y escucha') {
+        await tapFinder(tester, find.text('Seguir ▶'));
+      } else if (p.startsWith('Toca la ')) {
+        final isSyl = p.startsWith('Toca la sílaba');
+        await tapFinder(
+          tester,
+          find.byKey(Key('${isSyl ? 'syl' : 'word'}-${p.split(': ').last}')),
+        );
+      } else if (p.startsWith('¡Muy bien!')) {
+        await tapFinder(tester, find.text('Practicar ▶'));
+      } else if (p == 'Escucha y toca') {
+        await tapFinder(tester, unusedOption(speech.last));
+      } else if (p == '¿Cómo se llama?') {
+        await tapFinder(tester, unusedOption(wordOfPicture(tester)));
+      } else if (p == 'Arma la palabra') {
+        for (final s in syllabify(speech.last)) {
+          await tapFinder(tester, unusedOption(s));
+        }
+      } else if (p == 'Ordena la frase') {
+        for (final w in speech.last.split(' ')) {
+          await tapFinder(tester, unusedOption(w));
+        }
+      } else {
+        fail('mensaje desconocido: "$p"');
+      }
+      await settle(tester);
+    }
+    fail('no se llegó a "$stopAt"');
+  }
+
+  testWidgets('Armar en pantalla chica con scroll real: arrastrar coloca la '
+      'sílaba y no mueve el scroll', (tester) async {
+    await seed(tester);
+    await pumpSmall(tester, app('m'), 'Mira y escucha');
+    await playUntil(tester, 'Arma la palabra');
+    final slots = find.byKey(const Key('build-slots'));
+    final position = scrollOf(tester, slots);
+    // El contenido de verdad se desplaza a este tamaño (si no, la prueba
+    // del scroll sería vacía).
+    expect(position.maxScrollExtent, greaterThan(0));
+
+    final first = syllabify(speech.last).first;
+    final chip = unusedOption(first).first;
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    // Desde una posición intermedia: si el scroll robara el gesto, arrastrar
+    // hacia arriba lo movería (en el tope quedaría recortado y no se vería).
+    // Ficha justo encima del borde inferior de la vista.
+    final shift =
+        viewportOf(tester, slots).bottom - 8 - tester.getRect(chip).bottom;
+    // Al menos 24 px de margen hasta el tope: un robo hacia arriba se vería.
+    position.jumpTo(
+      (position.pixels - shift).clamp(1.0, position.maxScrollExtent - 24),
+    );
+    await tester.pump();
+    expect(position.pixels, greaterThan(0));
+    expect(position.pixels, lessThan(position.maxScrollExtent - 20));
+    final vp = viewportOf(tester, slots);
+    // El dedo se apoya en el centro de la ficha y suelta en las casillas.
+    expect(vp.contains(tester.getCenter(chip)), isTrue, reason: 'ficha');
+    expect(vp.contains(tester.getCenter(slots)), isTrue, reason: 'casillas');
+    final before = position.pixels;
+    final start = tester.getCenter(chip);
+    final target = tester.getCenter(slots);
+    final g = await tester.startGesture(start);
+    await tester.pump();
+    for (var k = 1; k <= 8; k++) {
+      await g.moveTo(start + (target - start) * (k / 8));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(position.pixels, before, reason: 'el arrastre movió el scroll');
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is OptionButton && w.label == first && w.state == OptionState.used,
+      ),
+      findsOneWidget,
+      reason: 'la ficha arrastrada quedó usada',
+    );
+    expect(
+      find.descendant(of: slots, matching: find.text(first)),
+      findsOneWidget,
+      reason: 'la sílaba está en las casillas',
+    );
+    expect(tester.takeException(), isNull);
+    await disposeApp(tester);
+  });
+
+  testWidgets('Trazo en pantalla chica con scroll real: dibujar agrega un '
+      'trazo y no mueve el scroll', (tester) async {
+    await seed(tester);
+    await pumpSmall(tester, app('m'), 'Mira y escucha');
+    await playUntil(tester, 'Ahora cópiala');
+    final canvas = find.byKey(const Key('trace-canvas'));
+    expect(canvas, findsOneWidget);
+    final position = scrollOf(tester, canvas);
+    expect(position.maxScrollExtent, greaterThan(0));
+    int strokes() =>
+        (tester.widget<CustomPaint>(canvas).painter! as TracePainter)
+            .strokes
+            .length;
+    await tester.ensureVisible(canvas);
+    await tester.pump();
+    final before = position.pixels;
+    final n = strokes();
+    final c = tester.getCenter(canvas);
+    // Trazo casi vertical: el que más se parece a desplazar.
+    final g = await tester.startGesture(c - const Offset(0, 60));
+    for (var k = 1; k <= 8; k++) {
+      await g.moveTo(c + Offset(k.isEven ? 6 : -6, -60.0 + 15 * k));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(strokes(), n + 1);
+    expect(position.pixels, before, reason: 'el trazo movió el scroll');
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
