@@ -483,7 +483,9 @@ class _TopBar extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: progress),
-                duration: const Duration(milliseconds: 500),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 500),
                 builder: (_, v, _) => FractionallySizedBox(
                   widthFactor: v.clamp(0.0, 1.0),
                   child: Container(
