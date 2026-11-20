@@ -258,13 +258,13 @@
  "amo": "assets/nacho/imagenes/amo.svg",
  "ama": "assets/nacho/imagenes/ama.svg",
  "star": "assets/nacho/imagenes/star.svg",
- "plaza": "assets/nacho/imagenes/plaza.jpg",
- "templo": "assets/nacho/imagenes/templo.jpg",
- "placa": "assets/nacho/imagenes/placa.jpg",
- "plomo": "assets/nacho/imagenes/plomo.jpg",
- "clase": "assets/nacho/imagenes/clase.jpg",
- "clima": "assets/nacho/imagenes/clima.jpg",
- "tecla": "assets/nacho/imagenes/tecla.jpg",
- "gladiolo": "assets/nacho/imagenes/gladiolo.jpg",
- "primero": "assets/nacho/imagenes/primero.jpg"
+ "plaza": "assets/nacho/imagenes/plaza.png",
+ "templo": "assets/nacho/imagenes/templo.png",
+ "placa": "assets/nacho/imagenes/placa.png",
+ "plomo": "assets/nacho/imagenes/plomo.png",
+ "clase": "assets/nacho/imagenes/clase.png",
+ "clima": "assets/nacho/imagenes/clima.png",
+ "tecla": "assets/nacho/imagenes/tecla.png",
+ "gladiolo": "assets/nacho/imagenes/gladiolo.png",
+ "primero": "assets/nacho/imagenes/primero.png"
 }
