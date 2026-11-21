@@ -12,7 +12,9 @@ import 'package:silabilandia/features/lesson/solvable.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
 /// Pausa entre la última sílaba y decir la palabra completa.
-const _kSayWordDelay = Duration(milliseconds: 450);
+/// Espera antes de decir la palabra completa: debe superar lo que dura la
+/// última sílaba (~0,9 s con el audio lento), o la palabra la cortaría.
+const _kSayWordDelay = Duration(milliseconds: 1000);
 
 /// Arma la palabra tocando o arrastrando sus sílabas en orden.
 class BuildWordView extends StatefulWidget {
