@@ -5,7 +5,16 @@
 // Escribe app/assets/audio/<clave>.mp3 y app/assets/audio/index.json.
 // La clave debe ser idéntica a `audioKey` de app/lib/core/speech/audio_key.dart.
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-import { createWriteStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,45 +40,84 @@ function recolectar() {
     readFileSync(join(raíz, 'app', 'assets', 'books', 'nacho', 'niveles.json'), 'utf8'),
   );
   const silabas = new Set();
+  const palabras = new Set();
   for (const n of libro.niveles) {
     for (const s of n.silabas ?? []) silabas.add(s);
-    for (const p of n.palabras ?? []) textos.add(p);
+    for (const p of n.palabras ?? []) palabras.add(p);
     for (const f of n.frases ?? []) {
       textos.add(f);
-      for (const w of f.split(/\s+/)) textos.add(w);
+      for (const w of f.split(/\s+/)) palabras.add(w);
     }
   }
   const porClave = new Map();
-  // Las sílabas van primero: si una clave es sílaba y palabra a la vez, gana la sílaba.
-  for (const t of silabas) {
-    const k = audioKey(t);
-    if (k && !porClave.has(k)) porClave.set(k, { texto: t, silaba: true });
-  }
-  for (const t of textos) {
-    const k = audioKey(t);
-    if (k && !porClave.has(k)) porClave.set(k, { texto: t, silaba: false });
+  // Prioridad: sílaba > palabra > frase/texto fijo (si una clave es varias cosas, gana la primera).
+  for (const [conjunto, tipo] of [
+    [silabas, 'silaba'],
+    [palabras, 'palabra'],
+    [textos, 'frase'],
+  ]) {
+    for (const t of conjunto) {
+      const k = audioKey(t);
+      if (k && !porClave.has(k)) porClave.set(k, { texto: t, tipo });
+    }
   }
   return porClave;
 }
 
-/** Las sílabas sueltas suenan mejor con entonación viva: "¡ma!" (variante "exclama"). */
-function ssmlSilaba(texto) {
+// Variante "exclama": sílabas y palabras sueltas con entonación viva ("¡ma!", "¡uva!").
+// Más lentas que antes: a velocidad normal se pasaban muy rápido para un niño.
+const PROSODIA = {
+  silaba: { rate: '-40%', pitch: '+8%' },
+  palabra: { rate: '-30%', pitch: '+8%' },
+};
+
+function ssml(texto, tipo) {
+  const limpio = texto.replace(/[.,;:!?¡¿"«»]/g, '').trim();
+  const { rate, pitch } = PROSODIA[tipo];
   return (
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="es-MX">` +
-    `<voice name="${VOZ}"><prosody rate="-25%" pitch="+8%">¡${texto}!</prosody></voice></speak>`
+    `<voice name="${VOZ}"><prosody rate="${rate}" pitch="${pitch}">¡${limpio}!</prosody></voice></speak>`
   );
 }
 
-function escribir(tts, { texto, silaba }, archivo) {
+/**
+ * Quita el silencio inicial (~0,2 s) y el relleno final (~1,2 s) que trae el servicio,
+ * y deja 100 ms de aire al inicio (para que el teléfono no se coma el arranque) y 150 ms al final.
+ * Requiere ffmpeg en el PATH.
+ */
+function recortar(entrada, salidaMp3) {
+  const filtro =
+    // Inicio: recorta el silencio. Final: se invierte el audio, se recorta "su inicio" y se
+    // vuelve a invertir (así no se corta ninguna pausa interna de las frases).
+    'silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0,' +
+    'areverse,silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.12,areverse,' +
+    'adelay=100:all=1,apad=pad_dur=0.15';
+  const r = spawnSync(
+    'ffmpeg',
+    ['-y', '-v', 'error', '-i', entrada, '-af', filtro, '-ar', '24000', '-ac', '1', '-b:a', '48k', salidaMp3],
+    { encoding: 'utf8' },
+  );
+  if (r.status !== 0) throw new Error(`ffmpeg falló: ${r.stderr || r.error}`);
+}
+
+function escribir(tts, { texto, tipo }, archivo) {
+  const crudo = `${archivo}.crudo`;
   return new Promise((ok, mal) => {
-    const { audioStream } = silaba
-      ? tts.rawToStream(ssmlSilaba(texto))
-      : tts.toStream(texto, { rate: '-15%', pitch: '+5%' });
-    const out = createWriteStream(archivo);
+    const { audioStream } =
+      tipo === 'frase'
+        ? tts.toStream(texto, { rate: '-15%', pitch: '+5%' })
+        : tts.rawToStream(ssml(texto, tipo));
+    const out = createWriteStream(crudo);
     audioStream.pipe(out);
     out.on('finish', ok);
     out.on('error', mal);
     audioStream.on('error', mal);
+  }).then(() => {
+    try {
+      recortar(crudo, archivo);
+    } finally {
+      unlinkSync(crudo);
+    }
   });
 }
 
@@ -85,8 +133,8 @@ const fallos = [];
 for (const [clave, texto] of [...claves].sort((a, b) => a[0].localeCompare(b[0]))) {
   const archivo = join(salida, `v_${clave}.mp3`);
   const existe = existsSync(archivo) && statSync(archivo).size > 500;
-  // SOLO=silabas: con FORZAR=1 regenera únicamente las sílabas, el resto queda como está.
-  const forzar = FORZAR && (process.env.SOLO !== 'silabas' || texto.silaba);
+  // SOLO=silaba|palabra|frase: con FORZAR=1 regenera únicamente ese tipo; sin SOLO, todo.
+  const forzar = FORZAR && (!process.env.SOLO || process.env.SOLO === texto.tipo);
   if (!existe || forzar) {
     let hecho = false;
     for (let intento = 1; intento <= 3 && !hecho; intento++) {

@@ -249,7 +249,7 @@ void main() {
     await tester.tap(button('te'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(speech.spoken, ['tomate', 'to', 'ma', 'te']);
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump(const Duration(milliseconds: 950));
     expect(speech.spoken, ['tomate', 'to', 'ma', 'te', 'tomate']);
     await tester.pump(const Duration(milliseconds: 1500));
     expect(done, 1);
