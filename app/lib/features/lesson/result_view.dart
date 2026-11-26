@@ -7,6 +7,8 @@ import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/scoring.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
 /// Pantalla de fin de nivel: sticker con el dibujo, estrellas, puntos y botones.
@@ -19,6 +21,7 @@ class ResultView extends StatefulWidget {
     required this.onMap,
     required this.onRepeat,
     required this.onNext,
+    this.closing = LevelClosing.none,
     super.key,
   });
 
@@ -29,6 +32,9 @@ class ResultView extends StatefulWidget {
   final VoidCallback onMap;
   final VoidCallback onRepeat;
   final VoidCallback onNext;
+
+  /// Si este nivel cierra un mundo o el libro.
+  final LevelClosing closing;
 
   @override
   State<ResultView> createState() => _ResultViewState();
@@ -85,6 +91,29 @@ class _ResultViewState extends State<ResultView> {
             ),
             const SizedBox(height: Tokens.s16),
             Text(
+              resultMessage(result.stars),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: Tokens.fontHeading,
+                fontWeight: FontWeight.bold,
+                color: Tokens.ink,
+              ),
+            ),
+            if (closingMessage(widget.closing) case final closing?) ...[
+              const SizedBox(height: Tokens.s8),
+              Text(
+                '🎉 $closing 🎉',
+                key: const Key('cierre'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: Tokens.fontTitle,
+                  fontWeight: FontWeight.bold,
+                  color: Tokens.ink,
+                ),
+              ),
+            ],
+            const SizedBox(height: Tokens.s8),
+            Text(
               '${result.points} puntos',
               style: const TextStyle(
                 fontSize: Tokens.fontTitle,
@@ -124,14 +153,11 @@ class _ResultViewState extends State<ResultView> {
                   onTap: widget.onMap,
                 ),
                 if (widget.hasNext)
-                  AppCircleButton(
-                    icon: Icons.arrow_forward_rounded,
-                    label: 'Siguiente',
-                    color: Tokens.danger,
-                    size: 96,
-                    iconSize: 44,
-                    borderWidth: 5,
-                    shadow: Tokens.shadowL,
+                  OptionButton(
+                    label: 'Siguiente ▶',
+                    semanticLabel: 'Siguiente',
+                    fontSize: Tokens.fontHeading,
+                    color: Tokens.optionColors[3],
                     onTap: widget.onNext,
                   ),
               ],

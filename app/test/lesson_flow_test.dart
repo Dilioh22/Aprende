@@ -14,6 +14,8 @@ import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
+import 'package:silabilandia/features/lesson/result_view.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
@@ -352,7 +354,7 @@ void main() {
     for (var step = 0; step < 80; step++) {
       log.steps = step;
       final p = await prompt(tester);
-      if (find.text('¡Felicitaciones!').evaluate().isNotEmpty) return log;
+      if (find.byType(ResultView).evaluate().isNotEmpty) return log;
 
       if (find.text('¡Vamos!').evaluate().isNotEmpty) {
         log.tutorialTitles.add(p);
@@ -401,16 +403,22 @@ void main() {
 
     final log = await playLevel(tester);
 
-    expect(find.text('¡Felicitaciones!'), findsOneWidget);
+    expect(find.byType(ResultView), findsOneWidget);
+    // El globo dice el mensaje de las estrellas ganadas (1, 2 o 3).
     expect(
       find.descendant(
         of: find.byKey(const Key('lesson-bubble')),
-        matching: find.text('¡Felicitaciones!'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              [1, 2, 3].map(resultMessage).contains(w.data),
+        ),
       ),
       findsOneWidget,
     );
     expect(find.byType(LaloMascot), findsOneWidget);
-    expect(speech.spoken, contains('Felicitaciones'));
+    // Se dice el mensaje y cuántas estrellas ganó.
+    expect(speech.spoken.any(allResultSpeech().contains), isTrue);
 
     // Cinco tarjetas (v no tiene frases), cada tipo una sola vez.
     expect(log.tutorialTitles, hasLength(5));
@@ -483,7 +491,7 @@ void main() {
 
       final log = await playLevel(tester);
 
-      expect(find.text('¡Felicitaciones!'), findsOneWidget);
+      expect(find.byType(ResultView), findsOneWidget);
       expect(log.tutorialTitles, isEmpty);
       expect(log.learnWrongTaps, 2);
       expect(log.hintAbsentAfterFirstWrong, isTrue);
@@ -512,7 +520,7 @@ void main() {
     await seed(tester);
     await pumpUntilText(tester, appWithRouter('v'), 'Mira y escucha');
     await playLevel(tester);
-    expect(find.text('¡Felicitaciones!'), findsOneWidget);
+    expect(find.byType(ResultView), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Seguir jugando'), findsNothing);
@@ -545,7 +553,7 @@ void main() {
 
     final log = await playLevel(tester, dragOneBuild: false);
 
-    expect(find.text('¡Felicitaciones!'), findsOneWidget);
+    expect(find.byType(ResultView), findsOneWidget);
     expect(log.tutorialTitles, hasLength(5));
     expect(log.hintShownAfterSecondWrong, isTrue);
     // Sin movimiento no hay confeti. Control positivo: el test 'v completo'

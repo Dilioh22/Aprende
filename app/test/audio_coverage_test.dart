@@ -61,11 +61,30 @@ void main() {
       'no',
       kTryAgain,
       kExitQuestion,
+      ...allResultSpeech(),
     ];
     final missing = [
       for (final t in needed)
         if (!index.contains(audioKey(t))) t,
     ];
     expect(missing, isEmpty, reason: 'sin audio: $missing');
+  });
+
+  test('las frases nuevas están en textos_fijos.json (para generar el audio)', () {
+    final fixed =
+        (jsonDecode(
+                  File('../tools/gen_voz/textos_fijos.json').readAsStringSync(),
+                )
+                as List)
+            .cast<String>();
+    final habladas = [
+      ...allResultSpeech(),
+      kTryAgain,
+      kExitQuestion,
+    ];
+    expect(
+      [for (final t in habladas) if (!fixed.contains(t)) t],
+      isEmpty,
+    );
   });
 }

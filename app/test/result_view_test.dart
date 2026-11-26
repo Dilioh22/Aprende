@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/scoring.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/result_view.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
@@ -35,6 +37,7 @@ void main() {
     int tick = 0,
     bool reduce = false,
     LevelResult? res,
+    LevelClosing closing = LevelClosing.none,
   }) {
     final lvl = level ?? book.niveles.firstWhere((l) => l.id == 'v');
     Widget w = Scaffold(
@@ -44,6 +47,7 @@ void main() {
         level: lvl,
         result: res ?? result,
         hasNext: hasNext,
+        closing: closing,
         // `tick` solo fuerza una reconstrucción con otros callbacks.
         onMap: () => tick,
         onRepeat: () {},
@@ -177,5 +181,59 @@ void main() {
     expect(find.bySemanticsLabel('Siguiente'), findsNothing);
     await unmount(tester);
     handle.dispose();
+  });
+
+  for (final stars in [1, 2, 3]) {
+    testWidgets('con $stars estrella(s) muestra su mensaje propio', (
+      tester,
+    ) async {
+      await load(tester);
+      await tester.pumpWidget(
+        view(res: LevelResult(stars: stars, points: 10, mistakes: 0)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text(resultMessage(stars)), findsOneWidget);
+      await unmount(tester);
+    });
+  }
+
+  testWidgets('el botón Siguiente dice Siguiente y no es rojo', (tester) async {
+    await load(tester);
+    await tester.pumpWidget(view());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Siguiente ▶'), findsOneWidget);
+    final bg = tester
+        .widgetList<Container>(
+          find.ancestor(
+            of: find.text('Siguiente ▶'),
+            matching: find.byType(Container),
+          ),
+        )
+        .map((c) => (c.decoration as BoxDecoration?)?.color)
+        .whereType<Color>();
+    expect(bg, isNotEmpty);
+    expect(bg, isNot(contains(Tokens.danger)));
+    await unmount(tester);
+  });
+
+  testWidgets('al cerrar un mundo o el libro lo celebra', (tester) async {
+    await load(tester);
+    await tester.pumpWidget(view(closing: LevelClosing.world));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('¡Terminaste este mundo!'), findsOneWidget);
+    await tester.pumpWidget(
+      view(hasNext: false, closing: LevelClosing.book),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('¡Terminaste el libro!'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('sin cierre no hay mensaje de cierre', (tester) async {
+    await load(tester);
+    await tester.pumpWidget(view());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('Terminaste'), findsNothing);
+    await unmount(tester);
   });
 }
