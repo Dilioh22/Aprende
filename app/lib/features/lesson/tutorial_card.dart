@@ -5,6 +5,7 @@ import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/core/widgets/app_circle_button.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 
@@ -122,17 +123,10 @@ class _TutorialCardState extends State<TutorialCard> {
       children: [
         const LaloMascot(mood: LaloMood.happy, size: 110),
         const SizedBox(height: Tokens.s8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Tokens.s16),
-          decoration: BoxDecoration(
-            color: Tokens.white,
-            borderRadius: BorderRadius.circular(Tokens.radiusL),
-            boxShadow: const [
-              Tokens.shadowL,
-            ],
-          ),
-          child: Column(
+        AppCard(
+ width: double.infinity,
+ padding: const EdgeInsets.all(Tokens.s16),
+ child: Column(
             children: [
               Text(
                 spec.title,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/avatars.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
@@ -115,17 +116,10 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 onTap: () => _select(p.id),
                 child: GestureDetector(
                   onTap: () => _select(p.id),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(Tokens.s16),
-                    decoration: BoxDecoration(
-                      color: Tokens.white,
-                      borderRadius: BorderRadius.circular(Tokens.radiusL),
-                      boxShadow: const [
-                        Tokens.shadowL,
-                      ],
-                    ),
-                    child: Row(
+                  child: AppCard(
+ width: double.infinity,
+ padding: const EdgeInsets.all(Tokens.s16),
+ child: Row(
                       children: [
                         Text(
                           avatarEmoji(p.avatar),

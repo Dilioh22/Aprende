@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/domain/book.dart';
 
 /// Dibujo de una palabra (JPG o SVG). No revela la palabra a lectores de
@@ -57,19 +58,13 @@ class WordImage extends StatelessWidget {
       label: 'Dibujo',
       image: true,
       excludeSemantics: true,
-      child: Container(
-        width: size,
-        height: size,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Tokens.white,
-          borderRadius: BorderRadius.circular(Tokens.radiusL),
-          border: Border.all(color: borderColor, width: borderWidth),
-          boxShadow: const [
-            Tokens.shadowL,
-          ],
-        ),
-        child: child,
+      child: AppCard(
+ width: size,
+ height: size,
+ clipBehavior: Clip.antiAlias,
+ borderColor: borderColor,
+ borderWidth: borderWidth,
+ child: child,
       ),
     );
   }
