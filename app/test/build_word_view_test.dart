@@ -28,6 +28,10 @@ void main() {
   late int done;
   late int mistakes;
 
+  /// Lo dicho en el instante en que la actividad avisó que terminó: desde ahí
+  /// la lección cierra la vista y ya no se puede decir nada más.
+  var spokenAtDone = <String>[];
+
   const mama = BuildWordActivity(word: 'mamá', syllables: ['ma', 'má']);
   const tomate = BuildWordActivity(
     word: 'tomate',
@@ -60,7 +64,10 @@ void main() {
       speech: speech,
       hud: hud,
       onMistake: () => mistakes++,
-      onDone: () => done++,
+      onDone: () {
+        done++;
+        spokenAtDone = List.of(speech.spoken);
+      },
     );
     final view = BuildWordView(activity: activity, ctx: ctx);
     await tester.pumpWidget(
@@ -137,9 +144,9 @@ void main() {
     expect(find.text('⭐'), findsWidgets);
     expect(mistakes, 0);
     expect(done, 0);
-    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pump(const Duration(milliseconds: 1900));
     expect(done, 0);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(done, 1);
     await tester.pump(const Duration(milliseconds: 1500));
     await unmount(tester);
@@ -282,6 +289,20 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('la palabra completa se dice ANTES de avisar que terminó', (
+    tester,
+  ) async {
+    await pumpView(tester, tomate);
+    for (final s in tomate.syllables) {
+      await tester.tap(button(s));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(seconds: 5));
+    expect(done, 1);
+    expect(spokenAtDone.last, 'tomate');
+    await unmount(tester);
+  });
+
   testWidgets('desmontar antes de terminar cancela la palabra final', (
     tester,
   ) async {
@@ -303,7 +324,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(find.text('⭐'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pump(const Duration(milliseconds: 3000));
     expect(done, 1);
     await unmount(tester);
   });

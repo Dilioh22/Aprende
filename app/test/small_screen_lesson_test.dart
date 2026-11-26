@@ -125,7 +125,8 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1000));
+    // Más que lo que tarda en sonar la palabra o la frase completa antes de avanzar.
+    await tester.pump(const Duration(milliseconds: 4500));
     await tester.pump();
   }
 

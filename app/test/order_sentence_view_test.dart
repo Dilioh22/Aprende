@@ -30,6 +30,10 @@ void main() {
   late int done;
   late int mistakes;
 
+  /// Lo dicho en el instante en que la actividad avisó que terminó: desde ahí
+  /// la lección cierra la vista y ya no se puede decir nada más.
+  var spokenAtDone = <String>[];
+
   const traced = OrderSentenceActivity(sentence: 'mi oso me ama', trace: true);
   const plain = OrderSentenceActivity(sentence: 'mi oso me ama', trace: false);
 
@@ -59,7 +63,10 @@ void main() {
       speech: speech,
       hud: hud,
       onMistake: () => mistakes++,
-      onDone: () => done++,
+      onDone: () {
+        done++;
+        spokenAtDone = List.of(speech.spoken);
+      },
     );
     final view = OrderSentenceView(activity: activity, ctx: ctx);
     await tester.pumpWidget(
@@ -153,6 +160,19 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('sin trazado, la frase completa se dice ANTES de avisar que terminó', (
+    tester,
+  ) async {
+    await pumpView(tester, plain);
+    for (final w in plain.words) {
+      await tapWord(tester, w);
+    }
+    await tester.pump(const Duration(seconds: 6));
+    expect(done, 1);
+    expect(spokenAtDone.last, plain.sentence);
+    await unmount(tester);
+  });
+
   testWidgets('sin ninguna palabra con dibujo muestra 📖', (tester) async {
     const act = OrderSentenceActivity(sentence: 'mi me y', trace: false);
     await pumpView(tester, act);
@@ -223,9 +243,9 @@ void main() {
     await pumpView(tester, plain);
     await placeAll(tester, plain.words);
     expect(done, 0);
-    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pump(const Duration(milliseconds: 3500));
     expect(done, 0);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(done, 1);
     expect(find.byType(TracePad), findsNothing);
     expect(hud.message, kWellDone);
@@ -309,7 +329,7 @@ void main() {
     await placeAll(tester, ['mamá', 'y', 'mi', 'papá']);
     expect(placedTexts(tester), act.words);
     expect(mistakes, 1);
-    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pump(const Duration(milliseconds: 4500));
     expect(done, 1);
     await unmount(tester);
   });

@@ -104,7 +104,8 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     final box = _slotsBox.currentContext;
     if (box != null) burstConfetti(box);
     if (!widget.activity.trace) {
-      solve(widget.ctx.onDone);
+      // La frase empieza a los 1000 ms y dura hasta ~3 s: se espera a que acabe.
+      solve(widget.ctx.onDone, delay: const Duration(milliseconds: 4000));
       return;
     }
     setState(() => solved = true);
