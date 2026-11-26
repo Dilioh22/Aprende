@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_circle_button.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
@@ -70,7 +71,14 @@ class _SyllableListenViewState extends State<SyllableListenView>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text('👂', style: TextStyle(fontSize: Tokens.fontHero)),
+        AppCircleButton(
+          icon: Icons.hearing_rounded,
+          label: 'Escuchar otra vez',
+          color: Tokens.blueAction,
+          size: 80,
+          iconSize: 44,
+          onTap: () => widget.ctx.say(widget.activity.syllable),
+        ),
         const SizedBox(height: Tokens.s16),
         Wrap(
           alignment: WrapAlignment.center,
