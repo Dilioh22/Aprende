@@ -8,8 +8,8 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
-import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];

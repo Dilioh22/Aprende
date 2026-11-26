@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/avatars.dart';
+import 'package:silabilandia/core/plural.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 
@@ -30,7 +31,7 @@ class MapHeader extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Lalo y las sílabas',
+              'Silabilandia',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Tokens.white,
@@ -60,7 +61,7 @@ class MapHeader extends StatelessWidget {
               child: _pillText('$levelsDone/$levelsTotal'),
             ),
             _Pill(
-              semantics: '$stars estrellas',
+              semantics: estrellasTexto(stars),
               emoji: '⭐',
               child: _RollingNumber(value: stars),
             ),

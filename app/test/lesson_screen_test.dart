@@ -14,6 +14,7 @@ import 'package:silabilandia/features/lesson/lesson_screen.dart';
 
 /// Repositorio de progreso cuya lectura de tutoriales siempre falla.
 class _FailingProgress extends ProgressRepository {
+  // ignore: matching_super_parameters
   _FailingProgress(super.db);
 
   @override

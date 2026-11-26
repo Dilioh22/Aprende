@@ -46,6 +46,18 @@ void main() {
     return int.parse(texts.single);
   }
 
+  testWidgets('singular y plural de estrellas en el lector de pantalla', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpHeader(tester, stars: 1, reduce: true);
+    expect(find.bySemanticsLabel('1 estrella'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 estrellas'), findsNothing);
+    await pumpHeader(tester, stars: 2, reduce: true);
+    expect(find.bySemanticsLabel('2 estrellas'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('con reducir movimiento el contador cambia al instante', (
     tester,
   ) async {

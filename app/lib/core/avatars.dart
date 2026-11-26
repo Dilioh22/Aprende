@@ -1,6 +1,6 @@
 /// Avatares disponibles para un jugador (clave guardada en la base → emoji).
 const avatars = <String, String>{
-  'lalo': '🐴',
+  'lalo': '🦉',
   'gato': '🐱',
   'perro': '🐶',
   'conejo': '🐰',

@@ -34,6 +34,7 @@ void main() {
     bool hasNext = true,
     int tick = 0,
     bool reduce = false,
+    LevelResult? res,
   }) {
     final lvl = level ?? book.niveles.firstWhere((l) => l.id == 'v');
     Widget w = Scaffold(
@@ -41,7 +42,7 @@ void main() {
         key: const ValueKey('rv'),
         book: book,
         level: lvl,
-        result: result,
+        result: res ?? result,
         hasNext: hasNext,
         // `tick` solo fuerza una reconstrucción con otros callbacks.
         onMap: () => tick,
@@ -78,6 +79,19 @@ void main() {
     expect(jpg(), findsOneWidget);
     expect(find.text('¡Ganaste un sticker!'), findsOneWidget);
     await unmount(tester);
+  });
+
+  testWidgets('la semántica dice 1 estrella (singular)', (tester) async {
+    await load(tester);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      view(res: const LevelResult(stars: 1, points: 30, mistakes: 4)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.bySemanticsLabel('1 estrella'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 estrellas'), findsNothing);
+    await unmount(tester);
+    handle.dispose();
   });
 
   testWidgets('un nivel sin ninguna imagen utilizable no muestra el sticker y '
