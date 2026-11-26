@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/speech/audio_key.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/tutorial_card.dart';
 
 void main() {
@@ -58,6 +59,8 @@ void main() {
       'Felicitaciones',
       'Muy bien',
       'no',
+      kTryAgain,
+      kExitQuestion,
     ];
     final missing = [
       for (final t in needed)
