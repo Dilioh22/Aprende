@@ -96,7 +96,7 @@ class _OptionButtonState extends State<OptionButton>
     };
     final light =
         tinted || state == OptionState.right || state == OptionState.wrong;
-    final fg = light ? Tokens.white : Tokens.ink;
+    final fg = light ? Tokens.onColor(bg) : Tokens.ink;
     final onTap = state == OptionState.used ? null : widget.onTap;
 
     final button = AppTile(
@@ -118,7 +118,7 @@ class _OptionButtonState extends State<OptionButton>
                 fontSize: widget.fontSize,
                 fontWeight: FontWeight.bold,
                 color: fg,
-                shadows: light && tinted
+                shadows: light && tinted && fg == Tokens.white
                     ? const [
                         Tokens.textShadow,
                       ]

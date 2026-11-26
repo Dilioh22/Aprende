@@ -87,7 +87,10 @@ class _LevelNodeState extends State<LevelNode>
     final reduce = MediaQuery.of(context).disableAnimations;
     final locked = widget.status == LevelStatus.locked;
     final current = widget.status == LevelStatus.current;
-    final base = locked ? Tokens.lockedGrey : Color(widget.level.color);
+    final base = locked
+        ? Tokens.lockedGrey
+        : Tokens.accessibleFill(Color(widget.level.color));
+    final onBase = Tokens.onColor(base);
 
     final done = widget.status == LevelStatus.completed;
     final path = widget.imagePath;
@@ -104,11 +107,11 @@ class _LevelNodeState extends State<LevelNode>
           fit: BoxFit.scaleDown,
           child: Text(
             widget.level.etiqueta,
-            style: const TextStyle(
-              color: Tokens.white,
+            style: TextStyle(
+              color: onBase,
               fontSize: Tokens.fontDisplay,
               fontWeight: FontWeight.bold,
-              shadows: [Tokens.textShadow],
+              shadows: onBase == Tokens.white ? [Tokens.textShadow] : null,
             ),
           ),
         ),
@@ -242,8 +245,8 @@ class _LevelNodeState extends State<LevelNode>
                         fit: BoxFit.scaleDown,
                         child: Text(
                           widget.level.etiqueta,
-                          style: const TextStyle(
-                            color: Tokens.white,
+                          style: TextStyle(
+                            color: onBase,
                             fontSize: Tokens.fontSmall,
                             fontWeight: FontWeight.bold,
                           ),

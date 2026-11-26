@@ -12,7 +12,7 @@ class AppCircleButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.color = Tokens.accent,
-    this.iconColor = Tokens.ink,
+    this.iconColor,
     this.size = Tokens.minTouch,
     this.iconSize = 34,
     this.borderWidth = 0,
@@ -24,7 +24,8 @@ class AppCircleButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final Color color;
-  final Color iconColor;
+  /// Por defecto, el de mayor contraste con [color] (blanco o tinta).
+  final Color? iconColor;
   final double size;
   final double iconSize;
   final double borderWidth;
@@ -59,7 +60,7 @@ class AppCircleButton extends StatelessWidget {
             child: SizedBox(
               width: side,
               height: side,
-              child: Icon(icon, size: iconSize, color: iconColor),
+              child: Icon(icon, size: iconSize, color: iconColor ?? Tokens.onColor(color)),
             ),
           ),
         ),
