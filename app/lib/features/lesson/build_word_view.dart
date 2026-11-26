@@ -3,13 +3,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/word_image_button.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
-import 'package:silabilandia/features/lesson/word_image.dart';
 
 /// Pausa entre la última sílaba y decir la palabra completa.
 /// Espera antes de decir la palabra completa: debe superar lo que dura la
@@ -143,16 +143,11 @@ class _BuildWordViewState extends State<BuildWordView>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        GestureDetector(
-          onTap: () => widget.ctx.say(a.word),
-          child: WordImage(
-            book: widget.ctx.book,
-            word: a.word,
-            size: 150,
-            borderColor: Tokens.rimAmber,
-            borderWidth: 4,
-          ),
-        ),
+        WordImageButton(
+ book: widget.ctx.book,
+ word: a.word,
+ onTap: () => widget.ctx.say(a.word),
+ ),
         const SizedBox(height: Tokens.s16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
