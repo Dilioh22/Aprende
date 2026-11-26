@@ -394,7 +394,7 @@ class _Stage extends StatelessWidget {
                   child: Text(
                     message,
                     style: const TextStyle(
-                      fontSize: 18.4,
+                      fontSize: Tokens.fontSmall,
                       fontWeight: FontWeight.bold,
                       color: Tokens.ink,
                     ),
@@ -440,7 +440,7 @@ class _PracticeBanner extends StatelessWidget {
     child: const Text(
       '¡Practicamos! Aquí no se pierden puntos',
       textAlign: TextAlign.center,
-      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      style: TextStyle(fontSize: Tokens.fontSmall, fontWeight: FontWeight.bold),
     ),
   );
 }

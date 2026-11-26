@@ -106,7 +106,7 @@ class _LevelNodeState extends State<LevelNode>
             widget.level.etiqueta,
             style: const TextStyle(
               color: Tokens.white,
-              fontSize: 34,
+              fontSize: Tokens.fontDisplay,
               fontWeight: FontWeight.bold,
               shadows: [Tokens.textShadow],
             ),
@@ -244,7 +244,7 @@ class _LevelNodeState extends State<LevelNode>
                           widget.level.etiqueta,
                           style: const TextStyle(
                             color: Tokens.white,
-                            fontSize: 17,
+                            fontSize: Tokens.fontSmall,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

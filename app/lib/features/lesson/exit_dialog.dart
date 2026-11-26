@@ -44,7 +44,7 @@ class _ExitDialog extends StatelessWidget {
               kExitQuestion,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 24,
+                fontSize: Tokens.fontTitle,
                 fontWeight: FontWeight.bold,
                 color: Tokens.ink,
               ),
@@ -53,7 +53,7 @@ class _ExitDialog extends StatelessWidget {
             const Text(
               'Si sales ahora, empiezas el nivel de nuevo.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, color: Tokens.ink),
+              style: TextStyle(fontSize: Tokens.fontSmall, color: Tokens.ink),
             ),
             const SizedBox(height: Tokens.s24),
             Wrap(
@@ -63,13 +63,13 @@ class _ExitDialog extends StatelessWidget {
               children: [
                 OptionButton(
                   label: 'Seguir jugando',
-                  fontSize: 24,
+                  fontSize: Tokens.fontTitle,
                   color: Tokens.success,
                   onTap: () => Navigator.of(context).pop(false),
                 ),
                 OptionButton(
                   label: 'Salir',
-                  fontSize: 24,
+                  fontSize: Tokens.fontTitle,
                   color: Tokens.optionColors[1],
                   onTap: () => Navigator.of(context).pop(true),
                 ),

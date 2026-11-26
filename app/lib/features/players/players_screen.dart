@@ -83,7 +83,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                             : '¿Quién juega?',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 30,
+                          fontSize: Tokens.fontHeading,
                           fontWeight: FontWeight.bold,
                           color: Tokens.ink,
                         ),
@@ -123,7 +123,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       children: [
                         Text(
                           avatarEmoji(p.avatar),
-                          style: const TextStyle(fontSize: 44),
+                          style: const TextStyle(fontSize: Tokens.fontBig),
                         ),
                         const SizedBox(width: Tokens.s16),
                         Expanded(
@@ -131,7 +131,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                             p.name,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 28,
+                              fontSize: Tokens.fontHeading,
                               fontWeight: FontWeight.bold,
                               color: Tokens.ink,
                             ),
@@ -145,7 +145,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
             ),
           OptionButton(
             label: '＋ Nuevo jugador',
-            fontSize: 22,
+            fontSize: Tokens.fontBody,
             onTap: () => setState(() {
               _creating = true;
               _error = null;
@@ -161,7 +161,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
             maxLength: 20,
             textAlign: TextAlign.center,
             textCapitalization: TextCapitalization.words,
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: Tokens.fontHeading, fontWeight: FontWeight.bold),
             decoration: InputDecoration(
               hintText: 'Tu nombre',
               filled: true,
@@ -179,7 +179,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
           const SizedBox(height: Tokens.s16),
           const Text(
             'Elige tu amigo',
-            style: TextStyle(fontSize: 20, color: Tokens.ink),
+            style: TextStyle(fontSize: Tokens.fontBody, color: Tokens.ink),
           ),
           const SizedBox(height: Tokens.s8),
           Wrap(
@@ -214,7 +214,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                           Tokens.shadowM,
                         ],
                       ),
-                      child: Text(e.value, style: const TextStyle(fontSize: 40)),
+                      child: Text(e.value, style: const TextStyle(fontSize: Tokens.fontBig)),
                     ),
                   ),
                 ),
@@ -229,12 +229,12 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
               if (canCancel)
                 OptionButton(
                   label: 'Atrás',
-                  fontSize: 22,
+                  fontSize: Tokens.fontBody,
                   onTap: () => setState(() => _creating = false),
                 ),
               OptionButton(
                 label: '¡Listo!',
-                fontSize: 26,
+                fontSize: Tokens.fontTitle,
                 state: OptionState.right,
                 onTap: _create,
               ),

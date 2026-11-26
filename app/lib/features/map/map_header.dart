@@ -35,7 +35,7 @@ class MapHeader extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Tokens.white,
-                fontSize: 36,
+                fontSize: Tokens.fontDisplay,
                 fontWeight: FontWeight.bold,
                 shadows: [
                   Shadow(color: Tokens.danger, offset: Offset(0, 3)),
@@ -86,7 +86,7 @@ class MapHeader extends StatelessWidget {
                 children: [
                   Text(
                     avatarEmoji(player.avatar),
-                    style: const TextStyle(fontSize: 28),
+                    style: const TextStyle(fontSize: Tokens.fontHeading),
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -95,7 +95,7 @@ class MapHeader extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: Tokens.fontBody,
                         fontWeight: FontWeight.bold,
                         color: Tokens.ink,
                       ),
@@ -115,7 +115,7 @@ Widget _pillText(String text) => Text(
       text,
       style: const TextStyle(
         fontWeight: FontWeight.bold,
-        fontSize: 18,
+        fontSize: Tokens.fontSmall,
         color: Tokens.ink,
       ),
     );
@@ -163,7 +163,7 @@ class _Pill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 18)),
+              Text(emoji, style: const TextStyle(fontSize: Tokens.fontSmall)),
               const SizedBox(width: 6),
               child,
             ],

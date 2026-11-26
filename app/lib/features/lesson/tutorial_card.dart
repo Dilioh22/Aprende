@@ -132,7 +132,7 @@ class _TutorialCardState extends State<TutorialCard> {
                 spec.title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: Tokens.fontTitle,
                   fontWeight: FontWeight.bold,
                   color: Tokens.ink,
                 ),
@@ -141,7 +141,7 @@ class _TutorialCardState extends State<TutorialCard> {
               Text(
                 spec.text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, color: Tokens.ink),
+                style: const TextStyle(fontSize: Tokens.fontBody, color: Tokens.ink),
               ),
               const SizedBox(height: Tokens.s16),
               ExcludeSemantics(
@@ -155,7 +155,7 @@ class _TutorialCardState extends State<TutorialCard> {
                         children: [
                           OptionButton(
                             label: spec.chips[i],
-                            fontSize: 24,
+                            fontSize: Tokens.fontTitle,
                             onTap: null,
                             state: i == active && pressed
                                 ? OptionState.right
@@ -166,7 +166,7 @@ class _TutorialCardState extends State<TutorialCard> {
                             child: i == active
                                 ? const Text(
                                     '👆',
-                                    style: TextStyle(fontSize: 32),
+                                    style: TextStyle(fontSize: Tokens.fontDisplay),
                                   )
                                 : null,
                           ),
@@ -192,7 +192,7 @@ class _TutorialCardState extends State<TutorialCard> {
             ),
             OptionButton(
               label: '¡Vamos!',
-              fontSize: 26,
+              fontSize: Tokens.fontTitle,
               state: OptionState.right,
               onTap: widget.onStart,
             ),

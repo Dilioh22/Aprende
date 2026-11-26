@@ -86,7 +86,7 @@ class _ImageToWordViewState extends State<ImageToWordView>
                   fit: BoxFit.scaleDown,
                   child: OptionButton(
                     label: a.options[i],
-                    fontSize: 28,
+                    fontSize: Tokens.fontHeading,
                     color: Tokens.optionColors[i % Tokens.optionColors.length],
                     state: _stateOf(a.options[i]),
                     onTap: () => _tap(a.options[i]),

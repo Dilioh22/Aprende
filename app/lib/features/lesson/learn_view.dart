@@ -191,7 +191,7 @@ class _LearnViewState extends State<LearnView> {
           child: Text(
             '✔ $_shown de $total',
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: Tokens.fontSmall,
               fontWeight: FontWeight.bold,
               color: Tokens.learnDoneInk,
             ),
@@ -216,7 +216,7 @@ class _LearnViewState extends State<LearnView> {
                     maxLines: 1,
                     softWrap: false,
                     style: const TextStyle(
-                      fontSize: 30,
+                      fontSize: Tokens.fontHeading,
                       fontWeight: FontWeight.bold,
                       color: Tokens.pink,
                     ),
@@ -267,7 +267,7 @@ class _LearnViewState extends State<LearnView> {
                             ],
                           ),
                           style: const TextStyle(
-                            fontSize: 22,
+                            fontSize: Tokens.fontBody,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -286,7 +286,7 @@ class _LearnViewState extends State<LearnView> {
             opacity: _shownFinished ? 1 : 0.35,
             child: OptionButton(
               label: 'Practicar ▶',
-              fontSize: 24,
+              fontSize: Tokens.fontTitle,
               color: Tokens.optionColors[3],
               onTap: _shownFinished ? _c.onDone : null,
             ),
@@ -454,7 +454,7 @@ class _LearnTileStateImpl extends State<_LearnTile>
                       child: Text(
                         badge.$1,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: Tokens.fontSmall,
                           fontWeight: FontWeight.bold,
                           color: Tokens.white,
                           height: 1,

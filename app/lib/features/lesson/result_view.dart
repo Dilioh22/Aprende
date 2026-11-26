@@ -87,7 +87,7 @@ class _ResultViewState extends State<ResultView> {
             Text(
               '${result.points} puntos',
               style: const TextStyle(
-                fontSize: 24,
+                fontSize: Tokens.fontTitle,
                 fontWeight: FontWeight.bold,
                 color: Tokens.ink,
               ),
@@ -95,7 +95,7 @@ class _ResultViewState extends State<ResultView> {
             const SizedBox(height: Tokens.s8),
             const Text(
               '¡Ganaste un sticker!',
-              style: TextStyle(fontSize: 20, color: Tokens.ink),
+              style: TextStyle(fontSize: Tokens.fontBody, color: Tokens.ink),
             ),
             const SizedBox(height: Tokens.s24),
             Wrap(

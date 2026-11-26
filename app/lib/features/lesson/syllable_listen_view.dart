@@ -70,7 +70,7 @@ class _SyllableListenViewState extends State<SyllableListenView>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text('👂', style: TextStyle(fontSize: 48)),
+        const Text('👂', style: TextStyle(fontSize: Tokens.fontHero)),
         const SizedBox(height: Tokens.s16),
         Wrap(
           alignment: WrapAlignment.center,
@@ -80,7 +80,7 @@ class _SyllableListenViewState extends State<SyllableListenView>
             for (var i = 0; i < options.length; i++)
               OptionButton(
                 label: options[i],
-                fontSize: 36,
+                fontSize: Tokens.fontDisplay,
                 color: Tokens.optionColors[i % Tokens.optionColors.length],
                 state: _stateOf(options[i]),
                 onTap: () => _tap(options[i]),
