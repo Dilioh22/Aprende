@@ -61,7 +61,7 @@ class _ResultViewState extends State<ResultView> {
                 book: widget.book,
                 word: word,
                 size: 130,
-                borderColor: const Color(0xFFFFE08A),
+                borderColor: Tokens.rimAmber,
                 borderWidth: 4,
               ),
               const SizedBox(height: Tokens.s16),
@@ -105,7 +105,7 @@ class _ResultViewState extends State<ResultView> {
                 _ResultButton(
                   icon: Icons.replay_rounded,
                   label: 'Repetir',
-                  color: const Color(0xFF3A86FF),
+                  color: Tokens.blueAction,
                   onTap: widget.onRepeat,
                 ),
                 _ResultButton(
@@ -146,7 +146,7 @@ class _AnimatedStar extends StatelessWidget {
     final star = Icon(
       Icons.star_rounded,
       size: 80,
-      color: earned ? Tokens.accent : const Color(0x66FFFFFF),
+      color: earned ? Tokens.accent : Tokens.whiteVeil,
     );
     if (!earned || !animate) return star;
     return star
@@ -189,7 +189,7 @@ class _ResultButton extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: Tokens.white, width: 5),
           boxShadow: const [
-            BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+            Tokens.shadowL,
           ],
         ),
         child: Icon(icon, size: 44, color: Tokens.white),

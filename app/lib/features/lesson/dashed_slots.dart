@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 
-const _amber = Color(0xFFFFB703);
-const _fill = Color(0xFFFFF8DC);
 const _radius = 26.0;
 const _stroke = 5.0;
 
@@ -39,7 +37,7 @@ class DashedSlots extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 96),
           padding: const EdgeInsets.all(Tokens.s8),
           decoration: BoxDecoration(
-            color: _fill,
+            color: Tokens.amberFill,
             borderRadius: BorderRadius.circular(_radius),
           ),
           alignment: Alignment.center,
@@ -151,7 +149,7 @@ class _DashedBorderPainter extends CustomPainter {
         RRect.fromRectAndRadius(rect, const Radius.circular(_radius)),
       );
     final paint = Paint()
-      ..color = _amber
+      ..color = Tokens.accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = _stroke;
     const dash = 14.0;

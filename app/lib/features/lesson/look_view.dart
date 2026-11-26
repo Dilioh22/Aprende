@@ -82,10 +82,10 @@ class _LookViewState extends State<LookView>
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFBFE9FF),
-            Color(0xFFE8F8FF),
-            Color(0xFF8FDC6A),
-            Color(0xFF6CC24A),
+            Tokens.lookSkyTop,
+            Tokens.lookSkyBottom,
+            Tokens.meadowLight,
+            Tokens.grass,
           ],
           stops: [0, 0.55, 0.55, 1],
         ),
@@ -110,7 +110,7 @@ class _LookViewState extends State<LookView>
             decoration: BoxDecoration(
               color: Tokens.white,
               borderRadius: BorderRadius.circular(Tokens.radiusL),
-              border: Border.all(color: const Color(0xFFFFE08A), width: 4),
+              border: Border.all(color: Tokens.rimAmber, width: 4),
             ),
             // Una sola línea aunque el texto del sistema sea grande.
             child: FittedBox(

@@ -66,7 +66,7 @@ class WordImage extends StatelessWidget {
           borderRadius: BorderRadius.circular(Tokens.radiusL),
           border: Border.all(color: borderColor, width: borderWidth),
           boxShadow: const [
-            BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+            Tokens.shadowL,
           ],
         ),
         child: child,

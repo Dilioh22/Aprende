@@ -121,11 +121,7 @@ class _BuildWordViewState extends State<BuildWordView>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Tokens.radiusM),
             boxShadow: const [
-              BoxShadow(
-                color: Colors.black38,
-                blurRadius: 12,
-                offset: Offset(0, 12),
-              ),
+              Tokens.shadowDrag,
             ],
           ),
           child: OptionButton(
@@ -153,7 +149,7 @@ class _BuildWordViewState extends State<BuildWordView>
             book: widget.ctx.book,
             word: a.word,
             size: 150,
-            borderColor: const Color(0xFFFFE08A),
+            borderColor: Tokens.rimAmber,
             borderWidth: 4,
           ),
         ),
