@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_card.dart';
 
 /// Álbum de stickers del final del mapa: un dibujo por nivel completado.
 class StickerAlbum extends StatelessWidget {
@@ -10,18 +11,12 @@ class StickerAlbum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: Tokens.s16),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Tokens.white,
-        borderRadius: BorderRadius.circular(Tokens.radiusL),
-        boxShadow: const [
-          Tokens.shadowCard,
-        ],
-      ),
-      child: Column(
+    return AppCard(
+ width: double.infinity,
+ margin: const EdgeInsets.only(top: Tokens.s16),
+ padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+ shadow: Tokens.shadowCard,
+ child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(

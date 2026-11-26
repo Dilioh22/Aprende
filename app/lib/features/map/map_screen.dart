@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
@@ -217,19 +218,13 @@ class _WorldSection extends StatelessWidget {
 
     return Column(
       children: [
-        Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(top: Tokens.s16),
-          padding: const EdgeInsets.all(Tokens.s16),
-          decoration: BoxDecoration(
-            color: Tokens.worldAccents[i],
-            borderRadius: BorderRadius.circular(Tokens.radiusL),
-            border: Border.all(color: Tokens.white, width: 4),
-            boxShadow: const [
-              Tokens.shadowL,
-            ],
-          ),
-          child: Row(
+        AppCard(
+ width: double.infinity,
+ margin: const EdgeInsets.only(top: Tokens.s16),
+ padding: const EdgeInsets.all(Tokens.s16),
+ color: Tokens.worldAccents[i],
+ borderColor: Tokens.white,
+ child: Row(
             children: [
               Expanded(
                 child: Text(
