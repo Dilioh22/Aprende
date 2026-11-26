@@ -7,6 +7,7 @@ import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];
@@ -173,27 +174,37 @@ void main() {
     ), findsOneWidget);
     expect(find.textContaining('✔ 0 de'), findsOneWidget);
     expect(speech.spoken.where((s) => s == first.$2).length, 2);
-    expect(hud.message, msg1);
+    expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(hud.message, msg1);
+    expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 250));
+    expect(hud.message, isNot(kWellDone));
     expect(hud.message, isNot(msg1));
     expect(mistakes, 0);
     await tester.pump(const Duration(seconds: 1));
     await unmount(tester);
   });
 
-  testWidgets('fallo marca ✖, dice "no" y cuenta un fallo', (tester) async {
+  testWidgets('acierto: mensaje amable en el globo', (tester) async {
+    await pumpLearn(tester);
+    await tapItem(tester, target());
+    expect(hud.message, kWellDone);
+    await tester.pump(const Duration(seconds: 2));
+    await unmount(tester);
+  });
+
+  testWidgets('fallo marca ✖, dice la frase amable y cuenta un fallo', (tester) async {
     await pumpLearn(tester);
     final w = wrongOne();
     await tapItem(tester, w);
     expect(mistakes, 1);
-    expect(speech.spoken, contains('no'));
+    expect(speech.spoken, contains(kTryAgain));
+    expect(speech.spoken, isNot(contains('no')));
     expect(find.descendant(
       of: itemFinder(w),
       matching: find.text('✖'),
     ), findsOneWidget);
-    expect(hud.message, 'Ups, esa no es. Intenta otra vez');
+    expect(hud.message, kTryAgain);
     expect(find.byKey(const Key('learn-hint')), findsNothing);
     await tester.pump(const Duration(milliseconds: 750));
     expect(find.text('✖'), findsNothing);
@@ -212,7 +223,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 750));
     await tapItem(tester, w);
     expect(mistakes, 2);
-    expect(hud.message, 'Inténtalo otra vez. Escucha: $t');
+    expect(hud.message, kTryAgain);
     expect(
       find.descendant(
         of: itemFinder((s, t)),
@@ -227,7 +238,7 @@ void main() {
     expect(find.byKey(const Key('learn-hint')), findsNothing);
     final w2 = wrongOne(done: {t});
     await tapItem(tester, w2);
-    expect(hud.message, 'Ups, esa no es. Intenta otra vez');
+    expect(hud.message, kTryAgain);
     expect(find.byKey(const Key('learn-hint')), findsNothing);
     await tester.pump(const Duration(seconds: 2));
     await unmount(tester);
@@ -250,7 +261,7 @@ void main() {
 
   Future<void> finishAll(WidgetTester tester) async {
     for (var i = 0; i < 60; i++) {
-      if (hud.message.startsWith('¡Muy bien!')) break;
+      if (hud.message.startsWith('¡Muy bien! Ya')) break;
       await tapTarget(tester);
       await advance(tester);
       await tester.pump(const Duration(seconds: 1));
@@ -357,7 +368,8 @@ void main() {
       final msg = hud.message;
       await tapTarget(tester);
       await tester.pump(const Duration(milliseconds: 350));
-      expect(hud.message, msg);
+      expect(hud.message, kWellDone);
+      expect(msg, startsWith('Toca la'));
       expect(previewWord(tester), before);
       expect(find.textContaining('✔ ${i + 1} de'), findsNothing);
       await tester.pump(const Duration(milliseconds: 600));
@@ -385,7 +397,7 @@ void main() {
     }
     await tapTarget(tester);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(hud.message, startsWith('Toca la '));
+    expect(hud.message, kWellDone);
     expect(
       tester
           .widget<Opacity>(find.byKey(const Key('practicar-opacity')))

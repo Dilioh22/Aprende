@@ -9,6 +9,7 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 
@@ -179,7 +180,7 @@ void main() {
     // Se dice la frase completa.
     expect(speech.spoken, ['mi oso me ama', 'mi oso me ama']);
     expect(find.byType(TracePad), findsNothing);
-    expect(hud.message, 'Ordena la frase');
+    expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 750));
     expect(find.byType(TracePad), findsNothing);
     await tester.pump(const Duration(milliseconds: 100));
@@ -209,7 +210,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(done, 1);
     expect(find.byType(TracePad), findsNothing);
-    expect(hud.message, 'Ordena la frase');
+    expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 1500));
     expect(done, 1);
     await unmount(tester);
@@ -236,6 +237,30 @@ void main() {
     expect(placedTexts(tester), ['mi']);
     expect(chips(tester).where((c) => c.state == OptionState.hint), isEmpty);
     expect(mistakes, 1);
+    await unmount(tester);
+  });
+
+  testWidgets('acierto: mensaje amable en el globo al completar', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    for (final w in traced.words) {
+      await tapWord(tester, w);
+    }
+    expect(hud.message, kWellDone);
+    await tester.pump(const Duration(seconds: 2));
+    await unmount(tester);
+  });
+
+  testWidgets('fallo: mensaje amable en el globo y en voz alta', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    await tester.tap(fresh('ama'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(hud.message, kTryAgain);
+    expect(speech.spoken, contains(kTryAgain));
+    await tester.pump(const Duration(milliseconds: 600));
     await unmount(tester);
   });
 
@@ -282,7 +307,7 @@ void main() {
     await unmount(tester);
     await tester.pump(const Duration(seconds: 2));
     expect(done, 0);
-    expect(hud.message, 'Ordena la frase');
+    expect(hud.message, kWellDone);
   });
 
   testWidgets('salir durante el trazado no deja temporizadores', (tester) async {

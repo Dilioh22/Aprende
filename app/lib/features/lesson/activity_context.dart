@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 
 /// Lo que cada vista necesita del exterior.
 class ActivityContext {
@@ -30,6 +31,17 @@ class ActivityContext {
   final VoidCallback onDone;
 
   void say(String text) => unawaited(speech.speak(text));
+
+  /// Fallo: cuenta el error y avisa con la misma frase amable, en el globo y en
+  /// voz alta, en todas las actividades.
+  void miss() {
+    onMistake();
+    hud.setMessage(kTryAgain);
+    say(kTryAgain);
+  }
+
+  /// Acierto: mensaje amable en el globo (la voz dice la sílaba o la palabra).
+  void hit() => hud.setMessage(kWellDone);
 
   /// Fija el mensaje del globo y el altavoz (llamar tras el primer frame).
   void announce(String message, VoidCallback? speaker) {

@@ -8,6 +8,7 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 
 class FakeSpeech implements SpeechService {
@@ -189,6 +190,27 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('acierto: mensaje amable en el globo', (tester) async {
+      await pumpListen(tester);
+      await tester.tap(find.text('ma'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(hud.message, kWellDone);
+      await tester.pump(const Duration(milliseconds: 1500));
+      await unmount(tester);
+    });
+
+    testWidgets('fallo: mensaje amable en el globo y en voz alta', (
+      tester,
+    ) async {
+      await pumpListen(tester);
+      await tester.tap(find.text('me'));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(hud.message, kTryAgain);
+      expect(speech.spoken, contains(kTryAgain));
+      await tester.pump(const Duration(milliseconds: 600));
+      await unmount(tester);
+    });
+
     testWidgets('fallo: wrong, cuenta fallo y el correcto late', (tester) async {
       await pumpListen(tester);
       await tester.tap(find.text('me'));
@@ -263,6 +285,27 @@ void main() {
       expect(done, 0);
       await tester.pump(const Duration(milliseconds: 150));
       expect(done, 1);
+      await tester.pump(const Duration(milliseconds: 1500));
+      await unmount(tester);
+    });
+
+    testWidgets('fallo: mensaje amable en el globo y en voz alta', (
+      tester,
+    ) async {
+      await pumpImage(tester);
+      await tester.tap(find.text('loma'));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(hud.message, kTryAgain);
+      expect(speech.spoken, contains(kTryAgain));
+      await tester.pump(const Duration(milliseconds: 600));
+      await unmount(tester);
+    });
+
+    testWidgets('acierto: mensaje amable en el globo', (tester) async {
+      await pumpImage(tester);
+      await tester.tap(find.text('mamá'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(hud.message, kWellDone);
       await tester.pump(const Duration(milliseconds: 1500));
       await unmount(tester);
     });

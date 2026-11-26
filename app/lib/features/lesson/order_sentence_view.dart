@@ -73,7 +73,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
       });
       if (_placed.length == _words.length) _complete();
     } else {
-      widget.ctx.onMistake();
+      widget.ctx.miss();
       setState(() {
         _wrong = i;
         _hint = true;
@@ -83,7 +83,9 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   }
 
   void _complete() {
-    widget.ctx.say(widget.activity.sentence);
+    widget.ctx
+      ..hit()
+      ..say(widget.activity.sentence);
     final box = _slotsBox.currentContext;
     if (box != null) burstConfetti(box);
     if (!widget.activity.trace) {

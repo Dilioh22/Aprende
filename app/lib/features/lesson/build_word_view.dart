@@ -68,6 +68,7 @@ class _BuildWordViewState extends State<BuildWordView>
       });
       widget.ctx.say(_chips[i]);
       if (_placed.length == widget.activity.syllables.length) {
+        widget.ctx.hit();
         _sayTimer = Timer(_kSayWordDelay, () {
           if (mounted) widget.ctx.say(widget.activity.word);
         });
@@ -76,7 +77,7 @@ class _BuildWordViewState extends State<BuildWordView>
         solve(widget.ctx.onDone);
       }
     } else {
-      widget.ctx.onMistake();
+      widget.ctx.miss();
       setState(() {
         _wrong = i;
         _hint = true;
