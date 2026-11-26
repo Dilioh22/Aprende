@@ -74,7 +74,7 @@ class _ImageToWordViewState extends State<ImageToWordView>
             book: widget.ctx.book,
             word: a.word,
             size: 150,
-            borderColor: const Color(0xFFFFE08A),
+            borderColor: Tokens.rimAmber,
             borderWidth: 4,
           ),
         ),

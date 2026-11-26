@@ -39,11 +39,7 @@ class MapHeader extends StatelessWidget {
                 fontWeight: FontWeight.bold,
                 shadows: [
                   Shadow(color: Tokens.danger, offset: Offset(0, 3)),
-                  Shadow(
-                    color: Colors.black26,
-                    offset: Offset(0, 5),
-                    blurRadius: 8,
-                  ),
+                  Tokens.textShadowSoft,
                 ],
               ),
             ),
@@ -161,7 +157,7 @@ class _Pill extends StatelessWidget {
             color: Tokens.white,
             borderRadius: BorderRadius.circular(20),
             boxShadow: const [
-              BoxShadow(color: Colors.black12, offset: Offset(0, 3)),
+              Tokens.shadowSoft,
             ],
           ),
           child: Row(

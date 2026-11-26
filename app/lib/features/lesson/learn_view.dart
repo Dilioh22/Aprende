@@ -15,11 +15,6 @@ typedef _LearnItem = ({bool syl, String text});
 
 const _learnWords = 12;
 const _learnWrongFlash = Duration(milliseconds: 700);
-const _learnDoneBg = Color(0xFFCDECCB);
-const _learnDoneInk = Color(0xFF2E7D32);
-const _learnWrongBg = Color(0xFFFFCDD2);
-const _learnWrongBorder = Color(0xFFE53935);
-const _learnWrongInk = Color(0xFFC62828);
 
 /// Aprende: toca la sílaba o palabra que se pide.
 class LearnView extends StatefulWidget {
@@ -189,7 +184,7 @@ class _LearnViewState extends State<LearnView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           decoration: BoxDecoration(
-            color: _learnDoneBg,
+            color: Tokens.learnDoneBg,
             borderRadius: BorderRadius.circular(Tokens.radiusL),
           ),
           child: Text(
@@ -197,7 +192,7 @@ class _LearnViewState extends State<LearnView> {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: _learnDoneInk,
+              color: Tokens.learnDoneInk,
             ),
           ),
         ),
@@ -302,8 +297,8 @@ class _LearnViewState extends State<LearnView> {
 }
 
 Color _stateInk(_LearnTileState s) => switch (s) {
-  _LearnTileState.done => _learnDoneInk,
-  _LearnTileState.wrong => _learnWrongInk,
+  _LearnTileState.done => Tokens.learnDoneInk,
+  _LearnTileState.wrong => Tokens.learnWrongInk,
   _ => Tokens.ink,
 };
 
@@ -384,20 +379,20 @@ class _LearnTileStateImpl extends State<_LearnTile>
   Widget build(BuildContext context) {
     final s = widget.state;
     final bg = switch (s) {
-      _LearnTileState.done => _learnDoneBg,
-      _LearnTileState.wrong => _learnWrongBg,
+      _LearnTileState.done => Tokens.learnDoneBg,
+      _LearnTileState.wrong => Tokens.learnWrongBg,
       _ =>
         widget.syllable ? Tokens.syllableBlue : Tokens.white,
     };
     final border = switch (s) {
       _LearnTileState.done => Tokens.success,
-      _LearnTileState.wrong => _learnWrongBorder,
+      _LearnTileState.wrong => Tokens.learnWrongBorder,
       _LearnTileState.hint => Tokens.accent,
       _ => Colors.transparent,
     };
     final badge = switch (s) {
       _LearnTileState.done => ('✔', Tokens.success),
-      _LearnTileState.wrong => ('✖', _learnWrongBorder),
+      _LearnTileState.wrong => ('✖', Tokens.learnWrongBorder),
       _ => null,
     };
     final body = Container(
@@ -413,7 +408,7 @@ class _LearnTileStateImpl extends State<_LearnTile>
         borderRadius: BorderRadius.circular(Tokens.radiusM),
         border: Border.all(color: border, width: 3),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+          Tokens.shadowM,
         ],
       ),
       alignment: Alignment.center,

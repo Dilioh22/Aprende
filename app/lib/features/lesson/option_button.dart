@@ -109,7 +109,7 @@ class _OptionButtonState extends State<OptionButton>
         color: bg,
         borderRadius: BorderRadius.circular(Tokens.radiusM),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+          Tokens.shadowL,
         ],
       ),
       // Sin `alignment`: un Container con alignment se expande al ancho maximo
@@ -129,7 +129,7 @@ class _OptionButtonState extends State<OptionButton>
                 color: fg,
                 shadows: light && tinted
                     ? const [
-                        Shadow(color: Colors.black38, offset: Offset(0, 2)),
+                        Tokens.textShadow,
                       ]
                     : null,
               ),

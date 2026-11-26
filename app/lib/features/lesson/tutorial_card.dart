@@ -129,7 +129,7 @@ class _TutorialCardState extends State<TutorialCard> {
             color: Tokens.white,
             borderRadius: BorderRadius.circular(Tokens.radiusL),
             boxShadow: const [
-              BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+              Tokens.shadowL,
             ],
           ),
           child: Column(

@@ -150,7 +150,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
                 book: widget.ctx.book,
                 word: w,
                 size: 86,
-                borderColor: const Color(0xFFFFE08A),
+                borderColor: Tokens.rimAmber,
                 borderWidth: 3,
               ),
             ),

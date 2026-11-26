@@ -44,8 +44,6 @@ class LevelNode extends StatefulWidget {
   State<LevelNode> createState() => _LevelNodeState();
 }
 
-const _gold = Color(0xFFFFC107);
-const _lockedGrey = Color(0xFFB8B8B8);
 
 class _LevelNodeState extends State<LevelNode>
     with SingleTickerProviderStateMixin {
@@ -89,12 +87,12 @@ class _LevelNodeState extends State<LevelNode>
     final reduce = MediaQuery.of(context).disableAnimations;
     final locked = widget.status == LevelStatus.locked;
     final current = widget.status == LevelStatus.current;
-    final base = locked ? _lockedGrey : Color(widget.level.color);
+    final base = locked ? Tokens.lockedGrey : Color(widget.level.color);
 
     final done = widget.status == LevelStatus.completed;
     final path = widget.imagePath;
     final borderColor = done
-        ? _gold
+        ? Tokens.gold
         : path != null
             ? base
             : Tokens.white;
@@ -110,7 +108,7 @@ class _LevelNodeState extends State<LevelNode>
               color: Tokens.white,
               fontSize: 34,
               fontWeight: FontWeight.bold,
-              shadows: [Shadow(color: Colors.black38, offset: Offset(0, 2))],
+              shadows: [Tokens.textShadow],
             ),
           ),
         ),
@@ -130,7 +128,7 @@ class _LevelNodeState extends State<LevelNode>
           else
             Image.asset(path, fit: BoxFit.cover, errorBuilder: onError),
           if (locked) ...[
-            ColoredBox(color: _lockedGrey.withValues(alpha: 0.55)),
+            ColoredBox(color: Tokens.lockedGrey.withValues(alpha: 0.55)),
             const Center(
               child: Icon(Icons.lock_rounded, color: Tokens.white, size: 34),
             ),
@@ -155,11 +153,8 @@ class _LevelNodeState extends State<LevelNode>
         color: path != null ? Tokens.white : base,
         border: Border.all(color: borderColor, width: 6),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            offset: const Offset(0, 6),
-          ),
-          if (done) const BoxShadow(color: Color(0xFFFFF3B0), spreadRadius: 4),
+          Tokens.shadowNode,
+          if (done) const BoxShadow(color: Tokens.glowYellow, spreadRadius: 4),
           if (current)
             BoxShadow(
               color: Tokens.accent.withValues(alpha: 0.8),
@@ -188,7 +183,7 @@ class _LevelNodeState extends State<LevelNode>
         color: Tokens.white,
         borderRadius: BorderRadius.circular(14),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, offset: Offset(0, 3)),
+          Tokens.shadowS,
         ],
       ),
       child: const Text(
@@ -284,7 +279,7 @@ class _Stars extends StatelessWidget {
             Icon(
               Icons.star_rounded,
               size: 22,
-              color: i < count ? Tokens.accent : const Color(0x66FFFFFF),
+              color: i < count ? Tokens.accent : Tokens.whiteVeil,
             ),
         ],
       );

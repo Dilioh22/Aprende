@@ -122,7 +122,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       color: Tokens.white,
                       borderRadius: BorderRadius.circular(Tokens.radiusL),
                       boxShadow: const [
-                        BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+                        Tokens.shadowL,
                       ],
                     ),
                     child: Row(
@@ -217,10 +217,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                           width: 6,
                         ),
                         boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black26,
-                            offset: Offset(0, 4),
-                          ),
+                          Tokens.shadowM,
                         ],
                       ),
                       child: Text(e.value, style: const TextStyle(fontSize: 40)),

@@ -26,14 +26,6 @@ const _worldDecor = [
   ['🏰', '🌈', '⭐', '☁️', '🎈'],
 ];
 
-const _worldGradients = [
-  [Color(0xFFBFE9FF), Color(0xFFE9FFD6)],
-  [Color(0xFFFFE7C2), Color(0xFFFFF3D6)],
-  [Color(0xFFE6D9FF), Color(0xFFFFE3F1)],
-];
-
-const _worldAccents = [Color(0xFF3A86FF), Color(0xFFF08A24), Color(0xFF8E6BD8)];
-
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
@@ -209,7 +201,7 @@ class _WorldSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final i = index % _worldGradients.length;
+    final i = index % Tokens.worldGradients.length;
     final done = levels
         .where((l) => statusById[l.id] == LevelStatus.completed)
         .length;
@@ -230,11 +222,11 @@ class _WorldSection extends StatelessWidget {
           margin: const EdgeInsets.only(top: Tokens.s16),
           padding: const EdgeInsets.all(Tokens.s16),
           decoration: BoxDecoration(
-            color: _worldAccents[i],
+            color: Tokens.worldAccents[i],
             borderRadius: BorderRadius.circular(Tokens.radiusL),
             border: Border.all(color: Tokens.white, width: 4),
             boxShadow: const [
-              BoxShadow(color: Colors.black26, offset: Offset(0, 5)),
+              Tokens.shadowL,
             ],
           ),
           child: Row(
@@ -269,7 +261,7 @@ class _WorldSection extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: _worldGradients[i],
+              colors: Tokens.worldGradients[i],
             ),
           ),
           child: LayoutBuilder(

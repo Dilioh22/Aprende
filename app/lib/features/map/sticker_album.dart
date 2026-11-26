@@ -18,11 +18,7 @@ class StickerAlbum extends StatelessWidget {
         color: Tokens.white,
         borderRadius: BorderRadius.circular(Tokens.radiusL),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
+          Tokens.shadowCard,
         ],
       ),
       child: Column(
@@ -69,7 +65,7 @@ class _Sticker extends StatelessWidget {
         height: 56,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF8DC),
+          color: Tokens.amberFill,
           borderRadius: BorderRadius.circular(14),
         ),
         child: path.endsWith('.svg')

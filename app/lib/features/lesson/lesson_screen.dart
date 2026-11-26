@@ -327,10 +327,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         borderRadius: BorderRadius.circular(30),
                         border: Border.all(color: Tokens.white, width: 5),
                         boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black26,
-                            offset: Offset(0, 8),
-                          ),
+                          Tokens.shadowXL,
                         ],
                       ),
                       child: shown,
@@ -377,7 +374,7 @@ class _Stage extends StatelessWidget {
               color: Tokens.white,
               borderRadius: BorderRadius.circular(24),
               boxShadow: const [
-                BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+                Tokens.shadowM,
               ],
             ),
             child: Row(
@@ -438,10 +435,10 @@ class _StageSpeaker extends StatelessWidget {
         width: Tokens.minTouch,
         height: Tokens.minTouch,
         decoration: const BoxDecoration(
-          color: Color(0xFF3A86FF),
+          color: Tokens.blueAction,
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+            Tokens.shadowM,
           ],
         ),
         child: const Icon(
@@ -505,7 +502,7 @@ class _TopBar extends StatelessWidget {
                 color: Tokens.accent,
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+                  Tokens.shadowM,
                 ],
               ),
               child: const Icon(
@@ -541,7 +538,7 @@ class _TopBar extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         end: Alignment(-0.85, 0),
-                        colors: [Tokens.success, Color(0xFF6FD882)],
+                        colors: [Tokens.success, Tokens.successLight],
                         stops: [0.5, 0.5],
                         tileMode: TileMode.repeated,
                       ),

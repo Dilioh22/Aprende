@@ -21,7 +21,7 @@ class SpeakerButton extends StatelessWidget {
           color: Tokens.accent,
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(color: Colors.black26, offset: Offset(0, 4)),
+            Tokens.shadowM,
           ],
         ),
         child: const Icon(

@@ -14,8 +14,6 @@ const _kSmallFont = 32.0;
 const _kMaxLines = 3;
 const _kLineHeight = 1.25;
 const _kStrokeWidth = 9.0;
-const _kPhraseColor = Color(0xFFD9D9D9);
-const _kAmber = Color(0xFFFFB703);
 
 /// Único estilo de la frase del trazo: lo usan tanto la medición de renglones
 /// como el pintado (un TextPainter no hereda el DefaultTextStyle).
@@ -23,7 +21,7 @@ TextStyle traceTextStyle(double size) => TextStyle(
   fontFamily: kAppFontFamily,
   fontSize: size,
   fontWeight: FontWeight.bold,
-  color: _kPhraseColor,
+  color: Tokens.tracePhrase,
   height: _kLineHeight,
 );
 
@@ -160,7 +158,7 @@ class _DashedBorderPainter extends CustomPainter {
     final path = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(20)));
     final paint = Paint()
-      ..color = _kAmber
+      ..color = Tokens.accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     const dash = 12.0;
