@@ -7,6 +7,7 @@ import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/activity_generator.dart';
@@ -44,14 +45,37 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   /// Tipo de actividad cuya tarjeta de tutorial ya se cerró en esta sesión.
   String? _tutorialDismissed;
 
+  /// Falló la lectura de los tutoriales vistos (se muestra el error amable).
+  bool _seenError = false;
+
   Future<void> _loadSeen(int playerId) async {
-    final repo = ref.read(progressRepositoryProvider);
-    final seen = <String>{};
-    for (final key in tutorialSpecs.keys) {
-      if (await repo.hasSeenTutorial(playerId, key)) seen.add(key);
+    try {
+      final repo = ref.read(progressRepositoryProvider);
+      final seen = <String>{};
+      for (final key in tutorialSpecs.keys) {
+        if (await repo.hasSeenTutorial(playerId, key)) seen.add(key);
+      }
+      if (mounted) setState(() => _seen = seen);
+    } on Object {
+      if (mounted) setState(() => _seenError = true);
     }
-    if (mounted) setState(() => _seen = seen);
   }
+
+  /// Reintenta la carga completa (libro, jugador y tutoriales vistos).
+  void _retry() {
+    ref
+      ..invalidate(bookProvider(currentBookId))
+      ..invalidate(currentPlayerProvider);
+    setState(() {
+      _seenError = false;
+      _seenLoading = false;
+      _seen = null;
+    });
+  }
+
+  Widget _errorScreen() => Scaffold(
+    body: FriendlyError(onRetry: _retry, onBack: () => context.go('/')),
+  );
 
   final LessonHud _hud = LessonHud();
 
@@ -114,7 +138,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
     final error = book.error ?? player.error;
     if (error != null) {
-      return Scaffold(body: Center(child: Text('No se pudo abrir: $error')));
+      return _errorScreen();
     }
     if (player.hasValue && player.value == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -137,6 +161,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final s = _session ??= _newSession(b, level);
     final speech = ref.read(speechServiceProvider);
 
+    if (_seenError) return _errorScreen();
     final seen = _seen;
     if (seen == null) {
       if (!_seenLoading) {

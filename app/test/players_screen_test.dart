@@ -87,6 +87,39 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('si falla cargar los jugadores: mensaje amable', (tester) async {
+    tester.view
+      ..physicalSize = const Size(800, 1600)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          playersProvider.overrideWith(
+            (ref) => Stream<List<Player>>.error(StateError('detalle secreto')),
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/players',
+            routes: [
+              GoRoute(
+                path: '/players',
+                builder: (_, _) => const PlayersScreen(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await pumpUntil(tester, find.text('Algo no salió bien'));
+    expect(find.text('Algo no salió bien'), findsOneWidget);
+    expect(find.textContaining('secreto'), findsNothing);
+    expect(find.text('Intentar otra vez'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
   testWidgets('se puede elegir otro avatar', (tester) async {
     await start(tester, find.text('¡Hola! ¿Cómo te llamas?'));
 

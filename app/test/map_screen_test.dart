@@ -61,6 +61,48 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   }
 
+  testWidgets('si el libro falla: mensaje amable y reintentar', (tester) async {
+    var fail = true;
+    tester.view
+      ..physicalSize = const Size(800, 1400)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          bookProvider.overrideWith((ref, id) {
+            if (fail) throw StateError('detalle técnico secreto');
+            return BookRepository(bundle: PlatformAssetBundle()).load(id);
+          }),
+        ],
+        child: const MaterialApp(home: MapScreen()),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Algo no salió bien'), findsOneWidget);
+    expect(find.textContaining('secreto'), findsNothing);
+    expect(find.textContaining('No se pudo cargar'), findsNothing);
+    expect(find.text('Volver al mapa'), findsNothing);
+    fail = false;
+    await tester.tap(find.text('Intentar otra vez'));
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text('Mundo 1: letras y sílabas').evaluate().isNotEmpty) break;
+    }
+    expect(find.text('Algo no salió bien'), findsNothing);
+    expect(find.text('Mundo 1: letras y sílabas'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
   testWidgets('muestra el saludo, los mundos y bloquea los niveles', (
     tester,
   ) async {

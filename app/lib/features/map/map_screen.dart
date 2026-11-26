@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/level_status.dart';
@@ -81,7 +82,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final error = book.error ?? player.error ?? progress.error;
     if (error != null) {
       return Scaffold(
-        body: Center(child: Text('No se pudo cargar el mapa: $error')),
+        body: FriendlyError(
+          onRetry: () => ref
+            ..invalidate(bookProvider(currentBookId))
+            ..invalidate(currentPlayerProvider)
+            ..invalidate(levelProgressProvider),
+        ),
       );
     }
     // Sin jugador elegido: ir a "¿Quién juega?".
@@ -111,8 +117,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ];
     final completedLevels = completed.length;
     final albumPaths = [
-      for (final l in completed)
-        ?b.imagenes[levelIconWord(l, b.imagenes)],
+      for (final l in completed) ?b.imagenes[levelIconWord(l, b.imagenes)],
     ];
     _scrollToCurrentOnce();
 
@@ -163,7 +168,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 }
-
 
 class _WorldSection extends StatelessWidget {
   const _WorldSection({
@@ -275,7 +279,10 @@ class _WorldSection extends StatelessWidget {
                 for (var j = 0; j < levels.length; j++)
                   Offset(
                     _xs[j % 4] * w,
-                    40.0 + j * _rowHeight + LevelNode.circleTop + LevelNode.circle / 2,
+                    40.0 +
+                        j * _rowHeight +
+                        LevelNode.circleTop +
+                        LevelNode.circle / 2,
                   ),
               ];
               return Stack(
@@ -301,8 +308,7 @@ class _WorldSection extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (currentIdx >= 0)
-                    _owl(points[currentIdx], w),
+                  if (currentIdx >= 0) _owl(points[currentIdx], w),
                   for (var j = 0; j < levels.length; j++)
                     Positioned(
                       left: points[j].dx - LevelNode.width / 2,
@@ -315,7 +321,8 @@ class _WorldSection extends StatelessWidget {
                           level: levels[j],
                           status: statusById[levels[j].id]!,
                           stars: stars[levels[j].id] ?? 0,
-                          imagePath: imagenes[levelIconWord(levels[j], imagenes)],
+                          imagePath:
+                              imagenes[levelIconWord(levels[j], imagenes)],
                           onLockedTap: onLockedTap,
                           onOpen: () => onOpen(levels[j]),
                         ),
