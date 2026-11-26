@@ -177,8 +177,8 @@ void main() {
     expect(find.text('toca en orden'), findsNothing);
     expect(mistakes, 0);
     expect(find.text('⭐'), findsWidgets);
-    // Se dice la frase completa.
-    expect(speech.spoken, ['mi oso me ama', 'mi oso me ama']);
+    // Cada palabra se dijo al colocarla; la frase completa llega después.
+    expect(speech.spoken, ['mi oso me ama', ...traced.words]);
     expect(find.byType(TracePad), findsNothing);
     expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 750));
@@ -193,6 +193,8 @@ void main() {
     expect(done, 0);
     await tester.pump(const Duration(milliseconds: 1500));
     expect(done, 0);
+    expect(speech.spoken.last, 'mi oso me ama');
+    expect(speech.spoken, hasLength(traced.words.length + 2));
     // Listo sin dibujar termina la actividad.
     await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
     await tester.pump(const Duration(milliseconds: 50));
@@ -249,6 +251,15 @@ void main() {
     }
     expect(hud.message, kWellDone);
     await tester.pump(const Duration(seconds: 2));
+    await unmount(tester);
+  });
+
+  testWidgets('al colocar bien una palabra se dice en voz alta', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    await tapWord(tester, traced.words.first);
+    expect(speech.spoken, ['mi oso me ama', traced.words.first]);
     await unmount(tester);
   });
 

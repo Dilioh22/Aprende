@@ -42,6 +42,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   bool _hint = false;
   bool _tracing = false;
   Timer? _traceTimer;
+  Timer? _sayTimer;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   @override
   void dispose() {
     _traceTimer?.cancel();
+    _sayTimer?.cancel();
     super.dispose();
   }
 
@@ -71,6 +73,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
         _placed.add(_chips[i]);
         _hint = false;
       });
+      widget.ctx.say(_chips[i]);
       if (_placed.length == _words.length) _complete();
     } else {
       widget.ctx.miss();
@@ -83,9 +86,11 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   }
 
   void _complete() {
-    widget.ctx
-      ..hit()
-      ..say(widget.activity.sentence);
+    widget.ctx.hit();
+    // La palabra recién dicha termina antes de decir la frase completa.
+    _sayTimer = Timer(const Duration(milliseconds: 1000), () {
+      if (mounted) widget.ctx.say(widget.activity.sentence);
+    });
     final box = _slotsBox.currentContext;
     if (box != null) burstConfetti(box);
     if (!widget.activity.trace) {
