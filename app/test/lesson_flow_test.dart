@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
@@ -94,6 +95,33 @@ void main() {
             )
           : null,
       home: LessonScreen(levelId: levelId),
+    ),
+  );
+
+  /// Igual que [app] pero dentro de un router: salir lleva a 'MAPA'.
+  Widget appWithRouter(String levelId) => ProviderScope(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      speechServiceProvider.overrideWithValue(speech),
+      bookRepositoryProvider.overrideWithValue(
+        BookRepository(bundle: PlatformAssetBundle()),
+      ),
+    ],
+    child: MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/level/$levelId',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('MAPA')),
+          ),
+          GoRoute(
+            path: '/level/:id',
+            builder: (_, state) =>
+                LessonScreen(levelId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -477,6 +505,35 @@ void main() {
       await finish(tester);
     },
   );
+
+  testWidgets('con el nivel terminado salir no pide confirmación', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpUntilText(tester, appWithRouter('v'), 'Mira y escucha');
+    await playLevel(tester);
+    expect(find.text('¡Felicitaciones!'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Seguir jugando'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('MAPA'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('con el nivel terminado el botón atrás del sistema va al mapa', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpUntilText(tester, appWithRouter('v'), 'Mira y escucha');
+    await playLevel(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Seguir jugando'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('MAPA'), findsOneWidget);
+    await finish(tester);
+  });
 
   testWidgets('el nivel v se completa con reducir movimiento', (tester) async {
     await seed(tester);

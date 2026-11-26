@@ -14,6 +14,7 @@ import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/lesson_session.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/lesson/exit_dialog.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/result_view.dart';
 import 'package:silabilandia/features/lesson/tutorial_card.dart';
@@ -91,6 +92,19 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     );
     unawaited(ref.read(speechServiceProvider).speak('Felicitaciones'));
     _setMood(LaloMood.happy);
+  }
+
+  /// Salir al mapa: si el nivel no terminó, antes se pregunta (se perdería el
+  /// avance).
+  Future<void> _requestExit({required bool finished}) async {
+    if (!finished) {
+      final leave = await confirmExitLesson(
+        context,
+        ref.read(speechServiceProvider),
+      );
+      if (!leave || !mounted) return;
+    }
+    context.go('/');
   }
 
   @override
@@ -230,65 +244,75 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
     final tutorialTitle = showCard ? tutorialSpecs[typeKey]?.title : null;
 
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Tokens.sky,
-              Tokens.skyLight,
-              Tokens.grassLight,
-              Tokens.grass,
-            ],
-            stops: [0, 0.45, 0.45, 1],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_requestExit(finished: s.isFinished));
+      },
+      child: Scaffold(
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Tokens.sky,
+                Tokens.skyLight,
+                Tokens.grassLight,
+                Tokens.grass,
+              ],
+              stops: [0, 0.45, 0.45, 1],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _TopBar(
-                progress: s.progress,
-                onClose: () => context.go('/'),
-              ),
-              ListenableBuilder(
-                listenable: _hud,
-                builder: (_, _) => _Stage(
-                  mood: _mood,
-                  message: s.isFinished
-                      ? '¡Felicitaciones!'
-                      : (tutorialTitle ?? _hud.message),
-                  // La tarjeta de tutorial trae su propio altavoz.
-                  onSpeak: s.isFinished
-                      ? () => unawaited(speech.speak('Felicitaciones'))
-                      : (showCard ? null : _hud.onSpeak),
+          child: SafeArea(
+            child: Column(
+              children: [
+                _TopBar(
+                  progress: s.progress,
+                  onClose: () =>
+                      unawaited(_requestExit(finished: s.isFinished)),
                 ),
-              ),
-              if (s.isFinished)
-                Expanded(child: shown)
-              else
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(
-                      Tokens.s16,
-                      Tokens.s8,
-                      Tokens.s16,
-                      Tokens.s16,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: Tokens.cream,
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Tokens.white, width: 5),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black26, offset: Offset(0, 8)),
-                      ],
-                    ),
-                    child: shown,
+                ListenableBuilder(
+                  listenable: _hud,
+                  builder: (_, _) => _Stage(
+                    mood: _mood,
+                    message: s.isFinished
+                        ? '¡Felicitaciones!'
+                        : (tutorialTitle ?? _hud.message),
+                    // La tarjeta de tutorial trae su propio altavoz.
+                    onSpeak: s.isFinished
+                        ? () => unawaited(speech.speak('Felicitaciones'))
+                        : (showCard ? null : _hud.onSpeak),
                   ),
                 ),
-            ],
+                if (s.isFinished)
+                  Expanded(child: shown)
+                else
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(
+                        Tokens.s16,
+                        Tokens.s8,
+                        Tokens.s16,
+                        Tokens.s16,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: Tokens.cream,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Tokens.white, width: 5),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: shown,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
