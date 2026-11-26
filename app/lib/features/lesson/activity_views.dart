@@ -15,7 +15,6 @@ export 'package:silabilandia/features/lesson/learn_view.dart';
 export 'package:silabilandia/features/lesson/look_view.dart';
 export 'package:silabilandia/features/lesson/order_sentence_view.dart';
 export 'package:silabilandia/features/lesson/solvable.dart';
-export 'package:silabilandia/features/lesson/speaker_button.dart';
 export 'package:silabilandia/features/lesson/syllable_listen_view.dart';
 export 'package:silabilandia/features/lesson/word_image.dart';
 

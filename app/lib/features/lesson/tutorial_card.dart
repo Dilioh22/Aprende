@@ -5,7 +5,7 @@ import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
-import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/core/widgets/app_circle_button.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 
 /// Texto y demostración de una actividad.
@@ -191,7 +191,11 @@ class _TutorialCardState extends State<TutorialCard> {
           spacing: Tokens.s16,
           runSpacing: Tokens.s8,
           children: [
-            SpeakerButton(onTap: _say),
+            AppCircleButton(
+              icon: Icons.volume_up_rounded,
+              label: 'Escuchar otra vez',
+              onTap: _say,
+            ),
             OptionButton(
               label: '¡Vamos!',
               fontSize: 26,

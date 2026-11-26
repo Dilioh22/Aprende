@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:silabilandia/core/plural.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_circle_button.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/scoring.dart';
@@ -102,23 +103,38 @@ class _ResultViewState extends State<ResultView> {
               spacing: Tokens.s16,
               runSpacing: Tokens.s16,
               children: [
-                _ResultButton(
+                AppCircleButton(
                   icon: Icons.replay_rounded,
                   label: 'Repetir',
                   color: Tokens.blueAction,
+                  iconColor: Tokens.white,
+                  size: 96,
+                  iconSize: 44,
+                  borderWidth: 5,
+                  shadow: Tokens.shadowL,
                   onTap: widget.onRepeat,
                 ),
-                _ResultButton(
+                AppCircleButton(
                   icon: Icons.map_rounded,
                   label: 'Mapa',
                   color: Tokens.success,
+                  iconColor: Tokens.white,
+                  size: 96,
+                  iconSize: 44,
+                  borderWidth: 5,
+                  shadow: Tokens.shadowL,
                   onTap: widget.onMap,
                 ),
                 if (widget.hasNext)
-                  _ResultButton(
+                  AppCircleButton(
                     icon: Icons.arrow_forward_rounded,
                     label: 'Siguiente',
                     color: Tokens.danger,
+                    iconColor: Tokens.white,
+                    size: 96,
+                    iconSize: 44,
+                    borderWidth: 5,
+                    shadow: Tokens.shadowL,
                     onTap: widget.onNext,
                   ),
               ],
@@ -158,42 +174,4 @@ class _AnimatedStar extends StatelessWidget {
           curve: Curves.elasticOut,
         );
   }
-}
-
-class _ResultButton extends StatelessWidget {
-  const _ResultButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 96,
-        height: 96,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: Tokens.white, width: 5),
-          boxShadow: const [
-            Tokens.shadowL,
-          ],
-        ),
-        child: Icon(icon, size: 44, color: Tokens.white),
-      ),
-    ),
-  );
 }

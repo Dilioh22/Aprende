@@ -7,6 +7,7 @@ import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_circle_button.dart';
 import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/activity.dart';
@@ -380,7 +381,13 @@ class _Stage extends StatelessWidget {
             child: Row(
               children: [
                 if (onSpeak != null) ...[
-                  _StageSpeaker(onTap: onSpeak!),
+                  AppCircleButton(
+                    icon: Icons.volume_up_rounded,
+                    label: 'Escuchar otra vez',
+                    color: Tokens.blueAction,
+                    iconColor: Tokens.white,
+                    onTap: onSpeak!,
+                  ),
                   const SizedBox(width: Tokens.s8),
                 ],
                 Expanded(
@@ -416,39 +423,6 @@ class _BubbleTail extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _StageSpeaker extends StatelessWidget {
-  const _StageSpeaker({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: 'Escuchar otra vez',
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: Tokens.minTouch,
-        height: Tokens.minTouch,
-        decoration: const BoxDecoration(
-          color: Tokens.blueAction,
-          shape: BoxShape.circle,
-          boxShadow: [
-            Tokens.shadowM,
-          ],
-        ),
-        child: const Icon(
-          Icons.volume_up_rounded,
-          size: 34,
-          color: Tokens.white,
-        ),
-      ),
-    ),
-  );
 }
 
 /// Aviso de que el ejercicio actual es de práctica (no suma puntos).
@@ -488,30 +462,11 @@ class _TopBar extends StatelessWidget {
     ),
     child: Row(
       children: [
-        Semantics(
-          button: true,
+        AppCircleButton(
+          icon: Icons.arrow_back_rounded,
           label: 'Salir al mapa',
-          excludeSemantics: true,
+          iconSize: 32,
           onTap: onClose,
-          child: GestureDetector(
-            onTap: onClose,
-            child: Container(
-              width: Tokens.minTouch,
-              height: Tokens.minTouch,
-              decoration: const BoxDecoration(
-                color: Tokens.accent,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  Tokens.shadowM,
-                ],
-              ),
-              child: const Icon(
-                Icons.arrow_back_rounded,
-                size: 32,
-                color: Tokens.ink,
-              ),
-            ),
-          ),
         ),
         const SizedBox(width: Tokens.s16),
         Expanded(
