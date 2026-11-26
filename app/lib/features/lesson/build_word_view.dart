@@ -11,10 +11,13 @@ import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 
-/// Pausa entre la última sílaba y decir la palabra completa.
 /// Espera antes de decir la palabra completa: debe superar lo que dura la
 /// última sílaba (~0,9 s con el audio lento), o la palabra la cortaría.
 const _kSayWordDelay = Duration(milliseconds: 1000);
+
+/// Lo que dura la palabra completa (~0,8 s con margen): la lección no avanza
+/// hasta que termina de sonar.
+const _kWordSpeakTime = Duration(milliseconds: 1200);
 
 /// Arma la palabra tocando o arrastrando sus sílabas en orden.
 class BuildWordView extends StatefulWidget {
@@ -74,7 +77,7 @@ class _BuildWordViewState extends State<BuildWordView>
         });
         final box = _slotsBox.currentContext;
         if (box != null) burstConfetti(box);
-        solve(widget.ctx.onDone);
+        solve(widget.ctx.onDone, delay: _kSayWordDelay + _kWordSpeakTime);
       }
     } else {
       widget.ctx.miss();

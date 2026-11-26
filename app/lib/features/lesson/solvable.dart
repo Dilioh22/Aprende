@@ -21,10 +21,12 @@ mixin SolvableMixin<T extends StatefulWidget> on State<T> {
     });
   }
 
-  void solve(VoidCallback onDone) {
+  /// [delay] debe superar todo lo que la vista aún tenga que decir: al avisar
+  /// que terminó, la lección cierra la vista y cancela sus temporizadores.
+  void solve(VoidCallback onDone, {Duration delay = kDoneDelay}) {
     if (solved) return;
     setState(() => solved = true);
-    _timer = Timer(kDoneDelay, () {
+    _timer = Timer(delay, () {
       if (mounted) onDone();
     });
   }
