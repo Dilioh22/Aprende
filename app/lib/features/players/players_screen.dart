@@ -12,9 +12,9 @@ import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
 import 'package:silabilandia/data/providers.dart';
-import 'package:silabilandia/features/map/map_providers.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
+import 'package:silabilandia/features/map/map_providers.dart';
 
 /// Elegir quién juega o crear un jugador nuevo (alias + avatar).
 class PlayersScreen extends ConsumerStatefulWidget {
