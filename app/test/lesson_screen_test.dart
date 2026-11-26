@@ -7,9 +7,19 @@ import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/progress_repository.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
+
+/// Repositorio de progreso cuya lectura de tutoriales siempre falla.
+class _FailingProgress extends ProgressRepository {
+  _FailingProgress(super.db);
+
+  @override
+  Future<bool> hasSeenTutorial(int playerId, String activityType) async =>
+      throw StateError('detalle técnico secreto');
+}
 
 class FakeSpeech implements SpeechService {
   String last = '';
@@ -194,6 +204,96 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Seguir jugando'), findsOneWidget);
       expect(find.text('MAPA'), findsNothing);
+      await disposeApp(tester);
+    });
+  });
+
+  group('errores amables', () {
+    var failBook = true;
+
+    Widget failingApp({bool failSeen = false}) => ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        speechServiceProvider.overrideWithValue(speech),
+        bookProvider.overrideWith((ref, id) {
+          if (failBook) throw StateError('detalle técnico secreto');
+          return BookRepository(bundle: PlatformAssetBundle()).load(id);
+        }),
+        if (failSeen)
+          progressRepositoryProvider.overrideWithValue(_FailingProgress(db)),
+      ],
+      child: MaterialApp.router(
+        routerConfig: GoRouter(
+          initialLocation: '/level/v',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(body: Text('MAPA')),
+            ),
+            GoRoute(
+              path: '/level/:id',
+              builder: (_, state) =>
+                  LessonScreen(levelId: state.pathParameters['id']!),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    setUp(() => failBook = true);
+
+    testWidgets('si el libro falla: mensaje amable, sin la excepción', (
+      tester,
+    ) async {
+      await pumpUntilText(tester, failingApp(), 'Algo no salió bien');
+      expect(find.text('Algo no salió bien'), findsOneWidget);
+      expect(find.textContaining('secreto'), findsNothing);
+      expect(find.textContaining('No se pudo abrir'), findsNothing);
+      await disposeApp(tester);
+    });
+
+    testWidgets('Intentar otra vez vuelve a cargar y abre la lección', (
+      tester,
+    ) async {
+      await pumpUntilText(tester, failingApp(), 'Algo no salió bien');
+      failBook = false;
+      await tester.tap(find.text('Intentar otra vez'));
+      for (var i = 0; i < 60; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        if (find.text('Algo no salió bien').evaluate().isEmpty &&
+            find.byKey(const Key('lesson-bubble')).evaluate().isNotEmpty) {
+          break;
+        }
+      }
+      expect(find.text('Algo no salió bien'), findsNothing);
+      expect(find.byKey(const Key('lesson-bubble')), findsOneWidget);
+      await disposeApp(tester);
+    });
+
+    testWidgets('Volver al mapa lleva al mapa', (tester) async {
+      await pumpUntilText(tester, failingApp(), 'Algo no salió bien');
+      await tester.tap(find.text('Volver al mapa'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('MAPA'), findsOneWidget);
+      await disposeApp(tester);
+    });
+
+    testWidgets('si falla leer los tutoriales no hay spinner infinito', (
+      tester,
+    ) async {
+      failBook = false;
+      await pumpUntilText(
+        tester,
+        failingApp(failSeen: true),
+        'Algo no salió bien',
+      );
+      expect(find.text('Algo no salió bien'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining('secreto'), findsNothing);
       await disposeApp(tester);
     });
   });

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/avatars.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
 import 'package:silabilandia/data/providers.dart';
@@ -62,7 +63,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
         child: SafeArea(
           child: players.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('No se pudo cargar: $e')),
+            error: (e, _) =>
+                FriendlyError(onRetry: () => ref.invalidate(playersProvider)),
             data: (list) {
               final form = _creating || list.isEmpty;
               return Center(
