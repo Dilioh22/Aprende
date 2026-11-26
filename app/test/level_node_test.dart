@@ -127,6 +127,25 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('la semántica dice 1 estrella (singular) o 2 estrellas', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpNode(tester, stars: 1);
+    expect(
+      find.bySemanticsLabel('Nivel v, 1 estrella, toca para repetir'),
+      findsOneWidget,
+    );
+    await unmount(tester);
+    await pumpNode(tester, stars: 2);
+    expect(
+      find.bySemanticsLabel('Nivel v, 2 estrellas, toca para repetir'),
+      findsOneWidget,
+    );
+    await unmount(tester);
+    handle.dispose();
+  });
+
   testWidgets('completado muestra estrellas y aro dorado', (tester) async {
     var opened = 0;
     await pumpNode(tester, stars: 2, onOpen: () => opened++);

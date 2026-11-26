@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:silabilandia/core/plural.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_status.dart';
@@ -78,7 +79,8 @@ class _LevelNodeState extends State<LevelNode>
       LevelStatus.locked => 'Nivel ${l.etiqueta}, bloqueado',
       LevelStatus.current => 'Nivel ${l.etiqueta}, toca para jugar',
       LevelStatus.completed =>
-        'Nivel ${l.etiqueta}, ${widget.stars} estrellas, toca para repetir',
+        'Nivel ${l.etiqueta}, ${estrellasTexto(widget.stars)}, '
+            'toca para repetir',
     };
   }
 

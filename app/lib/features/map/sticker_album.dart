@@ -39,7 +39,7 @@ class StickerAlbum extends StatelessWidget {
           const SizedBox(height: 6),
           if (imagePaths.isEmpty)
             const Text(
-              'Gana estrellas para llenar tu álbum',
+              'Completa niveles para llenar tu álbum',
               style: TextStyle(fontSize: 14, color: Tokens.ink),
             )
           else

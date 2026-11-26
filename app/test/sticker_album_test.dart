@@ -15,7 +15,7 @@ void main() {
   testWidgets('vacío muestra la invitación', (tester) async {
     await pumpAlbum(tester, const []);
     expect(find.text('🎟️ Mis stickers (0)'), findsOneWidget);
-    expect(find.text('Gana estrellas para llenar tu álbum'), findsOneWidget);
+    expect(find.text('Completa niveles para llenar tu álbum'), findsOneWidget);
     expect(find.byKey(const ValueKey('sticker')), findsNothing);
   });
 
@@ -23,7 +23,7 @@ void main() {
     await pumpAlbum(tester, const [_anillo, _anillo]);
     expect(find.text('🎟️ Mis stickers (2)'), findsOneWidget);
     expect(find.byKey(const ValueKey('sticker')), findsNWidgets(2));
-    expect(find.text('Gana estrellas para llenar tu álbum'), findsNothing);
+    expect(find.text('Completa niveles para llenar tu álbum'), findsNothing);
     final size = tester.getSize(find.byKey(const ValueKey('sticker')).first);
     expect(size, const Size(56, 56));
   });

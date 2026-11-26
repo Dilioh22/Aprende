@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:silabilandia/core/plural.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
@@ -67,7 +68,7 @@ class _ResultViewState extends State<ResultView> {
             ],
             Semantics(
               key: _starsKey,
-              label: '${result.stars} estrellas',
+              label: estrellasTexto(result.stars),
               excludeSemantics: true,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
