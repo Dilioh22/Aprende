@@ -454,7 +454,7 @@ class _PracticeBanner extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
     ),
     child: const Text(
-      '¡Practicamos! Aquí no se pierden puntos',
+      kPracticing,
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: Tokens.fontSmall, fontWeight: FontWeight.bold),
     ),

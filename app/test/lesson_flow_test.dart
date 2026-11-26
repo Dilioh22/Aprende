@@ -43,6 +43,7 @@ class PlayLog {
   bool sawTraceStep = false;
   bool strokeDrawn = false;
   bool listoTapped = false;
+  bool sawPracticeBanner = false;
   int steps = 0;
 }
 
@@ -227,6 +228,9 @@ void main() {
     var guard = 0;
     while ((await prompt(tester)).startsWith('Toca la ') && guard++ < 40) {
       final p = await prompt(tester);
+      if (find.text(kPracticing).evaluate().isNotEmpty) {
+        log.sawPracticeBanner = true;
+      }
       final isSyl = p.startsWith('Toca la sílaba');
       final id = '${isSyl ? 'syl' : 'word'}-${p.split(': ').last}';
       final target = Key(id);
@@ -421,6 +425,8 @@ void main() {
     expect(speech.spoken.any(allResultSpeech().contains), isTrue);
 
     // Cinco tarjetas (v no tiene frases), cada tipo una sola vez.
+    expect(log.sawPracticeBanner, isTrue);
+    expect(find.textContaining('no se pierden'), findsNothing);
     expect(log.tutorialTitles, hasLength(5));
     expect(log.tutorialTitles.toSet(), {
       'Mira y escucha',

@@ -11,6 +11,12 @@ const kWellDone = '¡Muy bien!';
 /// Pregunta al querer salir de una lección sin terminar (se dice en voz alta).
 const kExitQuestion = '¿Quieres salir?';
 
+/// Aviso al tocar un nivel bloqueado en el mapa (se muestra y se dice).
+const kLockedLevel = 'Primero termina el nivel de antes';
+
+/// Cartel de los ejercicios de práctica (solo se muestra).
+const kPracticing = '¡Practicamos!';
+
 /// Qué se cierra al terminar un nivel.
 enum LevelClosing { none, world, book }
 
