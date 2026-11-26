@@ -1,16 +1,23 @@
 // Medidas con la fuente REAL de la app (Nunito). Sin cargarla, `flutter test`
 // usa Ahem (cada glifo un cuadrado) y no detecta textos que se parten o cortan.
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/data/book_repository.dart';
+import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
+import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/lesson_screen.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
+import 'package:silabilandia/features/map/map_screen.dart';
 
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];
@@ -273,5 +280,64 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await unmount(tester);
     });
+  }
+
+  // Pantallas completas con la escala de texto muy grande (más que el tope de
+  // 1.4 de la app) en un teléfono chico: no deben desbordarse.
+  for (final scale in [1.5, 2.0]) {
+    for (final pantalla in ['lección', 'mapa']) {
+      testWidgets('Pantalla de $pantalla x$scale sin desbordes (360x640)', (
+        tester,
+      ) async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        await db
+            .into(db.players)
+            .insert(PlayersCompanion.insert(name: 'Jugador', avatar: 'lalo'));
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              speechServiceProvider.overrideWithValue(FakeSpeech()),
+              bookRepositoryProvider.overrideWithValue(
+                BookRepository(bundle: PlatformAssetBundle()),
+              ),
+            ],
+            child: MaterialApp(
+              theme: buildTheme(),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: pantalla == 'lección'
+                  ? const LessonScreen(levelId: 'qu')
+                  : const MapScreen(),
+            ),
+          ),
+        );
+        for (var i = 0; i < 40; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await tester.pump(const Duration(milliseconds: 500));
+        // Que de verdad se haya montado la pantalla (no un spinner).
+        expect(
+          pantalla == 'lección'
+              ? find.byKey(const Key('lesson-bubble'))
+              : find.text('Mundo 1: letras y sílabas'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        await unmount(tester);
+      });
+    }
   }
 }
