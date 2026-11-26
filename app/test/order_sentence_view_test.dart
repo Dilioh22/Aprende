@@ -184,7 +184,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 750));
     expect(find.byType(TracePad), findsNothing);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(hud.message, 'Ahora cópiala');
+    expect(hud.message, kCopyIt);
     expect(find.byType(TracePad), findsOneWidget);
     expect(tester.widget<TracePad>(find.byType(TracePad)).phrase, traced.sentence);
     // Ya no están las palabras mezcladas ni las casillas.
@@ -200,6 +200,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(done, 1);
     await tester.pump(const Duration(milliseconds: 1500));
+    await unmount(tester);
+  });
+
+  testWidgets('con trace, tras decir la frase se dice la instrucción Ahora cópiala', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    await placeAll(tester, traced.words);
+    await tester.pump(const Duration(milliseconds: 2000));
+    expect(speech.spoken, isNot(contains(kCopyIt)));
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(speech.spoken.last, kCopyIt);
+    expect(
+      speech.spoken.where((t) => t == kCopyIt),
+      hasLength(1),
+    );
     await unmount(tester);
   });
 

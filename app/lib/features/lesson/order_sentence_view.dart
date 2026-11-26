@@ -8,6 +8,7 @@ import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
@@ -43,6 +44,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   bool _tracing = false;
   Timer? _traceTimer;
   Timer? _sayTimer;
+  Timer? _copyTimer;
 
   @override
   void initState() {
@@ -60,6 +62,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   void dispose() {
     _traceTimer?.cancel();
     _sayTimer?.cancel();
+    _copyTimer?.cancel();
     super.dispose();
   }
 
@@ -89,7 +92,14 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     widget.ctx.hit();
     // La palabra recién dicha termina antes de decir la frase completa.
     _sayTimer = Timer(const Duration(milliseconds: 1000), () {
-      if (mounted) widget.ctx.say(widget.activity.sentence);
+      if (!mounted) return;
+      widget.ctx.say(widget.activity.sentence);
+      // Con trazado: cuando termina la frase, se dice la instrucción.
+      if (widget.activity.trace) {
+        _copyTimer = Timer(const Duration(milliseconds: 3000), () {
+          if (mounted) widget.ctx.say(kCopyIt);
+        });
+      }
     });
     final box = _slotsBox.currentContext;
     if (box != null) burstConfetti(box);
@@ -100,7 +110,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     setState(() => solved = true);
     _traceTimer = Timer(kDoneDelay, () {
       if (!mounted) return;
-      widget.ctx.announce('Ahora cópiala', null);
+      widget.ctx.announce(kCopyIt, null);
       setState(() => _tracing = true);
     });
   }

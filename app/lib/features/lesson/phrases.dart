@@ -17,6 +17,9 @@ const kLockedLevel = 'Primero termina el nivel de antes';
 /// Pregunta al crear un jugador (se dice en voz alta).
 const kAskName = '¿Cómo te llamas?';
 
+/// Instrucción tras ordenar la frase, antes de copiarla con el dedo (se dice).
+const kCopyIt = 'Ahora cópiala';
+
 /// Cartel de los ejercicios de práctica (solo se muestra).
 const kPracticing = '¡Practicamos!';
 
