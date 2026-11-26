@@ -23,12 +23,25 @@ class FlutterTtsSpeech implements SpeechService {
     if (_configured) return;
     _configured = true;
     try {
-      await _tts.setLanguage('es-ES');
+      await _tts.setLanguage(await _latinAmericanSpanish());
       await _tts.setSpeechRate(0.4);
       await _tts.setPitch(1.1);
     } on Object {
       // Sin voz disponible: se sigue sin audio.
     }
+  }
+
+  /// Español de Latinoamérica, igual que la voz de los audios (es-MX). Si el
+  /// teléfono no tiene esa voz, prueba es-US y es-419; en último caso es-MX.
+  Future<String> _latinAmericanSpanish() async {
+    for (final language in ['es-MX', 'es-US', 'es-419']) {
+      try {
+        if (await _tts.isLanguageAvailable(language) == true) return language;
+      } on Object {
+        // Se prueba el siguiente.
+      }
+    }
+    return 'es-MX';
   }
 
   @override
