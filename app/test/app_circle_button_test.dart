@@ -77,4 +77,21 @@ void main() {
     final ink = t.widget<InkResponse>(find.byType(InkResponse));
     expect(ink.splashFactory, isNot(NoSplash.splashFactory));
   });
+
+  testWidgets('el icono toma el color de mayor contraste con el fondo', (t) async {
+    await t.pumpWidget(_app(AppCircleButton(
+      icon: Icons.replay_rounded,
+      label: 'Repetir',
+      color: Tokens.blueAction,
+      onTap: () {},
+    )));
+    expect(t.widget<Icon>(find.byType(Icon)).color, Tokens.white);
+    await t.pumpWidget(_app(AppCircleButton(
+      icon: Icons.map_rounded,
+      label: 'Mapa',
+      color: Tokens.success,
+      onTap: () {},
+    )));
+    expect(t.widget<Icon>(find.byType(Icon)).color, Tokens.ink);
+  });
 }

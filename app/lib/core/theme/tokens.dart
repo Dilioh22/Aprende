@@ -11,7 +11,7 @@ abstract final class Tokens {
   static const ink = Color(0xFF3B2F2F);
   /// Rojo de error, más oscuro que `optionColors[2]` para no confundirse con
   /// una opción normal.
-  static const danger = Color(0xFFC62839);
+  static const danger = Color(0xFFA81C2B);
   static const success = Color(0xFF4CB963);
   static const Color white = Colors.white;
   static const cream = Color(0xFFFFFDF4);
@@ -26,7 +26,7 @@ abstract final class Tokens {
   /// Relleno crema-ámbar de huecos y chips.
   static const amberFill = Color(0xFFFFF8DC);
   /// Azul de acción (botones de volver / siguiente).
-  static const blueAction = Color(0xFF3A86FF);
+  static const blueAction = Color(0xFF2F6FE0);
   static const successLight = Color(0xFF6FD882);
   static const gold = Color(0xFFFFC107);
   static const lockedGrey = Color(0xFFB8B8B8);
@@ -56,9 +56,9 @@ abstract final class Tokens {
 
   /// Color de acento de cada mundo (por posición % 3).
   static const worldAccents = [
-    Color(0xFF3A86FF),
+    blueAction,
     Color(0xFFF08A24),
-    Color(0xFF8E6BD8),
+    Color(0xFF7A55C8),
   ];
 
   // Sombras reutilizables (desplazamiento vertical en px)
@@ -93,10 +93,10 @@ abstract final class Tokens {
   /// Colores de los botones de respuesta (`.opt`), por posición % 5.
   static const optionColors = [
     Color(0xFFFF9F1C),
-    Color(0xFF3A86FF),
-    Color(0xFFE8505B),
-    Color(0xFF2A9D8F),
-    Color(0xFF8E6BD8),
+    Color(0xFF2F6FE0),
+    Color(0xFFD03A47),
+    Color(0xFF1D7F73),
+    Color(0xFF7A55C8),
   ];
 
   // Espaciado (escala 4)
@@ -125,4 +125,28 @@ abstract final class Tokens {
 
   // Accesibilidad: objetivo táctil mínimo
   static const minTouch = 64.0;
+
+  /// Razón de contraste WCAG 2.x entre dos colores opacos.
+  static double contrast(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
+  }
+
+  /// Texto legible sobre [bg]: blanco o tinta, el que más contraste dé.
+  static Color onColor(Color bg) =>
+      contrast(bg, white) >= contrast(bg, ink) ? white : ink;
+
+  /// Oscurece [c] (conservando el tono) hasta que blanco o tinta lleguen a
+  /// 4.5:1 sobre él. Si ya cumple, lo devuelve igual. Sirve para colores que
+  /// vienen de los datos del nivel.
+  static Color accessibleFill(Color c) {
+    var hsl = HSLColor.fromColor(c);
+    var out = c;
+    while (contrast(out, onColor(out)) < 4.5 && hsl.lightness > 0.05) {
+      hsl = hsl.withLightness(hsl.lightness - 0.02);
+      out = hsl.toColor();
+    }
+    return out;
+  }
 }

@@ -229,8 +229,8 @@ class _WorldSection extends StatelessWidget {
               Expanded(
                 child: Text(
                   world.nombre,
-                  style: const TextStyle(
-                    color: Tokens.white,
+                  style: TextStyle(
+                    color: Tokens.onColor(Tokens.worldAccents[i]),
                     fontWeight: FontWeight.bold,
                     fontSize: Tokens.fontSmall,
                   ),
@@ -238,13 +238,16 @@ class _WorldSection extends StatelessWidget {
               ),
               Text(
                 '$done/${levels.length}',
-                style: const TextStyle(
-                  color: Tokens.white,
+                style: TextStyle(
+                  color: Tokens.onColor(Tokens.worldAccents[i]),
                   fontWeight: FontWeight.bold,
                   fontSize: Tokens.fontSmall,
                 ),
               ),
-              const Icon(Icons.flag_rounded, color: Tokens.white),
+              Icon(
+ Icons.flag_rounded,
+ color: Tokens.onColor(Tokens.worldAccents[i]),
+ ),
             ],
           ),
         ),

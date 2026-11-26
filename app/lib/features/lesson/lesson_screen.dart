@@ -385,7 +385,6 @@ class _Stage extends StatelessWidget {
                     icon: Icons.volume_up_rounded,
                     label: 'Escuchar otra vez',
                     color: Tokens.blueAction,
-                    iconColor: Tokens.white,
                     onTap: onSpeak!,
                   ),
                   const SizedBox(width: Tokens.s8),
