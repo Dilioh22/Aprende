@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_tile.dart';
 import 'package:silabilandia/domain/highlight.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
@@ -395,22 +396,13 @@ class _LearnTileStateImpl extends State<_LearnTile>
       _LearnTileState.wrong => ('✖', Tokens.learnWrongBorder),
       _ => null,
     };
-    final body = Container(
+    final body = AppTile(
       width: widget.size,
       height: widget.size,
-      constraints: const BoxConstraints(
-        minWidth: Tokens.minTouch,
-        minHeight: Tokens.minTouch,
-      ),
+      color: bg,
+      borderColor: border,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(Tokens.radiusM),
-        border: Border.all(color: border, width: 3),
-        boxShadow: const [
-          Tokens.shadowM,
-        ],
-      ),
+      shadow: Tokens.shadowM,
       alignment: Alignment.center,
       child: widget.child,
     );

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_tile.dart';
 
 enum OptionState { idle, right, wrong, hint, used }
 
@@ -98,20 +99,10 @@ class _OptionButtonState extends State<OptionButton>
     final fg = light ? Tokens.white : Tokens.ink;
     final onTap = state == OptionState.used ? null : widget.onTap;
 
-    final button = AnimatedContainer(
+    final button = AppTile(
       duration: const Duration(milliseconds: 150),
-      constraints: const BoxConstraints(
-        minWidth: Tokens.minTouch,
-        minHeight: Tokens.minTouch,
-      ),
+      color: bg,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(Tokens.radiusM),
-        boxShadow: const [
-          Tokens.shadowL,
-        ],
-      ),
       // Sin `alignment`: un Container con alignment se expande al ancho maximo
       // del padre (en un Wrap, toda la fila). Center con factores 1 centra la
       // etiqueta y deja que el boton mida lo que su texto.
