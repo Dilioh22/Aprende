@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:silabilandia/core/app_shell.dart';
 import 'package:silabilandia/core/router.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 
@@ -12,6 +13,8 @@ class SilabilandiaApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp.router(
         title: 'Silabilandia',
         theme: buildTheme(),
+        themeMode: kAppThemeMode,
+        builder: appBuilder,
         routerConfig: router,
         debugShowCheckedModeBanner: false,
       );
