@@ -79,6 +79,51 @@ void main() {
     expect(_bg(tester), Tokens.danger);
   });
 
+  testWidgets('right muestra ✔ y wrong muestra ✖ (no solo color)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(OptionButton(label: 'ma', onTap: () {})));
+    expect(find.text('✔'), findsNothing);
+    expect(find.text('✖'), findsNothing);
+    await tester.pumpWidget(
+      _host(OptionButton(label: 'ma', onTap: () {}, state: OptionState.right)),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('✔'), findsOneWidget);
+    expect(find.text('✖'), findsNothing);
+    await tester.pumpWidget(
+      _host(OptionButton(label: 'ma', onTap: () {}, state: OptionState.wrong)),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('✖'), findsOneWidget);
+    expect(find.text('✔'), findsNothing);
+  });
+
+  testWidgets('con reducir movimiento las marcas ✔ y ✖ siguen visibles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        OptionButton(label: 'ma', onTap: () {}, state: OptionState.right),
+        reduce: true,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('✔'), findsOneWidget);
+    await tester.pumpWidget(
+      _host(
+        OptionButton(label: 'ma', onTap: () {}, state: OptionState.wrong),
+        reduce: true,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('✖'), findsOneWidget);
+  });
+
+  test('el color de error no coincide con ningún color de opción', () {
+    expect(Tokens.optionColors, isNot(contains(Tokens.danger)));
+  });
+
   testWidgets('hint late y luego termina', (tester) async {
     await tester.pumpWidget(
       _host(
