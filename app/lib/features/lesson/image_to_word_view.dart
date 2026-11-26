@@ -39,11 +39,13 @@ class _ImageToWordViewState extends State<ImageToWordView>
   void _tap(String option) {
     if (solved) return;
     if (option == widget.activity.word) {
-      widget.ctx.say(option);
+      widget.ctx
+        ..hit()
+        ..say(option);
       burstConfetti(context);
       solve(widget.ctx.onDone);
     } else {
-      widget.ctx.onMistake();
+      widget.ctx.miss();
       setState(() {
         _wrong = option;
         _hint = true;

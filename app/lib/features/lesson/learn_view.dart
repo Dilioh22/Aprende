@@ -129,7 +129,9 @@ class _LearnViewState extends State<LearnView> {
     }
     if (_finished || _advancing) return;
     if (item == _target) {
-      _c.say(item.text);
+      _c
+        ..hit()
+        ..say(item.text);
       setState(() {
         _done.add(item);
         _ti++;
@@ -145,19 +147,12 @@ class _LearnViewState extends State<LearnView> {
       return;
     }
     _errs++;
-    _c
-      ..onMistake()
-      ..say('no');
+    _c.miss();
     final t = _target!;
     setState(() {
       _wrong = item;
       if (_errs >= 2) _hint = t;
     });
-    _c.hud.setMessage(
-      _errs >= 2
-          ? 'Inténtalo otra vez. Escucha: ${t.text}'
-          : 'Ups, esa no es. Intenta otra vez',
-    );
     _flashTimer?.cancel();
     _flashTimer = Timer(_learnWrongFlash, () {
       if (mounted) setState(() => _wrong = null);

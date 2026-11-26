@@ -8,6 +8,7 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 
 class FakeSpeech implements SpeechService {
@@ -207,6 +208,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(stateOf(tester, wrong), OptionState.idle);
     expect(stateOf(tester, expected), OptionState.hint);
+    await unmount(tester);
+  });
+
+  testWidgets('acierto: mensaje amable en el globo al completar', (
+    tester,
+  ) async {
+    await pumpView(tester, mama);
+    for (final s in mama.syllables) {
+      await tester.tap(button(s));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(hud.message, kWellDone);
+    await tester.pump(const Duration(seconds: 2));
+    await unmount(tester);
+  });
+
+  testWidgets('fallo: mensaje amable en el globo y en voz alta', (
+    tester,
+  ) async {
+    await pumpView(tester, mama);
+    await tester.tap(button(mama.syllables.last));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(hud.message, kTryAgain);
+    expect(speech.spoken, contains(kTryAgain));
+    await tester.pump(const Duration(milliseconds: 600));
     await unmount(tester);
   });
 

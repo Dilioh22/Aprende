@@ -41,11 +41,13 @@ class _SyllableListenViewState extends State<SyllableListenView>
   void _tap(String option) {
     if (solved) return;
     if (option == widget.activity.syllable) {
-      widget.ctx.say('muy bien');
+      widget.ctx
+        ..hit()
+        ..say('muy bien');
       burstConfetti(context);
       solve(widget.ctx.onDone);
     } else {
-      widget.ctx.onMistake();
+      widget.ctx.miss();
       setState(() {
         _wrong = option;
         _hint = true;
