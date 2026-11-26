@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
@@ -50,6 +51,33 @@ void main() {
       ),
     ],
     child: MaterialApp(home: LessonScreen(levelId: levelId)),
+  );
+
+  /// La lección dentro de un router real: salir navega al mapa ('MAPA').
+  Widget appWithRouter(String levelId) => ProviderScope(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      speechServiceProvider.overrideWithValue(speech),
+      bookRepositoryProvider.overrideWithValue(
+        BookRepository(bundle: PlatformAssetBundle()),
+      ),
+    ],
+    child: MaterialApp.router(
+      routerConfig: GoRouter(
+        initialLocation: '/level/$levelId',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('MAPA')),
+          ),
+          GoRoute(
+            path: '/level/:id',
+            builder: (_, state) =>
+                LessonScreen(levelId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+    ),
   );
 
   Future<void> pumpUntilText(
@@ -127,6 +155,47 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
+  });
+
+  group('salir de la lección', () {
+    testWidgets('el botón volver pide confirmar; Seguir jugando se queda', (
+      tester,
+    ) async {
+      await pumpUntilText(tester, appWithRouter('v'), 'Mira y escucha');
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Seguir jugando'), findsOneWidget);
+      expect(find.text('Salir'), findsOneWidget);
+      expect(find.text('MAPA'), findsNothing);
+      await tester.tap(find.text('Seguir jugando'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Seguir jugando'), findsNothing);
+      expect(find.byKey(const Key('lesson-bubble')), findsOneWidget);
+      expect(find.text('MAPA'), findsNothing);
+      await disposeApp(tester);
+    });
+
+    testWidgets('confirmar Salir lleva al mapa', (tester) async {
+      await pumpUntilText(tester, appWithRouter('v'), 'Mira y escucha');
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Salir'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('MAPA'), findsOneWidget);
+      await disposeApp(tester);
+    });
+
+    testWidgets('el botón atrás del sistema también pide confirmar', (
+      tester,
+    ) async {
+      await pumpUntilText(tester, appWithRouter('v'), 'Mira y escucha');
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Seguir jugando'), findsOneWidget);
+      expect(find.text('MAPA'), findsNothing);
+      await disposeApp(tester);
+    });
   });
 
   testWidgets('un nivel inexistente muestra un aviso', (tester) async {
