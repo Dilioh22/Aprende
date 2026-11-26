@@ -3,14 +3,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/player_repository.dart';
 import 'package:silabilandia/data/providers.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/players/players_screen.dart';
+
+class _FakeSpeech implements SpeechService {
+  final spoken = <String>[];
+
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+
+  @override
+  Future<void> stop() async {}
+}
 
 void main() {
   late AppDatabase db;
+  late _FakeSpeech speech;
 
-  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    speech = _FakeSpeech();
+  });
   tearDown(() => db.close());
 
   Widget app() {
@@ -25,7 +42,10 @@ void main() {
       ],
     );
     return ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        speechServiceProvider.overrideWithValue(speech),
+      ],
       child: MaterialApp.router(routerConfig: router),
     );
   }
@@ -152,6 +172,63 @@ void main() {
     await tester.tap(find.text('Beto'));
     await pumpUntil(tester, find.text('MAPA'));
     expect(find.text('MAPA'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  Future<List<int>> seedTwo(WidgetTester tester) async => (await tester.runAsync(() async {
+    final a = await db.into(db.players).insert(
+          PlayersCompanion.insert(name: 'Ana', avatar: 'lalo'),
+        );
+    final b = await db.into(db.players).insert(
+          PlayersCompanion.insert(name: 'Beto', avatar: 'gato'),
+        );
+    return [a, b];
+  }))!;
+
+  testWidgets('al abrir el formulario de nombre lo dice en voz alta', (
+    tester,
+  ) async {
+    await start(tester, find.text('¡Hola! ¿Cómo te llamas?'));
+    expect(speech.spoken, [kAskName]);
+    await disposeApp(tester);
+  });
+
+  testWidgets('elegir un jugador lo recuerda para la próxima vez', (
+    tester,
+  ) async {
+    final ids = await seedTwo(tester);
+    await start(tester, find.text('¿Quién juega?'));
+    await tester.tap(find.text('Beto'));
+    await pumpUntil(tester, find.text('MAPA'));
+    final saved = await tester.runAsync(
+      () => PlayerRepository(db).savedActivePlayerId(),
+    );
+    expect(saved, ids[1]);
+    await disposeApp(tester);
+  });
+
+  testWidgets('con un jugador activo se puede volver al mapa sin elegir', (
+    tester,
+  ) async {
+    final ids = await seedTwo(tester);
+    await tester.runAsync(() => PlayerRepository(db).saveActivePlayerId(ids[0]));
+    await start(tester, find.text('¿Quién juega?'));
+    final handle = tester.ensureSemantics();
+    await tester.pump();
+    expect(find.bySemanticsLabel('Volver al mapa'), findsOneWidget);
+    await tester.tap(find.text('Volver al mapa'));
+    await pumpUntil(tester, find.text('MAPA'));
+    expect(find.text('MAPA'), findsOneWidget);
+    handle.dispose();
+    await disposeApp(tester);
+  });
+
+  testWidgets('sin jugador activo no hay botón de volver al mapa', (
+    tester,
+  ) async {
+    await seedTwo(tester);
+    await start(tester, find.text('¿Quién juega?'));
+    expect(find.text('Volver al mapa'), findsNothing);
     await disposeApp(tester);
   });
 }

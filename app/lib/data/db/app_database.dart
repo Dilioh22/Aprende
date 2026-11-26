@@ -64,19 +64,39 @@ class PlayerSettings extends Table {
   Set<Column<Object>> get primaryKey => {playerId};
 }
 
+/// Ajustes de la app (clave -> valor), p. ej. el jugador activo.
+@DataClassName('AppPref')
+class AppPrefs extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
 @DriftDatabase(
-  tables: [Players, LevelProgress, Attempts, TutorialsSeen, PlayerSettings],
+  tables: [
+    Players,
+    LevelProgress,
+    Attempts,
+    TutorialsSeen,
+    PlayerSettings,
+    AppPrefs,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'silabilandia'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.createTable(appPrefs);
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

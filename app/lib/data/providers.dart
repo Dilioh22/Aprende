@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
@@ -28,10 +30,12 @@ class ActivePlayerNotifier extends Notifier<int?> {
   @override
   int? build() => null;
 
-  /// Elige (o limpia con null) al jugador activo.
-  // Los Notifier de Riverpod no admiten setters públicos de `state`.
-  // ignore: use_setters_to_change_properties
-  void select(int? playerId) => state = playerId;
+  /// Elige (o limpia con null) al jugador activo y lo recuerda.
+  void select(int? playerId) {
+    state = playerId;
+    // Se recuerda para abrir directo la próxima vez.
+    unawaited(ref.read(playerRepositoryProvider).saveActivePlayerId(playerId));
+  }
 }
 
 final activePlayerIdProvider =

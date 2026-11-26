@@ -23,6 +23,15 @@ void main() {
       LevelResult(stars: stars, points: points, mistakes: 0);
 
   group('PlayerRepository', () {
+    test('recuerda al jugador activo entre aperturas', () async {
+      expect(await players.savedActivePlayerId(), isNull);
+      final id = await players.create(name: 'Ana', avatar: 'lalo');
+      await players.saveActivePlayerId(id);
+      expect(await players.savedActivePlayerId(), id);
+      await players.saveActivePlayerId(null);
+      expect(await players.savedActivePlayerId(), isNull);
+    });
+
     test('crea jugador recortando el nombre', () async {
       final id = await players.create(name: '  Ana ', avatar: 'lalo');
       final p = await players.byId(id);

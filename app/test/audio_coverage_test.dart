@@ -62,6 +62,7 @@ void main() {
       kTryAgain,
       kExitQuestion,
       kLockedLevel,
+      kAskName,
       ...allResultSpeech(),
     ];
     final missing = [
@@ -83,6 +84,7 @@ void main() {
       kTryAgain,
       kExitQuestion,
       kLockedLevel,
+      kAskName,
     ];
     expect(
       [for (final t in habladas) if (!fixed.contains(t)) t],

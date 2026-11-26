@@ -14,6 +14,9 @@ const kExitQuestion = '¿Quieres salir?';
 /// Aviso al tocar un nivel bloqueado en el mapa (se muestra y se dice).
 const kLockedLevel = 'Primero termina el nivel de antes';
 
+/// Pregunta al crear un jugador (se dice en voz alta).
+const kAskName = '¿Cómo te llamas?';
+
 /// Cartel de los ejercicios de práctica (solo se muestra).
 const kPracticing = '¡Practicamos!';
 

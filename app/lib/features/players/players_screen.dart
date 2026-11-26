@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/avatars.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
+import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
 import 'package:silabilandia/data/providers.dart';
+import 'package:silabilandia/features/map/map_providers.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 
 /// Elegir quién juega o crear un jugador nuevo (alias + avatar).
 class PlayersScreen extends ConsumerStatefulWidget {
@@ -24,6 +29,9 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   bool _creating = false;
   String _avatar = avatars.keys.first;
   String? _error;
+
+  /// Ya se dijo "¿Cómo te llamas?" en esta apertura del formulario.
+  bool _askedName = false;
 
   @override
   void dispose() {
@@ -68,6 +76,14 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 FriendlyError(onRetry: () => ref.invalidate(playersProvider)),
             data: (list) {
               final form = _creating || list.isEmpty;
+              if (form && !_askedName) {
+                _askedName = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    unawaited(ref.read(speechServiceProvider).speak(kAskName));
+                  }
+                });
+              }
               return Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(Tokens.s24),
@@ -151,6 +167,15 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
               _error = null;
             }),
           ),
+          // Si ya hay un jugador en uso, se puede volver sin elegir otro.
+          if (ref.watch(currentPlayerProvider).value != null) ...[
+            const SizedBox(height: Tokens.s16),
+            OptionButton(
+              label: 'Volver al mapa',
+              fontSize: Tokens.fontBody,
+              onTap: () => context.go('/'),
+            ),
+          ],
         ],
       );
 
@@ -230,7 +255,10 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 OptionButton(
                   label: 'Atrás',
                   fontSize: Tokens.fontBody,
-                  onTap: () => setState(() => _creating = false),
+                  onTap: () => setState(() {
+                    _creating = false;
+                    _askedName = false;
+                  }),
                 ),
               OptionButton(
                 label: '¡Listo!',
