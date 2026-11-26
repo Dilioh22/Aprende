@@ -132,7 +132,7 @@ class _PopChipState extends State<_PopChip>
           style: TextStyle(
             fontSize: widget.fontSize,
             fontWeight: FontWeight.bold,
-            color: Tokens.white,
+            color: Tokens.onColor(Tokens.success),
           ),
         ),
       ),

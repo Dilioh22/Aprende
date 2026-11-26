@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/features/lesson/dashed_slots.dart';
+import 'package:silabilandia/features/lesson/option_button.dart';
 
 /// Razón de contraste WCAG 2.x entre dos colores opacos.
 double contrast(Color a, Color b) {
@@ -12,6 +14,7 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
+  fichasLegibles();
   // Fondos sobre los que la app escribe texto o pone iconos.
   final fondos = <String, Color>{
     for (var i = 0; i < Tokens.optionColors.length; i++)
@@ -59,4 +62,48 @@ void main() {
       greaterThanOrEqualTo(1.4),
     );
   });
+}
+
+/// Las fichas de texto que el niño ve sobre un fondo de color deben leerse.
+void fichasLegibles() {
+  testWidgets('las fichas verdes colocadas tienen texto >= 4.5:1', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: DashedSlots(placed: ['ma'], placeholder: 'toca'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final chip = tester.widget<Container>(
+      find
+          .ancestor(of: find.text('ma'), matching: find.byType(Container))
+          .first,
+    );
+    final bg = (chip.decoration! as BoxDecoration).color!;
+    final fg = tester.widget<Text>(find.text('ma')).style!.color!;
+    expect(contrast(bg, fg), greaterThanOrEqualTo(4.5));
+  });
+
+  for (var i = 0; i < Tokens.optionColors.length; i++) {
+    testWidgets('OptionButton con optionColors[$i]: texto >= 4.5:1', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OptionButton(
+              label: 'ma',
+              color: Tokens.optionColors[i],
+              onTap: () {},
+            ),
+          ),
+        ),
+      );
+      final fg = tester.widget<Text>(find.text('ma')).style!.color!;
+      expect(contrast(Tokens.optionColors[i], fg), greaterThanOrEqualTo(4.5));
+    });
+  }
 }
