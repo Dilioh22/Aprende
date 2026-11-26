@@ -6,15 +6,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
+import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/features/home/providers.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/map/level_node.dart';
 import 'package:silabilandia/features/map/map_screen.dart';
 import 'package:silabilandia/features/map/path_painter.dart';
 
+class _FakeSpeech implements SpeechService {
+  final spoken = <String>[];
+
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+
+  @override
+  Future<void> stop() async {}
+}
+
 void main() {
+  final speech = _FakeSpeech();
   late AppDatabase db;
 
   setUp(() async {
@@ -36,6 +49,7 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          speechServiceProvider.overrideWithValue(speech),
           // Un bundle nuevo por test: rootBundle cachea futuros de otros tests.
           bookRepositoryProvider.overrideWithValue(
             BookRepository(bundle: PlatformAssetBundle()),
@@ -126,7 +140,8 @@ void main() {
     await tester.tap(lock);
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.textContaining('Completa el nivel anterior'), findsOneWidget);
+    expect(find.text(kLockedLevel), findsOneWidget);
+    expect(speech.spoken, contains(kLockedLevel));
     await disposeApp(tester);
   });
 

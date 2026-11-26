@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
+import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/core/widgets/friendly_error.dart';
@@ -12,6 +13,7 @@ import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/level_status.dart';
 import 'package:silabilandia/features/home/providers.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/map/level_node.dart';
 import 'package:silabilandia/features/map/map_header.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
@@ -57,11 +59,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _lockedMessage() {
+    unawaited(ref.read(speechServiceProvider).speak(kLockedLevel));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('¡Completa el nivel anterior para desbloquear este!'),
+          content: Text(
+            kLockedLevel,
+            style: TextStyle(fontSize: Tokens.fontBody),
+          ),
         ),
       );
   }
