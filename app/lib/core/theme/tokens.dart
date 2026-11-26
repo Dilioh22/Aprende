@@ -9,7 +9,9 @@ abstract final class Tokens {
   static const grassLight = Color(0xFF9BE37A);
   static const accent = Color(0xFFFFB703);
   static const ink = Color(0xFF3B2F2F);
-  static const danger = Color(0xFFE8505B);
+  /// Rojo de error, más oscuro que `optionColors[2]` para no confundirse con
+  /// una opción normal.
+  static const danger = Color(0xFFC62839);
   static const success = Color(0xFF4CB963);
   static const Color white = Colors.white;
   static const cream = Color(0xFFFFFDF4);
