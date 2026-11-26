@@ -118,7 +118,7 @@ void main() {
 
     testWidgets('opciones con colores distintos', (tester) async {
       await pumpListen(tester);
-      expect(find.text('👂'), findsOneWidget);
+      expect(find.byIcon(Icons.hearing_rounded), findsOneWidget);
       for (var i = 0; i < 4; i++) {
         expect(opt(tester, listen.options[i]).color, Tokens.optionColors[i % 5]);
       }
@@ -127,6 +127,18 @@ void main() {
       hud.onSpeak!();
       expect(speech.spoken, ['ma', 'ma']);
       await unmount(tester);
+    });
+
+    testWidgets('la oreja es un botón que repite la sílaba', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpListen(tester);
+      expect(find.bySemanticsLabel('Escuchar otra vez'), findsOneWidget);
+      expect(speech.spoken, ['ma']);
+      await tester.tap(find.byIcon(Icons.hearing_rounded));
+      await tester.pump();
+      expect(speech.spoken, ['ma', 'ma']);
+      await unmount(tester);
+      handle.dispose();
     });
 
     testWidgets('las 4 opciones van en una sola fila en 360 de ancho', (
