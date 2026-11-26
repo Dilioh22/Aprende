@@ -40,6 +40,28 @@ class PlayerRepository {
         ..where((p) => p.id.equals(id)))
       .getSingleOrNull();
 
+  static const _activeKey = 'activePlayerId';
+
+  /// Jugador que estaba activo la última vez (null si ninguno).
+  Future<int?> savedActivePlayerId() async {
+    final row = await (_db.select(_db.appPrefs)
+          ..where((t) => t.key.equals(_activeKey)))
+        .getSingleOrNull();
+    return row == null ? null : int.tryParse(row.value);
+  }
+
+  /// Recuerda al jugador activo (null lo olvida).
+  Future<void> saveActivePlayerId(int? id) async {
+    if (id == null) {
+      await (_db.delete(_db.appPrefs)..where((t) => t.key.equals(_activeKey)))
+          .go();
+      return;
+    }
+    await _db.into(_db.appPrefs).insertOnConflictUpdate(
+          AppPrefsCompanion.insert(key: _activeKey, value: '$id'),
+        );
+  }
+
   /// Borra al jugador y, en cascada, todo su progreso e historial.
   Future<void> delete(int id) =>
       (_db.delete(_db.players)..where((p) => p.id.equals(id))).go();

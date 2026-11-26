@@ -5,14 +5,19 @@ import 'package:silabilandia/data/providers.dart';
 /// Id del libro que se muestra (el selector de libros llega en la fase 8).
 const currentBookId = 'nacho';
 
-/// Jugador en uso. Devuelve null cuando hay que elegir o crear uno: no hay
-/// jugadores, o hay varios y todavía no se eligió ninguno. Con un único
+/// Jugador en uso (el elegido o el recordado de la última vez). Devuelve null
+/// no se eligió ninguno. Con un único jugador se usa ese directamente.
 /// jugador se usa ese directamente.
 final currentPlayerProvider = FutureProvider<Player?>((ref) async {
   final repo = ref.watch(playerRepositoryProvider);
   final activeId = ref.watch(activePlayerIdProvider);
   if (activeId != null) {
     final p = await repo.byId(activeId);
+    if (p != null) return p;
+  }
+  final saved = await repo.savedActivePlayerId();
+  if (saved != null) {
+    final p = await repo.byId(saved);
     if (p != null) return p;
   }
   final all = await repo.watchAll().first;
