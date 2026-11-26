@@ -27,7 +27,7 @@ class FriendlyError extends StatelessWidget {
             'Algo no salió bien',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 28,
+              fontSize: Tokens.fontHeading,
               fontWeight: FontWeight.bold,
               color: Tokens.ink,
             ),
@@ -40,14 +40,14 @@ class FriendlyError extends StatelessWidget {
             children: [
               OptionButton(
                 label: 'Intentar otra vez',
-                fontSize: 24,
+                fontSize: Tokens.fontTitle,
                 color: Tokens.success,
                 onTap: onRetry,
               ),
               if (onBack != null)
                 OptionButton(
                   label: 'Volver al mapa',
-                  fontSize: 24,
+                  fontSize: Tokens.fontTitle,
                   color: Tokens.optionColors[1],
                   onTap: onBack,
                 ),

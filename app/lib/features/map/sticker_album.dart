@@ -22,7 +22,7 @@ class StickerAlbum extends StatelessWidget {
           Text(
             '🎟️ Mis stickers (${imagePaths.length})',
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: Tokens.fontSmall,
               fontWeight: FontWeight.bold,
               color: Tokens.ink,
             ),
@@ -31,7 +31,7 @@ class StickerAlbum extends StatelessWidget {
           if (imagePaths.isEmpty)
             const Text(
               'Completa niveles para llenar tu álbum',
-              style: TextStyle(fontSize: 14, color: Tokens.ink),
+              style: TextStyle(fontSize: Tokens.fontSmall, color: Tokens.ink),
             )
           else
             Wrap(
@@ -51,7 +51,7 @@ class _Sticker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget fallback(BuildContext _, Object _, StackTrace? _) =>
-        const Center(child: Text('⭐', style: TextStyle(fontSize: 26)));
+        const Center(child: Text('⭐', style: TextStyle(fontSize: Tokens.fontTitle)));
     return Padding(
       padding: const EdgeInsets.all(3),
       child: Container(

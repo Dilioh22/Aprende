@@ -232,7 +232,7 @@ class _WorldSection extends StatelessWidget {
                   style: const TextStyle(
                     color: Tokens.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                    fontSize: Tokens.fontSmall,
                   ),
                 ),
               ),
@@ -241,7 +241,7 @@ class _WorldSection extends StatelessWidget {
                 style: const TextStyle(
                   color: Tokens.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 18,
+                  fontSize: Tokens.fontSmall,
                 ),
               ),
               const Icon(Icons.flag_rounded, color: Tokens.white),
@@ -291,7 +291,7 @@ class _WorldSection extends StatelessWidget {
                       child: ExcludeSemantics(
                         child: Text(
                           _worldDecor[i][j % 5],
-                          style: TextStyle(fontSize: 26.0 + (j % 3) * 8),
+                          style: TextStyle(fontSize: Tokens.fontTitle + (j % 3) * 8),
                         ),
                       ),
                     ),

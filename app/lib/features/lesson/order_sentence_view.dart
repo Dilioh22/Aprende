@@ -131,7 +131,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   Widget _minis() {
     final minis = _miniWords;
     if (minis.isEmpty) {
-      return const Text('📖', style: TextStyle(fontSize: 48));
+      return const Text('📖', style: TextStyle(fontSize: Tokens.fontHero));
     }
     return Wrap(
       alignment: WrapAlignment.center,
@@ -203,7 +203,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
                 key: ValueKey(i),
                 label: _chips[i],
                 color: Tokens.optionColors[i % 5],
-                fontSize: 24,
+                fontSize: Tokens.fontTitle,
                 state: _stateOf(i, hint),
                 onTap: () => _tap(i),
               ),

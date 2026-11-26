@@ -48,7 +48,7 @@ class DashedSlots extends StatelessWidget {
                     placeholder,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: Tokens.fontBody,
                       fontWeight: FontWeight.bold,
                       color: Tokens.ink,
                     ),

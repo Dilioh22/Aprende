@@ -255,7 +255,7 @@ class _TracePadState extends State<TracePad> {
             'Copia esta frase con el dedo ✏️',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: Tokens.fontSmall,
               fontWeight: FontWeight.bold,
               color: Tokens.ink,
             ),
@@ -309,7 +309,7 @@ class _TracePadState extends State<TracePad> {
                 label: '🧽',
                 semanticLabel: 'Borrar',
                 color: Tokens.optionColors[2],
-                fontSize: 24,
+                fontSize: Tokens.fontTitle,
                 onTap: _clear,
               ),
               KeyedSubtree(
@@ -317,7 +317,7 @@ class _TracePadState extends State<TracePad> {
                 child: OptionButton(
                   label: '✔ Listo',
                   color: Tokens.optionColors[3],
-                  fontSize: 24,
+                  fontSize: Tokens.fontTitle,
                   onTap: _finish,
                 ),
               ),

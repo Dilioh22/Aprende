@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
 
 const _emojis = ['⭐', '✨', '🎉'];
 const _duration = Duration(seconds: 1);
@@ -101,7 +102,7 @@ class _ConfettiBurstState extends State<_ConfettiBurst>
           child: Text(
             _emojis[i % _emojis.length],
             style: const TextStyle(
-              fontSize: 32,
+              fontSize: Tokens.fontDisplay,
               decoration: TextDecoration.none,
             ),
           ),

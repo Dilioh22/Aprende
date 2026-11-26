@@ -120,7 +120,7 @@ class _LookViewState extends State<LookView>
                 maxLines: 1,
                 softWrap: false,
                 style: const TextStyle(
-                  fontSize: 48,
+                  fontSize: Tokens.fontHero,
                   fontWeight: FontWeight.bold,
                   color: Tokens.pink,
                 ),
@@ -130,7 +130,7 @@ class _LookViewState extends State<LookView>
           const SizedBox(height: Tokens.s16),
           OptionButton(
             label: 'Seguir ▶',
-            fontSize: 24,
+            fontSize: Tokens.fontTitle,
             color: Tokens.optionColors[3],
             onTap: c.onDone,
           ),

@@ -32,7 +32,7 @@ class WordImage extends StatelessWidget {
         padding: const EdgeInsets.all(Tokens.s8),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(word, maxLines: 1, style: const TextStyle(fontSize: 32)),
+          child: Text(word, maxLines: 1, style: const TextStyle(fontSize: Tokens.fontDisplay)),
         ),
       ),
     );

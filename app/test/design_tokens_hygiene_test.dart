@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
 
 /// Higiene del sistema de diseño: los colores, sombras y tamaños de letra
 /// viven en `core/theme/tokens.dart`, no repetidos por las pantallas.
@@ -42,5 +43,24 @@ void main() {
     final h = _buscar(
         RegExp(r'Colors\.black(12|26|38|54)?\b'), excepcionesColor);
     expect(h, isEmpty, reason: h.join('\n'));
+  });
+
+  test('no quedan fontSize numéricos literales: se usa la escala de tokens', () {
+    final h = _buscar(RegExp(r'fontSize:\s*[0-9]'), excepcionesColor);
+    expect(h, isEmpty, reason: h.join('\n'));
+  });
+
+  test('la escala tipográfica nunca baja de 18 para lo que lee el niño', () {
+    for (final v in [
+      Tokens.fontSmall,
+      Tokens.fontBody,
+      Tokens.fontTitle,
+      Tokens.fontHeading,
+      Tokens.fontDisplay,
+      Tokens.fontBig,
+      Tokens.fontHero,
+    ]) {
+      expect(v, greaterThanOrEqualTo(18));
+    }
   });
 }

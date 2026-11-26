@@ -201,7 +201,7 @@ class _Mark extends StatelessWidget {
         child: Text(
           right ? '✔' : '✖',
           style: TextStyle(
-            fontSize: 16,
+            fontSize: Tokens.fontSmall,
             fontWeight: FontWeight.bold,
             color: right ? Tokens.success : Tokens.danger,
           ),
