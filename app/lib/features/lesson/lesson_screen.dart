@@ -18,6 +18,7 @@ import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/exit_dialog.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/result_view.dart';
 import 'package:silabilandia/features/lesson/tutorial_card.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
@@ -102,7 +103,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     }
   }
 
-  void _finish(Book b, Level level, int playerId, LessonSession s) {
+  void _finish(
+    Book b,
+    Level level,
+    int playerId,
+    LessonSession s,
+    LevelClosing closing,
+  ) {
     if (_saved) return;
     _saved = true;
     unawaited(
@@ -115,7 +122,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             result: s.result(),
           ),
     );
-    unawaited(ref.read(speechServiceProvider).speak('Felicitaciones'));
+    unawaited(
+      ref
+          .read(speechServiceProvider)
+          .speak(resultSpeech(s.result().stars, closing)),
+    );
     _setMood(LaloMood.happy);
   }
 
@@ -159,6 +170,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     }
     final level = ordered[at];
     final next = at + 1 < ordered.length ? ordered[at + 1] : null;
+    final closing = closingOf(level, next);
     final s = _session ??= _newSession(b, level);
     final speech = ref.read(speechServiceProvider);
 
@@ -187,6 +199,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         level: level,
         result: s.result(),
         hasNext: next != null,
+        closing: closing,
         onMap: () => context.go('/'),
         onRepeat: () => setState(() {
           _session = _newSession(b, level);
@@ -228,7 +241,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     }
                     s.complete(practice: practice);
                     if (s.isFinished) {
-                      _finish(b, level, p.id, s);
+                      _finish(b, level, p.id, s, closing);
                     } else {
                       _setMood(
                         LaloMood.happy,
@@ -303,11 +316,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   builder: (_, _) => _Stage(
                     mood: _mood,
                     message: s.isFinished
-                        ? '¡Felicitaciones!'
+                        ? resultMessage(s.result().stars)
                         : (tutorialTitle ?? _hud.message),
                     // La tarjeta de tutorial trae su propio altavoz.
                     onSpeak: s.isFinished
-                        ? () => unawaited(speech.speak('Felicitaciones'))
+                        ? () => unawaited(
+                            speech.speak(
+                              resultSpeech(s.result().stars, closing),
+                            ),
+                          )
                         : (showCard ? null : _hud.onSpeak),
                   ),
                 ),

@@ -1,3 +1,5 @@
+import 'package:silabilandia/domain/book.dart';
+
 /// Frases amables de las lecciones. Las que se dicen en voz alta deben estar
 /// también en `tools/gen_voz/textos_fijos.json` (lo comprueba
 /// `audio_coverage_test`).
@@ -8,3 +10,42 @@ const kWellDone = '¡Muy bien!';
 
 /// Pregunta al querer salir de una lección sin terminar (se dice en voz alta).
 const kExitQuestion = '¿Quieres salir?';
+
+/// Qué se cierra al terminar un nivel.
+enum LevelClosing { none, world, book }
+
+/// Qué cierra [level] si el siguiente nivel es [next] (null = el último).
+LevelClosing closingOf(Level level, Level? next) => next == null
+    ? LevelClosing.book
+    : (next.mundo != level.mundo ? LevelClosing.world : LevelClosing.none);
+
+/// Mensaje cálido del final de nivel según las estrellas (se muestra).
+String resultMessage(int stars) => switch (stars) {
+  >= 3 => '¡Perfecto, campeón!',
+  2 => '¡Qué bien lo hiciste!',
+  _ => '¡Muy bien!',
+};
+
+/// Mensaje al cerrar un mundo o el libro (null si no se cierra nada).
+String? closingMessage(LevelClosing closing) => switch (closing) {
+  LevelClosing.none => null,
+  LevelClosing.world => '¡Terminaste este mundo!',
+  LevelClosing.book => '¡Terminaste el libro!',
+};
+
+String _starsSaid(int stars) => switch (stars) {
+  >= 3 => 'Ganaste tres estrellas',
+  2 => 'Ganaste dos estrellas',
+  _ => 'Ganaste una estrella',
+};
+
+/// Frase completa que se dice al terminar un nivel (una por cada caso: hay un
+/// audio por frase).
+String resultSpeech(int stars, LevelClosing closing) =>
+    '${closingMessage(closing) ?? resultMessage(stars)} ${_starsSaid(stars)}';
+
+/// Las nueve frases posibles de [resultSpeech] (para generar los audios).
+List<String> allResultSpeech() => [
+  for (final c in LevelClosing.values)
+    for (var s = 1; s <= 3; s++) resultSpeech(s, c),
+];
