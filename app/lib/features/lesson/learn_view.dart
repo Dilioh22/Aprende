@@ -8,6 +8,7 @@ import 'package:silabilandia/domain/highlight.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
@@ -42,6 +43,12 @@ class _LearnViewState extends State<LearnView> {
   _LearnItem? _hint;
   Timer? _advanceTimer;
   Timer? _flashTimer;
+  Timer? _introTimer;
+
+  /// La instrucción hablada se dice solo en el primer turno de sílaba y en el
+  /// primer turno de palabra; los demás turnos dicen solo el objetivo.
+  bool _saidSylIntro = false;
+  bool _saidWordIntro = false;
   final GlobalKey _practiceKey = GlobalKey();
 
   ActivityContext get _c => widget.ctx;
@@ -71,11 +78,13 @@ class _LearnViewState extends State<LearnView> {
   void dispose() {
     _advanceTimer?.cancel();
     _flashTimer?.cancel();
+    _introTimer?.cancel();
     super.dispose();
   }
 
   /// Pide el elemento actual (o cierra la actividad si ya no quedan).
   void _ask() {
+    _introTimer?.cancel();
     setState(() {
       _errs = 0;
       _shown = _ti;
@@ -94,8 +103,31 @@ class _LearnViewState extends State<LearnView> {
       ..announce(
         'Toca la ${t.syl ? 'sílaba' : 'palabra'}: ${t.text}',
         () => _c.say(t.text),
-      )
-      ..say(t.text);
+      );
+    final intro = _introFor(t);
+    if (intro == null) {
+      _c.say(t.text);
+      return;
+    }
+    _introTimer = _c.sayInstruction(
+      intro.$1,
+      intro.$2,
+      t.text,
+      isActive: () => mounted,
+    );
+  }
+
+  /// Instrucción hablada y su espera si es el primer turno de su tipo (una vez
+  /// por tipo); null si este turno dice solo el objetivo.
+  (String, Duration)? _introFor(_LearnItem t) {
+    if (t.syl) {
+      if (_saidSylIntro) return null;
+      _saidSylIntro = true;
+      return (kListenTapSyllable, kListenTapSyllableWait);
+    }
+    if (_saidWordIntro) return null;
+    _saidWordIntro = true;
+    return (kTapWord, kTapWordWait);
   }
 
   /// En pantallas chicas "Practicar ▶" queda bajo el pliegue: al terminar se
@@ -119,6 +151,8 @@ class _LearnViewState extends State<LearnView> {
   }
 
   void _tap(_LearnItem item, BuildContext tileContext) {
+    // Si el niño ya responde, no se le corta la voz con el objetivo.
+    _introTimer?.cancel();
     if (_done.contains(item)) {
       _c.say(item.text);
       return;
