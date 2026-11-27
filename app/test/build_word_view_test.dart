@@ -131,7 +131,7 @@ void main() {
 
   testWidgets('tocar sílabas en orden completa la palabra', (tester) async {
     await pumpView(tester, tomate);
-    expect(hud.message, 'Arma la palabra');
+    expect(hud.message, 'Ordena la palabra');
     expect(find.text('toca o arrastra'), findsOneWidget);
     for (var i = 0; i < tomate.syllables.length; i++) {
       final s = tomate.syllables[i];
@@ -175,7 +175,7 @@ void main() {
     expect(stateOf(tester, first), OptionState.used);
     expect(placedTexts(tester), [first]);
     expect(mistakes, 0);
-    expect(speech.spoken, ['mamá', first]);
+    expect(speech.spoken, [kOrderWord, first]);
     await unmount(tester);
   });
 
@@ -194,7 +194,7 @@ void main() {
       expect(tester.getRect(button(s)).isEmpty, isFalse);
     }
     expect(find.text('toca o arrastra'), findsOneWidget);
-    expect(speech.spoken, ['mamá']);
+    expect(speech.spoken, [kOrderWord]);
     await tester.pump(const Duration(milliseconds: 1000));
     expect(done, 0);
     await unmount(tester);
@@ -273,17 +273,17 @@ void main() {
     tester,
   ) async {
     await pumpView(tester, tomate);
-    expect(speech.spoken, ['tomate']);
+    expect(speech.spoken, [kOrderWord]);
     await tester.tap(button('to'));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(speech.spoken, ['tomate', 'to']);
+    expect(speech.spoken, [kOrderWord, 'to']);
     await tester.tap(button('ma'));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(button('te'));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(speech.spoken, ['tomate', 'to', 'ma', 'te']);
+    expect(speech.spoken, [kOrderWord, 'to', 'ma', 'te']);
     await tester.pump(const Duration(milliseconds: 950));
-    expect(speech.spoken, ['tomate', 'to', 'ma', 'te', 'tomate']);
+    expect(speech.spoken, [kOrderWord, 'to', 'ma', 'te', 'tomate']);
     await tester.pump(const Duration(milliseconds: 1500));
     expect(done, 1);
     await unmount(tester);
@@ -313,7 +313,7 @@ void main() {
     }
     await unmount(tester);
     await tester.pump(const Duration(seconds: 2));
-    expect(speech.spoken, ['mamá', 'ma', 'má']);
+    expect(speech.spoken, [kOrderWord, 'ma', 'má']);
     expect(done, 0);
   });
 
@@ -329,11 +329,45 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('dice la instrucción y luego la palabra, una sola vez', (
+    tester,
+  ) async {
+    await pumpView(tester, tomate);
+    expect(speech.spoken, [kOrderWord]);
+    await tester.pump(kOrderWordWait - const Duration(milliseconds: 500));
+    expect(speech.spoken, [kOrderWord]);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(speech.spoken, [kOrderWord, 'tomate']);
+    await tester.pump(const Duration(seconds: 10));
+    expect(speech.spoken, [kOrderWord, 'tomate']);
+    await unmount(tester);
+  });
+
+  testWidgets('si se sale antes de la espera no dice la palabra', (
+    tester,
+  ) async {
+    await pumpView(tester, tomate);
+    await unmount(tester);
+    await tester.pump(kOrderWordWait * 2);
+    expect(speech.spoken, [kOrderWord]);
+  });
+
+  testWidgets('si arma antes de la espera, no se corta con el objetivo', (
+    tester,
+  ) async {
+    await pumpView(tester, mama);
+    await tester.tap(button('ma'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(kOrderWordWait * 2);
+    expect(speech.spoken, [kOrderWord, 'ma']);
+    await unmount(tester);
+  });
+
   testWidgets('tocar el dibujo dice la palabra', (tester) async {
     await pumpView(tester, mama);
     await tester.tap(find.byType(WordImage));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(speech.spoken, ['mamá', 'mamá']);
+    expect(speech.spoken, [kOrderWord, 'mamá']);
     expect(mistakes, 0);
     await unmount(tester);
   });
