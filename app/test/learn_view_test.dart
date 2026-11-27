@@ -112,11 +112,87 @@ void main() {
         level.palabrasConImagen.take(12).length;
     expect(find.text('✔ 0 de $total'), findsOneWidget);
     expect(hud.message, startsWith('Toca la '));
-    expect(speech.spoken, hasLength(1));
-    expect(speech.spoken.single, hud.message.split(': ').last);
+    // Al empezar: primero la instrucción; el objetivo llega tras la espera.
+    expect(speech.spoken, [kListenTapSyllable]);
+    await tester.pump(kListenTapSyllableWait);
+    expect(speech.spoken, [kListenTapSyllable, hud.message.split(': ').last]);
     expect(find.text('Practicar ▶'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmount(tester);
+  });
+
+  testWidgets('la instrucción de sílaba se dice una vez, luego el objetivo', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    expect(hud.message, startsWith('Toca la sílaba: '));
+    final first = hud.message.split(': ').last;
+    expect(speech.spoken, [kListenTapSyllable]);
+    await tester.pump(kListenTapSyllableWait - const Duration(seconds: 1));
+    expect(speech.spoken, [kListenTapSyllable]);
+    await tester.pump(const Duration(seconds: 1));
+    expect(speech.spoken, [kListenTapSyllable, first]);
+    // El altavoz del globo repite solo el objetivo.
+    hud.onSpeak!();
+    expect(speech.spoken, [kListenTapSyllable, first, first]);
+    // Segundo turno de sílaba: solo el objetivo, sin instrucción.
+    await tapTarget(tester);
+    await advance(tester);
+    expect(hud.message, startsWith('Toca la sílaba: '));
+    final second = hud.message.split(': ').last;
+    expect(speech.spoken.last, second);
+    expect(speech.spoken.where((t) => t == kListenTapSyllable), hasLength(1));
+    await tester.pump(const Duration(seconds: 10));
+    await unmount(tester);
+  });
+
+  testWidgets('la instrucción de palabra se dice solo en la primera palabra', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    for (var i = 0; i < level.silabas.length; i++) {
+      await tapTarget(tester);
+      await advance(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(hud.message, startsWith('Toca la palabra: '));
+    final first = hud.message.split(': ').last;
+    expect(speech.spoken.last, kTapWord);
+    await tester.pump(kTapWordWait);
+    expect(speech.spoken.last, first);
+    // Segunda palabra: solo el objetivo.
+    await tapTarget(tester);
+    await advance(tester);
+    expect(hud.message, startsWith('Toca la palabra: '));
+    expect(speech.spoken.last, hud.message.split(': ').last);
+    expect(speech.spoken.where((t) => t == kTapWord), hasLength(1));
+    await tester.pump(const Duration(seconds: 10));
+    await unmount(tester);
+  });
+
+  testWidgets('salir antes de la espera no dice el objetivo ni deja timers', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    await unmount(tester);
+    await tester.pump(kListenTapSyllableWait * 2);
+    expect(speech.spoken, [kListenTapSyllable]);
+  });
+
+  testWidgets('salir antes de la espera de la primera palabra no la dice', (
+    tester,
+  ) async {
+    await pumpLearn(tester);
+    for (var i = 0; i < level.silabas.length; i++) {
+      await tapTarget(tester);
+      await advance(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(speech.spoken.last, kTapWord);
+    final n = speech.spoken.length;
+    await unmount(tester);
+    await tester.pump(kTapWordWait * 2);
+    expect(speech.spoken, hasLength(n));
   });
 
   testWidgets('una palabra pedida muestra su dibujo; una sílaba no', (
@@ -173,7 +249,8 @@ void main() {
       matching: find.text('✔'),
     ), findsOneWidget);
     expect(find.textContaining('✔ 0 de'), findsOneWidget);
-    expect(speech.spoken.where((s) => s == first.$2).length, 2);
+    // El niño respondió antes de la espera: solo suena el acierto, no el objetivo repetido.
+    expect(speech.spoken, [kListenTapSyllable, first.$2]);
     expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 700));
     expect(hud.message, kWellDone);
