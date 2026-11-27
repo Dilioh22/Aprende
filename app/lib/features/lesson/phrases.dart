@@ -32,6 +32,22 @@ const kListenOrderSentence = 'Escucha y ordena la frase';
 /// Instrucción hablada de Arma la palabra.
 const kOrderWord = 'Ordena la palabra';
 
+// Esperas entre la instrucción hablada y el objetivo: speak() corta el audio
+// anterior, así que el objetivo se dice cuando termina el clip de la
+// instrucción. Duración medida con ffprobe + ~300 ms de margen.
+
+/// 'Escucha y toca la sílaba correcta' dura 2,77 s.
+const kListenTapSyllableWait = Duration(milliseconds: 3100);
+
+/// 'Toca la palabra correcta' dura 1,90 s.
+const kTapWordWait = Duration(milliseconds: 2200);
+
+/// 'Escucha y ordena la frase' dura 2,17 s.
+const kListenOrderSentenceWait = Duration(milliseconds: 2500);
+
+/// 'Ordena la palabra' dura 1,61 s.
+const kOrderWordWait = Duration(milliseconds: 1950);
+
 /// Cartel de los ejercicios de práctica (solo se muestra).
 const kPracticing = '¡Practicamos!';
 

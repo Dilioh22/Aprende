@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_circle_button.dart';
@@ -5,6 +7,7 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 
 /// Escucha una sílaba y tócala.
@@ -26,6 +29,7 @@ class _SyllableListenViewState extends State<SyllableListenView>
     with SolvableMixin<SyllableListenView> {
   String? _wrong;
   bool _hint = false;
+  Timer? _introTimer;
 
   @override
   void initState() {
@@ -34,13 +38,26 @@ class _SyllableListenViewState extends State<SyllableListenView>
       if (!mounted) return;
       final syl = widget.activity.syllable;
       widget.ctx
-        ..announce('Escucha y toca', () => widget.ctx.say(syl))
-        ..say(syl);
+        ..announce(kListenTapSyllable, () => widget.ctx.say(syl));
+      _introTimer = widget.ctx.sayInstruction(
+        kListenTapSyllable,
+        kListenTapSyllableWait,
+        syl,
+        isActive: () => mounted,
+      );
     });
+  }
+
+  @override
+  void dispose() {
+    _introTimer?.cancel();
+    super.dispose();
   }
 
   void _tap(String option) {
     if (solved) return;
+    // Si el niño ya respondió, no se le corta la voz con el objetivo.
+    _introTimer?.cancel();
     if (option == widget.activity.syllable) {
       widget.ctx
         ..hit()

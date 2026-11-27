@@ -122,10 +122,46 @@ void main() {
       for (var i = 0; i < 4; i++) {
         expect(opt(tester, listen.options[i]).color, Tokens.optionColors[i % 5]);
       }
-      expect(hud.message, 'Escucha y toca');
-      expect(speech.spoken, ['ma']);
+      expect(hud.message, 'Escucha y toca la sílaba correcta');
+      expect(speech.spoken, [kListenTapSyllable]);
+      await tester.pump(kListenTapSyllableWait);
+      expect(speech.spoken, [kListenTapSyllable, 'ma']);
       hud.onSpeak!();
-      expect(speech.spoken, ['ma', 'ma']);
+      expect(speech.spoken, [kListenTapSyllable, 'ma', 'ma']);
+      await unmount(tester);
+    });
+
+    testWidgets('dice la instrucción y luego la sílaba, una sola vez', (
+      tester,
+    ) async {
+      await pumpListen(tester);
+      expect(speech.spoken, [kListenTapSyllable]);
+      await tester.pump(kListenTapSyllableWait - const Duration(seconds: 1));
+      expect(speech.spoken, [kListenTapSyllable]);
+      await tester.pump(const Duration(seconds: 1));
+      expect(speech.spoken, [kListenTapSyllable, 'ma']);
+      await tester.pump(const Duration(seconds: 10));
+      expect(speech.spoken, [kListenTapSyllable, 'ma']);
+      await unmount(tester);
+    });
+
+    testWidgets('si se sale antes de la espera no dice la sílaba', (
+      tester,
+    ) async {
+      await pumpListen(tester);
+      await unmount(tester);
+      await tester.pump(kListenTapSyllableWait * 2);
+      expect(speech.spoken, [kListenTapSyllable]);
+    });
+
+    testWidgets('si el niño toca antes de la espera, no se corta su respuesta', (
+      tester,
+    ) async {
+      await pumpListen(tester);
+      await tester.tap(find.widgetWithText(OptionButton, 'ma'));
+      await tester.pump();
+      await tester.pump(kListenTapSyllableWait * 2);
+      expect(speech.spoken, [kListenTapSyllable, 'muy bien']);
       await unmount(tester);
     });
 
@@ -133,10 +169,10 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpListen(tester);
       expect(find.bySemanticsLabel('Escuchar otra vez'), findsOneWidget);
-      expect(speech.spoken, ['ma']);
+      expect(speech.spoken, [kListenTapSyllable]);
       await tester.tap(find.byIcon(Icons.hearing_rounded));
       await tester.pump();
-      expect(speech.spoken, ['ma', 'ma']);
+      expect(speech.spoken, [kListenTapSyllable, 'ma']);
       await unmount(tester);
       handle.dispose();
     });

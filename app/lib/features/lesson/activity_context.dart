@@ -32,6 +32,22 @@ class ActivityContext {
 
   void say(String text) => unawaited(speech.speak(text));
 
+  /// Dice la [instruction] y, pasado [wait] (lo que dura su clip: speak corta
+  /// el audio anterior), dice el [target]. Quien llama guarda el Timer y lo
+  /// cancela en dispose; [isActive] (p. ej. `() => mounted`) evita hablar si la
+  /// vista ya se cerró.
+  Timer sayInstruction(
+    String instruction,
+    Duration wait,
+    String target, {
+    required bool Function() isActive,
+  }) {
+    say(instruction);
+    return Timer(wait, () {
+      if (isActive()) say(target);
+    });
+  }
+
   /// Fallo: cuenta el error y avisa con la misma frase amable, en el globo y en
   /// voz alta, en todas las actividades.
   void miss() {
