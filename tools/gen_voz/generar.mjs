@@ -2,11 +2,14 @@
 // Uso:  node generar.mjs            (voz por defecto es-MX-DaliaNeural)
 //       VOZ=es-CO-SalomeNeural node generar.mjs
 //       FORZAR=1 node generar.mjs   (regenera aunque el archivo exista)
+//       CLAVES=lle,ce FORZAR=1 node generar.mjs   (regenera solo esas claves)
+// Pronunciaciones: tools/gen_voz/pronunciaciones.json (texto original -> texto hablado).
 // Escribe app/assets/audio/<clave>.mp3 y app/assets/audio/index.json.
 // La clave debe ser idéntica a `audioKey` de app/lib/core/speech/audio_key.dart.
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { spawnSync } from 'node:child_process';
 import {
+  copyFileSync,
   createWriteStream,
   existsSync,
   mkdirSync,
@@ -23,6 +26,20 @@ const raíz = join(aquí, '..', '..');
 const salida = join(raíz, 'app', 'assets', 'audio');
 const VOZ = process.env.VOZ ?? 'es-MX-DaliaNeural';
 const FORZAR = process.env.FORZAR === '1';
+// CLAVES=lle,ce,ci (con FORZAR=1) regenera solo esas claves.
+const SOLO_CLAVES = process.env.CLAVES
+  ? new Set(process.env.CLAVES.split(',').map((c) => c.trim()).filter(Boolean))
+  : null;
+
+// Diccionario de pronunciaciones: texto original -> texto hablado, u objeto
+// { hablado, rate?, sinExclamacion? }. La clave del archivo sigue siendo audioKey(original).
+const rutaPron = join(aquí, 'pronunciaciones.json');
+const PRONUNCIACIONES = existsSync(rutaPron) ? JSON.parse(readFileSync(rutaPron, 'utf8')) : {};
+function pronunciacion(texto) {
+  const e = PRONUNCIACIONES[texto];
+  if (e === undefined) return {};
+  return typeof e === 'string' ? { hablado: e } : e;
+}
 
 const MAPA = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u', ñ: 'ny' };
 
@@ -71,12 +88,13 @@ const PROSODIA = {
   palabra: { rate: '-30%', pitch: '+8%' },
 };
 
-function ssml(texto, tipo) {
-  const limpio = texto.replace(/[.,;:!?¡¿"«»]/g, '').trim();
+function ssml(texto, tipo, { hablado, rate: rateProp, sinExclamacion } = {}) {
+  const limpio = (hablado ?? texto).replace(/[.,;:!?¡¿"«»]/g, '').trim();
   const { rate, pitch } = PROSODIA[tipo];
+  const cuerpo = sinExclamacion ? limpio : `¡${limpio}!`;
   return (
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="es-MX">` +
-    `<voice name="${VOZ}"><prosody rate="${rate}" pitch="${pitch}">¡${limpio}!</prosody></voice></speak>`
+    `<voice name="${VOZ}"><prosody rate="${rateProp ?? rate}" pitch="${pitch}">${cuerpo}</prosody></voice></speak>`
   );
 }
 
@@ -100,13 +118,29 @@ function recortar(entrada, salidaMp3) {
   if (r.status !== 0) throw new Error(`ffmpeg falló: ${r.stderr || r.error}`);
 }
 
-function escribir(tts, { texto, tipo }, archivo) {
+function duracion(archivo) {
+  const r = spawnSync(
+    'ffprobe',
+    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', archivo],
+    { encoding: 'utf8' },
+  );
+  return parseFloat(r.stdout);
+}
+
+/** Tope de duración (s) de una sílaba según sus letras; null = sin tope. */
+function tope(texto, tipo) {
+  if (tipo !== 'silaba') return null;
+  return texto.length <= 1 ? 0.9 : texto.length <= 3 ? 1.05 : null;
+}
+const MINIMO = 0.45;
+
+function escribir(tts, { texto, tipo }, archivo, opciones = {}) {
   const crudo = `${archivo}.crudo`;
   return new Promise((ok, mal) => {
     const { audioStream } =
       tipo === 'frase'
         ? tts.toStream(texto, { rate: '-15%', pitch: '+5%' })
-        : tts.rawToStream(ssml(texto, tipo));
+        : tts.rawToStream(ssml(texto, tipo, opciones));
     const out = createWriteStream(crudo);
     audioStream.pipe(out);
     out.on('finish', ok);
@@ -119,6 +153,37 @@ function escribir(tts, { texto, tipo }, archivo) {
       unlinkSync(crudo);
     }
   });
+}
+
+/**
+ * Escribe el clip con la pronunciación del diccionario (si hay). Si una sílaba corta dura más
+ * que su tope (señal de que la voz la deletreó), prueba variantes (sin ¡!, rate -30%) y se
+ * queda con el clip más corto que sea >= MINIMO. Anota en `fueraDeTope` lo que no se arregle.
+ */
+const fueraDeTope = [];
+async function escribirConTope(tts, texto, archivo) {
+  const base = pronunciacion(texto.texto);
+  await escribir(tts, texto, archivo, base);
+  const max = tope(texto.texto, texto.tipo);
+  if (max === null) return;
+  let mejor = duracion(archivo);
+  if (mejor <= max) return;
+  const variantes = [
+    { ...base, sinExclamacion: true },
+    { ...base, sinExclamacion: true, rate: '-30%' },
+  ];
+  for (const v of variantes) {
+    const prueba = `${archivo}.prueba.mp3`;
+    await escribir(tts, texto, prueba, v);
+    const d = duracion(prueba);
+    if (d >= MINIMO && d < mejor) {
+      mejor = d;
+      copyFileSync(prueba, archivo);
+    }
+    unlinkSync(prueba);
+    if (mejor <= max) return;
+  }
+  fueraDeTope.push(`${texto.texto} (${mejor.toFixed(2)} s)`);
 }
 
 mkdirSync(salida, { recursive: true });
@@ -134,12 +199,15 @@ for (const [clave, texto] of [...claves].sort((a, b) => a[0].localeCompare(b[0])
   const archivo = join(salida, `v_${clave}.mp3`);
   const existe = existsSync(archivo) && statSync(archivo).size > 500;
   // SOLO=silaba|palabra|frase: con FORZAR=1 regenera únicamente ese tipo; sin SOLO, todo.
-  const forzar = FORZAR && (!process.env.SOLO || process.env.SOLO === texto.tipo);
+  const forzar =
+    FORZAR &&
+    (!process.env.SOLO || process.env.SOLO === texto.tipo) &&
+    (!SOLO_CLAVES || SOLO_CLAVES.has(clave));
   if (!existe || forzar) {
     let hecho = false;
     for (let intento = 1; intento <= 3 && !hecho; intento++) {
       try {
-        await escribir(tts, texto, archivo);
+        await escribirConTope(tts, texto, archivo);
         hecho = statSync(archivo).size > 500;
       } catch {
         tts.close();
@@ -159,4 +227,5 @@ for (const [clave, texto] of [...claves].sort((a, b) => a[0].localeCompare(b[0])
 tts.close();
 writeFileSync(join(salida, 'index.json'), JSON.stringify(índice, null, 1) + '\n');
 console.log(`listo: ${Object.keys(índice).length} en el índice, ${nuevos} nuevos, ${fallos.length} fallos`);
+if (fueraDeTope.length) console.log('fuera de tope de duración:', fueraDeTope.join(' | '));
 if (fallos.length) console.log('fallaron:', fallos.join(' | '));
