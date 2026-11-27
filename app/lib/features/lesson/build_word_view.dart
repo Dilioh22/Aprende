@@ -49,8 +49,7 @@ class _BuildWordViewState extends State<BuildWordView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final w = widget.activity.word;
-      widget.ctx
-        ..announce(kOrderWord, () => widget.ctx.say(w));
+      widget.ctx.announce(kOrderWord, () => widget.ctx.say(w));
       _introTimer = widget.ctx.sayInstruction(
         kOrderWord,
         kOrderWordWait,

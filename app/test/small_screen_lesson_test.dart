@@ -15,6 +15,7 @@ import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
@@ -122,6 +123,10 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 100));
   }
+
+  /// El niño espera a que Lalo termine la instrucción para oír el objetivo.
+  Future<void> hearTarget(WidgetTester tester) =>
+      tester.pump(kListenTapSyllableWait);
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pump();
@@ -273,15 +278,18 @@ void main() {
         );
       } else if (p.startsWith('¡Muy bien!')) {
         await tapFinder(tester, find.text('Practicar ▶'));
-      } else if (p == 'Escucha y toca') {
+      } else if (p == 'Escucha y toca la sílaba correcta') {
+        await hearTarget(tester);
         await tapFinder(tester, unusedOption(speech.last));
       } else if (p == '¿Cómo se llama?') {
         await tapFinder(tester, unusedOption(wordOfPicture(tester)));
-      } else if (p == 'Arma la palabra') {
+      } else if (p == 'Ordena la palabra') {
+        await hearTarget(tester);
         for (final s in syllabify(speech.last)) {
           await tapFinder(tester, unusedOption(s));
         }
-      } else if (p == 'Ordena la frase') {
+      } else if (p == 'Escucha y ordena la frase') {
+        await hearTarget(tester);
         for (final w in speech.last.split(' ')) {
           await tapFinder(tester, unusedOption(w));
         }
@@ -299,7 +307,8 @@ void main() {
     // Con botones compactos las fichas caben en una fila: para que el scroll
     // siga siendo real, la pantalla es aún más baja que 568.
     await pumpSmall(tester, app('m'), 'Mira y escucha', height: 420);
-    await playUntil(tester, 'Arma la palabra');
+    await playUntil(tester, 'Ordena la palabra');
+    await hearTarget(tester);
     final slots = find.byKey(const Key('build-slots'));
     final position = scrollOf(tester, slots);
     // El contenido de verdad se desplaza a este tamaño (si no, la prueba

@@ -99,11 +99,10 @@ class _LearnViewState extends State<LearnView> {
       _revealPractice();
       return;
     }
-    _c
-      ..announce(
-        'Toca la ${t.syl ? 'sílaba' : 'palabra'}: ${t.text}',
-        () => _c.say(t.text),
-      );
+    _c.announce(
+      'Toca la ${t.syl ? 'sílaba' : 'palabra'}: ${t.text}',
+      () => _c.say(t.text),
+    );
     final intro = _introFor(t);
     if (intro == null) {
       _c.say(t.text);
