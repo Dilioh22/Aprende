@@ -173,6 +173,39 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('dice la instrucción y luego la frase, una sola vez', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    expect(speech.spoken, [kListenOrderSentence]);
+    await tester.pump(kListenOrderSentenceWait - const Duration(milliseconds: 500));
+    expect(speech.spoken, [kListenOrderSentence]);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(speech.spoken, [kListenOrderSentence, traced.sentence]);
+    await tester.pump(const Duration(seconds: 10));
+    expect(speech.spoken, [kListenOrderSentence, traced.sentence]);
+    await unmount(tester);
+  });
+
+  testWidgets('si se sale antes de la espera no dice la frase', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    await unmount(tester);
+    await tester.pump(kListenOrderSentenceWait * 2);
+    expect(speech.spoken, [kListenOrderSentence]);
+  });
+
+  testWidgets('si ordena antes de la espera, no se corta con la frase', (
+    tester,
+  ) async {
+    await pumpView(tester, traced);
+    await tapWord(tester, traced.words.first);
+    await tester.pump(kListenOrderSentenceWait * 2);
+    expect(speech.spoken, [kListenOrderSentence, traced.words.first]);
+    await unmount(tester);
+  });
+
   testWidgets('sin ninguna palabra con dibujo muestra 📖', (tester) async {
     const act = OrderSentenceActivity(sentence: 'mi me y', trace: false);
     await pumpView(tester, act);
@@ -186,8 +219,8 @@ void main() {
     tester,
   ) async {
     await pumpView(tester, traced);
-    expect(hud.message, 'Ordena la frase');
-    expect(speech.spoken, ['mi oso me ama']);
+    expect(hud.message, 'Escucha y ordena la frase');
+    expect(speech.spoken, [kListenOrderSentence]);
     expect(find.text('toca en orden'), findsOneWidget);
     final words = traced.words;
     for (var i = 0; i < words.length; i++) {
@@ -198,7 +231,7 @@ void main() {
     expect(mistakes, 0);
     expect(find.text('⭐'), findsWidgets);
     // Cada palabra se dijo al colocarla; la frase completa llega después.
-    expect(speech.spoken, ['mi oso me ama', ...traced.words]);
+    expect(speech.spoken, [kListenOrderSentence, ...traced.words]);
     expect(find.byType(TracePad), findsNothing);
     expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 750));
@@ -295,7 +328,7 @@ void main() {
   ) async {
     await pumpView(tester, traced);
     await tapWord(tester, traced.words.first);
-    expect(speech.spoken, ['mi oso me ama', traced.words.first]);
+    expect(speech.spoken, [kListenOrderSentence, traced.words.first]);
     await unmount(tester);
   });
 
