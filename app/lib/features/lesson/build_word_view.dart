@@ -9,6 +9,7 @@ import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
 
 /// Espera antes de decir la palabra completa: debe superar lo que dura la
@@ -40,6 +41,7 @@ class _BuildWordViewState extends State<BuildWordView>
   int? _wrong;
   bool _hint = false;
   Timer? _sayTimer;
+  Timer? _introTimer;
 
   @override
   void initState() {
@@ -48,20 +50,28 @@ class _BuildWordViewState extends State<BuildWordView>
       if (!mounted) return;
       final w = widget.activity.word;
       widget.ctx
-        ..announce('Arma la palabra', () => widget.ctx.say(w))
-        ..say(w);
+        ..announce(kOrderWord, () => widget.ctx.say(w));
+      _introTimer = widget.ctx.sayInstruction(
+        kOrderWord,
+        kOrderWordWait,
+        w,
+        isActive: () => mounted,
+      );
     });
   }
 
   @override
   void dispose() {
     _sayTimer?.cancel();
+    _introTimer?.cancel();
     super.dispose();
   }
 
   /// Toque o arrastre soltado sobre el contenedor: misma lógica.
   void _try(int i) {
     if (solved || _used.contains(i)) return;
+    // Si el niño ya juega, no se le corta la voz con el objetivo.
+    _introTimer?.cancel();
     final expected = widget.activity.syllables[_placed.length];
     if (_chips[i] == expected) {
       setState(() {
