@@ -64,6 +64,10 @@ void main() {
       kLockedLevel,
       kAskName,
       kCopyIt,
+      kListenTapSyllable,
+      kTapWord,
+      kListenOrderSentence,
+      kOrderWord,
       ...allResultSpeech(),
     ];
     final missing = [
@@ -87,6 +91,10 @@ void main() {
       kLockedLevel,
       kAskName,
       kCopyIt,
+      kListenTapSyllable,
+      kTapWord,
+      kListenOrderSentence,
+      kOrderWord,
     ];
     expect(
       [for (final t in habladas) if (!fixed.contains(t)) t],
