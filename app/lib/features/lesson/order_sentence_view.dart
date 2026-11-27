@@ -45,6 +45,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   Timer? _traceTimer;
   Timer? _sayTimer;
   Timer? _copyTimer;
+  Timer? _introTimer;
 
   @override
   void initState() {
@@ -53,8 +54,13 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
       if (!mounted) return;
       final sen = widget.activity.sentence;
       widget.ctx
-        ..announce('Ordena la frase', () => widget.ctx.say(sen))
-        ..say(sen);
+        ..announce(kListenOrderSentence, () => widget.ctx.say(sen));
+      _introTimer = widget.ctx.sayInstruction(
+        kListenOrderSentence,
+        kListenOrderSentenceWait,
+        sen,
+        isActive: () => mounted,
+      );
     });
   }
 
@@ -63,6 +69,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     _traceTimer?.cancel();
     _sayTimer?.cancel();
     _copyTimer?.cancel();
+    _introTimer?.cancel();
     super.dispose();
   }
 
@@ -70,6 +77,8 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   /// el mismo texto que la esperada (igual que en `BuildWordView`).
   void _tap(int i) {
     if (solved || _used.contains(i)) return;
+    // Si el niño ya juega, no se le corta la voz con la frase.
+    _introTimer?.cancel();
     if (_chips[i] == _words[_placed.length]) {
       setState(() {
         _used.add(i);
