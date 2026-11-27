@@ -149,6 +149,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
+  /// El niño espera a que Lalo termine la instrucción para oír el objetivo.
+  Future<void> hearTarget(WidgetTester tester) =>
+      tester.pump(kListenTapSyllableWait);
+
   Future<void> settle(WidgetTester tester) async {
     await tester.pump();
     // Más que lo que tarda en sonar la palabra o la frase completa antes de avanzar.
@@ -369,14 +373,17 @@ void main() {
       } else if (p.startsWith('Toca la ') || p.startsWith('¡Muy bien!')) {
         await playLearn(tester, log, wrongTwice: learnPending);
         learnPending = false;
-      } else if (p == 'Escucha y toca') {
+      } else if (p == 'Escucha y toca la sílaba correcta') {
+        await hearTarget(tester);
         await tapFinder(tester, unusedOption(speech.last));
       } else if (p == '¿Cómo se llama?') {
         await tapFinder(tester, unusedOption(wordOfPicture(tester)));
-      } else if (p == 'Arma la palabra') {
+      } else if (p == 'Ordena la palabra') {
+        await hearTarget(tester);
         await playBuild(tester, log, dragFirst: dragPending);
         dragPending = false;
-      } else if (p == 'Ordena la frase') {
+      } else if (p == 'Escucha y ordena la frase') {
+        await hearTarget(tester);
         await playSentence(tester, log);
       } else {
         fail('mensaje desconocido en el paso $step: "$p"');

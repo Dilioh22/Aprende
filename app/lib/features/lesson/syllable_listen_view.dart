@@ -37,8 +37,7 @@ class _SyllableListenViewState extends State<SyllableListenView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final syl = widget.activity.syllable;
-      widget.ctx
-        ..announce(kListenTapSyllable, () => widget.ctx.say(syl));
+      widget.ctx.announce(kListenTapSyllable, () => widget.ctx.say(syl));
       _introTimer = widget.ctx.sayInstruction(
         kListenTapSyllable,
         kListenTapSyllableWait,

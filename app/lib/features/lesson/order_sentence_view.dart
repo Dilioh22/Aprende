@@ -53,8 +53,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final sen = widget.activity.sentence;
-      widget.ctx
-        ..announce(kListenOrderSentence, () => widget.ctx.say(sen));
+      widget.ctx.announce(kListenOrderSentence, () => widget.ctx.say(sen));
       _introTimer = widget.ctx.sayInstruction(
         kListenOrderSentence,
         kListenOrderSentenceWait,
