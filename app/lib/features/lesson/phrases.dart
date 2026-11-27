@@ -20,6 +20,18 @@ const kAskName = '¿Cómo te llamas?';
 /// Instrucción tras ordenar la frase, antes de copiarla con el dedo (se dice).
 const kCopyIt = 'Ahora cópiala';
 
+/// Instrucción hablada de Aprende (turno de sílaba) y de Escucha y toca.
+const kListenTapSyllable = 'Escucha y toca la sílaba correcta';
+
+/// Instrucción hablada de Aprende (turno de palabra).
+const kTapWord = 'Toca la palabra correcta';
+
+/// Instrucción hablada de Ordena la frase.
+const kListenOrderSentence = 'Escucha y ordena la frase';
+
+/// Instrucción hablada de Arma la palabra.
+const kOrderWord = 'Ordena la palabra';
+
 /// Cartel de los ejercicios de práctica (solo se muestra).
 const kPracticing = '¡Practicamos!';
 
