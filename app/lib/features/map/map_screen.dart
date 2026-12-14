@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:silabilandia/core/mascot/lalo_mascot.dart';
+import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
@@ -201,7 +201,7 @@ class _WorldSection extends StatelessWidget {
       left: (cx - size / 2).clamp(0.0, w - size),
       top: max(0, node.dy - 30 - size / 2),
       child: const IgnorePointer(
-        child: ExcludeSemantics(child: LaloMascot(size: size)),
+        child: ExcludeSemantics(child: PlayerMascot(size: size)),
       ),
     );
   }
@@ -224,9 +224,32 @@ class _WorldSection extends StatelessWidget {
 
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.only(top: Tokens.s16),
+          child: ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Tokens.radiusL),
+              child: AspectRatio(
+                aspectRatio: 1.4,
+                child: Image.asset(
+                  'assets/brand/mundo${world.numero}.jpg',
+                  fit: BoxFit.cover,
+                  // Cada portada es cuadrada: se enfoca donde está lo importante
+                  // (oruga, búho, castillo).
+                  alignment: Alignment(0, const [0.0, -0.7, -0.5][i % 3]),
+                  errorBuilder: (_, __, ___) => DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: Tokens.worldGradients[i]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         AppCard(
  width: double.infinity,
- margin: const EdgeInsets.only(top: Tokens.s16),
+ margin: const EdgeInsets.only(top: Tokens.s8),
  padding: const EdgeInsets.all(Tokens.s16),
  color: Tokens.worldAccents[i],
  borderColor: Tokens.white,

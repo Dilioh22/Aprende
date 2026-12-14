@@ -210,7 +210,7 @@ void main() {
   testWidgets('muestra el título y los chips 0/45 y 0', (tester) async {
     await pumpMap(tester);
 
-    expect(find.text('Silabilandia'), findsOneWidget);
+    expect(find.text('Sílabo Mágico'), findsOneWidget);
     expect(find.text('Lalo y las sílabas'), findsNothing);
     expect(find.text('0/45'), findsOneWidget); // total del libro, no fijo
     expect(find.text('0'), findsNWidgets(2)); // estrellas y puntos

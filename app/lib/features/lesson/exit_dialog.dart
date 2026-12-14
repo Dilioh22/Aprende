@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
+import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
@@ -38,7 +38,7 @@ class _ExitDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const LaloMascot(mood: LaloMood.thinking, size: 110),
+            const PlayerMascot(mood: LaloMood.thinking, size: 110),
             const SizedBox(height: Tokens.s8),
             const Text(
               kExitQuestion,

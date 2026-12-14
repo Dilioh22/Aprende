@@ -31,7 +31,7 @@ class MapHeader extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Silabilandia',
+              'Sílabo Mágico',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Tokens.white,

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
+import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
@@ -121,7 +121,7 @@ class _TutorialCardState extends State<TutorialCard> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const LaloMascot(mood: LaloMood.happy, size: 110),
+        const PlayerMascot(mood: LaloMood.happy, size: 110),
         const SizedBox(height: Tokens.s8),
         AppCard(
  width: double.infinity,

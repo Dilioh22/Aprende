@@ -472,7 +472,8 @@ void main() {
         (w) =>
             w is Image &&
             w.image is AssetImage &&
-            (w.image as AssetImage).assetName.endsWith('.jpg'),
+            RegExp(r'\.(png|jpg)$')
+                .hasMatch((w.image as AssetImage).assetName),
       ),
       findsOneWidget,
     );

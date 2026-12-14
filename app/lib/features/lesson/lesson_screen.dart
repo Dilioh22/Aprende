@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:silabilandia/core/mascot/lalo_mascot.dart';
+import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
@@ -377,7 +377,7 @@ class _Stage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
     child: Row(
       children: [
-        LaloMascot(mood: mood, size: 92),
+        PlayerMascot(mood: mood, size: 92),
         const SizedBox(width: Tokens.s4),
         CustomPaint(
           size: const Size(12, 20),

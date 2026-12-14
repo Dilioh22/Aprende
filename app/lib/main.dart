@@ -11,7 +11,7 @@ class SilabilandiaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Silabilandia',
+        title: 'Sílabo Mágico',
         theme: buildTheme(),
         themeMode: kAppThemeMode,
         builder: appBuilder,

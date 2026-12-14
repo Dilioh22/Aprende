@@ -85,14 +85,15 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('usa el JPG', (tester) async {
+  testWidgets('usa la imagen de la palabra', (tester) async {
     await pumpLook(tester);
     final images = tester.widgetList<Image>(find.byType(Image));
     expect(
       images.any(
         (i) =>
             i.image is AssetImage &&
-            (i.image as AssetImage).assetName.endsWith('mama.jpg'),
+            RegExp(r'mama\.(png|jpg)$')
+                .hasMatch((i.image as AssetImage).assetName),
       ),
       isTrue,
     );
