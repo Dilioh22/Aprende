@@ -10,8 +10,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   generatorOverRealBook();
 
-  test('el libro nacho cumple el contrato de contenido', () async {
-    final book = await BookRepository().load('nacho');
+  test('el libro cumple el contrato de contenido', () async {
+    final book = await BookRepository().load('silabilandia');
 
     expect(book.mundos, hasLength(3));
     expect(book.niveles, hasLength(45));
@@ -30,7 +30,7 @@ void main() {
   });
 
   test('toda imagen mapeada existe como asset', () async {
-    final book = await BookRepository().load('nacho');
+    final book = await BookRepository().load('silabilandia');
     for (final e in book.imagenes.entries) {
       final data = await rootBundle.load(e.value);
       expect(data.lengthInBytes, greaterThan(0), reason: e.key);
@@ -40,7 +40,7 @@ void main() {
 
 void generatorOverRealBook() {
   test('el generador funciona con los 45 niveles reales', () async {
-    final book = await BookRepository().load('nacho');
+    final book = await BookRepository().load('silabilandia');
     final pool = book.niveles.expand((l) => l.palabrasConImagen).toSet().toList();
     final gen = ActivityGenerator(random: Random(3));
     for (final l in book.niveles) {

@@ -40,7 +40,7 @@ Pronunciación: **reescritura fonética** en ortografía normal (diccionario `pr
 - La espera entre instrucción y objetivo debe superar la duración del clip de la instrucción (~2,2 s) y respetar `kDoneDelay`/temporizadores (que la vista no se cierre antes: ver error corregido en `aa2de64`).
 
 ### 2. Sílabas completas
-- Nivel 18 `z`: `silabas = ["za","ze","zi","zo","zu"]` en `app/assets/books/nacho/niveles.json` Y `assets/nacho/niveles.json` (copias idénticas).
+- Nivel 18 `z`: `silabas = ["za","ze","zi","zo","zu"]` en `app/assets/books/silabilandia/niveles.json`.
 - Audio de `ze` y `zi`. Sin palabras nuevas (no hay imágenes de zeta/zigzag/zinc).
 - Niveles `c`, `g`, `gu`, `ce`, `qu`, `ge`: se dejan; son pares ortográficos complementarios (`ca co cu` + `ce ci`). Excepciones documentadas en una prueba de contrato nueva: toda familia consonante+vocales debe traer las 5 vocales salvo la lista de excepciones.
 

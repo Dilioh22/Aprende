@@ -38,7 +38,7 @@ void main() {
 
   Future<void> pumpLearn(WidgetTester tester, {String levelId = 'm'}) async {
     book = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
     level = book.niveles.firstWhere((l) => l.id == levelId);
     tester.view
@@ -390,7 +390,7 @@ void main() {
 
   testWidgets('sin overflow a 360x640 con movimiento reducido', (tester) async {
     book = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
     level = book.niveles.firstWhere((l) => l.id == 'm');
     tester.view

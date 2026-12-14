@@ -86,19 +86,29 @@ class AppPrefs extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'silabilandia'));
+    : super(executor ?? driftDatabase(name: 'silabilandia'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) await m.createTable(appPrefs);
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(appPrefs);
+      if (from < 3) {
+        // El libro 'nacho' pasó a llamarse 'silabilandia': se conserva el
+        // progreso guardado con el id anterior.
+        for (final table in ['level_progress', 'attempts']) {
+          await customStatement(
+            "UPDATE $table SET book_id = 'silabilandia' "
+            "WHERE book_id = 'nacho'",
+          );
+        }
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }

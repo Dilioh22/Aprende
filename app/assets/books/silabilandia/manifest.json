@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "silabilandia",
+  "titulo": "Silabilandia",
+  "idioma": "es",
+  "mascota": "lalo",
+  "version": "1.0.0",
+  "niveles": "niveles.json",
+  "imagenes": "imagenes.json",
+  "licencia": "Contenido propio de Silabilandia: lista de sílabas y palabras de uso común y frases escritas para este juego. Ilustraciones generadas con Canva (pendiente confirmar términos de uso comercial)."
+}

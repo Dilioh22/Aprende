@@ -9,7 +9,7 @@ void main() {
   /// Libro real con dos dibujos que no existen en los assets.
   Future<Book> brokenBook(WidgetTester tester) async {
     final real = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
     return Book(
       manifest: real.manifest,
@@ -17,8 +17,8 @@ void main() {
       niveles: real.niveles,
       imagenes: {
         ...real.imagenes,
-        'gatito': 'assets/books/nacho/imagenes/no_existe_gatito.jpg',
-        'perrito': 'assets/books/nacho/imagenes/no_existe_perrito.svg',
+        'gatito': 'assets/books/silabilandia/imagenes/no_existe_gatito.jpg',
+        'perrito': 'assets/books/silabilandia/imagenes/no_existe_perrito.svg',
       },
     );
   }

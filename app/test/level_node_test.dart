@@ -4,7 +4,7 @@ import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_status.dart';
 import 'package:silabilandia/features/map/level_node.dart';
 
-const _anillo = 'assets/books/nacho/imagenes/anillo.jpg';
+const _anillo = 'assets/books/silabilandia/imagenes/anillo.jpg';
 
 Level lv(String etiqueta) => Level(
       orden: 1,
@@ -167,8 +167,8 @@ void main() {
   });
 
   for (final bogus in [
-    'assets/books/nacho/imagenes/no_existe.jpg',
-    'assets/books/nacho/imagenes/no_existe.svg',
+    'assets/books/silabilandia/imagenes/no_existe.jpg',
+    'assets/books/silabilandia/imagenes/no_existe.svg',
   ]) {
     testWidgets(
       'una imagen que no existe cae a la etiqueta sin lanzar excepciones '

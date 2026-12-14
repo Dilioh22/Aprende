@@ -65,7 +65,7 @@ void main() {
     bool scroll = true,
   }) async {
     book = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
     tester.view
       ..physicalSize = size

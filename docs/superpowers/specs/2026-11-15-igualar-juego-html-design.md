@@ -1,11 +1,11 @@
 # Silabilandia: igualar el juego HTML (imágenes y jugabilidad)
 
 Fecha: 2026-11-15 · Estado: BORRADOR, pendiente de aprobación
-Referencia viva: `assets/nacho/prototipo_html/nacho_prototipo.html` (juego "Lalo y las sílabas") y las capturas en `docs/superpowers/specs/reference/`.
+Referencia viva: las capturas en `docs/superpowers/specs/reference/`.
 
 ## 1. Intención y por qué
 
-La app Flutter (`app/`) ya tiene mapa, lecciones, jugadores, puntos y tutorial, pero **no se siente como el juego HTML** que sirve de modelo. Falta que lo que el niño ve (las ilustraciones) y lo que hace (cómo se juega cada actividad) sea el del HTML. El dueño del proyecto lo pidió así: "imágenes y cómo es la jugabilidad", con las imágenes tomadas de `assets/nacho/imagenes`.
+La app Flutter (`app/`) ya tiene mapa, lecciones, jugadores, puntos y tutorial, pero **no se siente como el juego HTML** que sirve de modelo. Falta que lo que el niño ve (las ilustraciones) y lo que hace (cómo se juega cada actividad) sea el del HTML. El dueño del proyecto lo pidió así: "imágenes y cómo es la jugabilidad", con las imágenes tomadas de la carpeta de imágenes del juego.
 
 Éxito = un niño que jugó el HTML reconoce la app: mismo flujo por nivel, mismas pistas y reacciones, y las ilustraciones de Canva en todos los lugares donde el HTML las muestra.
 
@@ -33,7 +33,7 @@ La app Flutter (`app/`) ya tiene mapa, lecciones, jugadores, puntos y tutorial, 
 
 - Flutter 3.44 / Dart 3.12, el proyecto existente en `app/` (Riverpod, go_router, Drift, flutter_svg, flutter_animate, flutter_tts, rive).
 - Sin dependencia nueva de red. Todo offline.
-- Contenido en `app/assets/books/nacho/` (copia de `assets/nacho/`, fuente de verdad en `assets/nacho/`). Las ilustraciones son de Canva propias, no las del libro.
+- Contenido en `app/assets/books/silabilandia/` (fuente de verdad única). Las ilustraciones son de Canva propias, no las del libro.
 - Los tests existentes (92) deben seguir pasando; se agregan tests por comportamiento nuevo.
 - Accesibilidad: lectura para lector de pantalla, respetar "reducir movimiento", sin depender solo del color.
 

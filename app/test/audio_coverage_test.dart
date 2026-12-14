@@ -14,7 +14,7 @@ void main() {
           .toSet();
   final book =
       jsonDecode(
-            File('assets/books/nacho/niveles.json').readAsStringSync(),
+            File('assets/books/silabilandia/niveles.json').readAsStringSync(),
           )
           as Map<String, dynamic>;
   final levels = (book['niveles'] as List).cast<Map<String, dynamic>>();

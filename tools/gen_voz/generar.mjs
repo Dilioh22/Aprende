@@ -54,7 +54,7 @@ export function audioKey(texto) {
 function recolectar() {
   const textos = new Set(JSON.parse(readFileSync(join(aquí, 'textos_fijos.json'), 'utf8')));
   const libro = JSON.parse(
-    readFileSync(join(raíz, 'app', 'assets', 'books', 'nacho', 'niveles.json'), 'utf8'),
+    readFileSync(join(raíz, 'app', 'assets', 'books', 'silabilandia', 'niveles.json'), 'utf8'),
   );
   const silabas = new Set();
   const palabras = new Set();

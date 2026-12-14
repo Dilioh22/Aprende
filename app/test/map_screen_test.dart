@@ -155,7 +155,7 @@ void main() {
       await db.into(db.levelProgress).insert(
             LevelProgressCompanion.insert(
               playerId: id,
-              bookId: 'nacho',
+              bookId: 'silabilandia',
               levelId: 'v',
               stars: 3,
               bestPoints: 45,
@@ -230,7 +230,7 @@ void main() {
         await db.into(db.levelProgress).insert(
               LevelProgressCompanion.insert(
                 playerId: id,
-                bookId: 'nacho',
+                bookId: 'silabilandia',
                 levelId: 'v',
                 stars: 3,
                 bestPoints: 45,
@@ -293,12 +293,12 @@ void main() {
       tester.runAsync(() async {
         final id = (await db.select(db.players).getSingle()).id;
         final book = await BookRepository(bundle: PlatformAssetBundle())
-            .load('nacho');
+            .load('silabilandia');
         for (final l in book.niveles.take(n)) {
           await db.into(db.levelProgress).insert(
                 LevelProgressCompanion.insert(
                   playerId: id,
-                  bookId: 'nacho',
+                  bookId: 'silabilandia',
                   levelId: l.id,
                   stars: 2,
                   bestPoints: 10,
@@ -382,12 +382,12 @@ void main() {
     await tester.runAsync(() async {
       final id = (await db.select(db.players).getSingle()).id;
       final book = await BookRepository(bundle: PlatformAssetBundle())
-          .load('nacho');
+          .load('silabilandia');
       for (final l in book.niveles) {
         await db.into(db.levelProgress).insert(
               LevelProgressCompanion.insert(
                 playerId: id,
-                bookId: 'nacho',
+                bookId: 'silabilandia',
                 levelId: l.id,
                 stars: 2,
                 bestPoints: 10,

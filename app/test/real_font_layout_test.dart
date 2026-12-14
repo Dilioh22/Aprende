@@ -43,7 +43,7 @@ void main() {
 
   Future<void> loadBook(WidgetTester tester) async {
     book = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
   }
 

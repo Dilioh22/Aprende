@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/features/map/sticker_album.dart';
 
-const _anillo = 'assets/books/nacho/imagenes/anillo.jpg';
+const _anillo = 'assets/books/silabilandia/imagenes/anillo.jpg';
 
 void main() {
   Future<void> pumpAlbum(WidgetTester tester, List<String> paths) =>
