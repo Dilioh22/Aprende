@@ -3,7 +3,7 @@ import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
 
 /// Id del libro que se muestra (el selector de libros llega en la fase 8).
-const currentBookId = 'nacho';
+const currentBookId = 'silabilandia';
 
 /// Jugador en uso (el elegido o el recordado de la última vez). Devuelve null
 /// no se eligió ninguno. Con un único jugador se usa ese directamente.

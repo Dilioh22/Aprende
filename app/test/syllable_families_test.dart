@@ -11,7 +11,7 @@ const vocales = ['a', 'e', 'i', 'o', 'u'];
 void main() {
   test('toda familia consonante + vocales trae las cinco vocales', () {
     final libro = jsonDecode(
-      File('assets/books/nacho/niveles.json').readAsStringSync(),
+      File('assets/books/silabilandia/niveles.json').readAsStringSync(),
     ) as Map<String, dynamic>;
     final incompletos = <String>[];
     for (final n in (libro['niveles'] as List).cast<Map<String, dynamic>>()) {

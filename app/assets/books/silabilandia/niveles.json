@@ -1,0 +1,1674 @@
+{
+ "libro": "Silabilandia",
+ "mundos": [
+  {
+   "numero": 1,
+   "nombre": "Mundo 1: letras y sílabas"
+  },
+  {
+   "numero": 2,
+   "nombre": "Mundo 2: sílabas inversas"
+  },
+  {
+   "numero": 3,
+   "nombre": "Mundo 3: sílabas trabadas"
+  }
+ ],
+ "niveles": [
+  {
+   "orden": 1,
+   "id": "v",
+   "mundo": 1,
+   "etiqueta": "a e i o u",
+   "silabas": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+   ],
+   "palabras": [
+    "anillo",
+    "aro",
+    "araña",
+    "elefante",
+    "enano",
+    "escoba",
+    "iglesia",
+    "isla",
+    "imán",
+    "ojo",
+    "olla",
+    "oso",
+    "uña",
+    "uva",
+    "uno"
+   ],
+   "palabrasConImagen": [
+    "anillo",
+    "aro",
+    "araña",
+    "elefante",
+    "iglesia",
+    "isla",
+    "imán",
+    "ojo",
+    "olla",
+    "oso",
+    "uña",
+    "uva",
+    "uno",
+    "enano",
+    "escoba"
+   ],
+   "frases": [],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 2,
+   "id": "m",
+   "mundo": 1,
+   "etiqueta": "M",
+   "silabas": [
+    "ma",
+    "me",
+    "mi",
+    "mo",
+    "mu"
+   ],
+   "palabras": [
+    "mamá",
+    "amo",
+    "ama",
+    "loma",
+    "tomate",
+    "gema",
+    "manzana"
+   ],
+   "palabrasConImagen": [
+    "mamá",
+    "amo",
+    "ama",
+    "loma",
+    "tomate",
+    "gema",
+    "manzana"
+   ],
+   "frases": [
+    "mamá ama el tomate",
+    "mi mamá come manzana",
+    "amo esa loma"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 3,
+   "id": "p",
+   "mundo": 1,
+   "etiqueta": "P",
+   "silabas": [
+    "pa",
+    "pe",
+    "pi",
+    "po",
+    "pu"
+   ],
+   "palabras": [
+    "papá",
+    "pomo",
+    "mapa",
+    "pipa",
+    "puma",
+    "sapo",
+    "pulpo"
+   ],
+   "palabrasConImagen": [
+    "papá",
+    "puma",
+    "mapa",
+    "pipa",
+    "pomo",
+    "sapo",
+    "pulpo"
+   ],
+   "frases": [
+    "papá mira el mapa",
+    "el sapo sube a la loma",
+    "papá ama a mamá"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 4,
+   "id": "s",
+   "mundo": 1,
+   "etiqueta": "S",
+   "silabas": [
+    "sa",
+    "se",
+    "si",
+    "so",
+    "su"
+   ],
+   "palabras": [
+    "sapo",
+    "sopa",
+    "suma",
+    "masa",
+    "mesa",
+    "piso",
+    "oso"
+   ],
+   "palabrasConImagen": [
+    "sapo",
+    "sopa",
+    "suma",
+    "oso",
+    "mesa",
+    "masa",
+    "piso"
+   ],
+   "frases": [
+    "el oso toma sopa",
+    "la mesa es de papá",
+    "mamá pasa la masa"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 5,
+   "id": "l",
+   "mundo": 1,
+   "etiqueta": "L",
+   "silabas": [
+    "la",
+    "le",
+    "li",
+    "lu",
+    "lo"
+   ],
+   "palabras": [
+    "loma",
+    "lima",
+    "palo",
+    "pala",
+    "paloma",
+    "mula",
+    "ala"
+   ],
+   "palabrasConImagen": [
+    "loma",
+    "lima",
+    "mula",
+    "paloma",
+    "palo",
+    "pala",
+    "ala"
+   ],
+   "frases": [
+    "la paloma sale a la loma",
+    "papá usa la pala",
+    "la mula come lima"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 6,
+   "id": "n",
+   "mundo": 1,
+   "etiqueta": "N",
+   "silabas": [
+    "na",
+    "ne",
+    "ni",
+    "no",
+    "nu"
+   ],
+   "palabras": [
+    "nena",
+    "pino",
+    "mani",
+    "mano",
+    "pepino",
+    "enano",
+    "luna",
+    "molino",
+    "lana"
+   ],
+   "palabrasConImagen": [
+    "nene",
+    "nena",
+    "pino",
+    "luna",
+    "mani",
+    "mano",
+    "pepino",
+    "enano",
+    "molino",
+    "lana"
+   ],
+   "frases": [
+    "la luna mira al pino",
+    "la nena come maní",
+    "el nene da la mano"
+   ],
+   "color": "#d6336c"
+  },
+  {
+   "orden": 7,
+   "id": "t",
+   "mundo": 1,
+   "etiqueta": "T",
+   "silabas": [
+    "ta",
+    "te",
+    "ti",
+    "to",
+    "tu"
+   ],
+   "palabras": [
+    "tomate",
+    "moto",
+    "pelota",
+    "tela",
+    "pato",
+    "pito",
+    "maleta",
+    "tapa",
+    "nata",
+    "tuna"
+   ],
+   "palabrasConImagen": [
+    "tomate",
+    "pelota",
+    "pato",
+    "maleta",
+    "moto",
+    "tela",
+    "pito",
+    "tapa",
+    "nata",
+    "tuna"
+   ],
+   "frases": [
+    "el pato toma agua",
+    "papá sube a la moto",
+    "mamá tapa la maleta"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 8,
+   "id": "d",
+   "mundo": 1,
+   "etiqueta": "D",
+   "silabas": [
+    "da",
+    "de",
+    "di",
+    "do",
+    "du"
+   ],
+   "palabras": [
+    "dama",
+    "seda",
+    "soda",
+    "moneda",
+    "dado",
+    "doctor",
+    "prado"
+   ],
+   "palabrasConImagen": [
+    "dado",
+    "dama",
+    "seda",
+    "soda",
+    "moneda",
+    "doctor",
+    "prado"
+   ],
+   "frases": [
+    "el doctor me da la mano",
+    "la dama toma soda",
+    "papá me da una moneda"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 9,
+   "id": "r",
+   "mundo": 1,
+   "etiqueta": "R",
+   "silabas": [
+    "ra",
+    "re",
+    "ri",
+    "ro",
+    "ru"
+   ],
+   "palabras": [
+    "toro",
+    "salero",
+    "mora",
+    "muro",
+    "mariposa",
+    "torero",
+    "arena",
+    "madera",
+    "pera",
+    "loro",
+    "arete",
+    "rosa",
+    "rata",
+    "perro",
+    "rana",
+    "torre",
+    "remo",
+    "ruleta",
+    "ropa"
+   ],
+   "palabrasConImagen": [
+    "toro",
+    "rosa",
+    "aro",
+    "loro",
+    "rana",
+    "perro",
+    "rata",
+    "torre",
+    "remo",
+    "ropa",
+    "salero",
+    "mora",
+    "muro",
+    "mariposa",
+    "torero",
+    "arena",
+    "madera",
+    "pera",
+    "arete",
+    "ruleta"
+   ],
+   "frases": [
+    "el loro mira la rosa",
+    "la rana sube al muro",
+    "el toro come pera"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 10,
+   "id": "c",
+   "mundo": 1,
+   "etiqueta": "C",
+   "silabas": [
+    "ca",
+    "co",
+    "cu"
+   ],
+   "palabras": [
+    "casa",
+    "corona",
+    "cara",
+    "capa",
+    "vaca",
+    "campana",
+    "cangrejo"
+   ],
+   "palabrasConImagen": [
+    "casa",
+    "corona",
+    "cara",
+    "capa",
+    "vaca",
+    "campana",
+    "cangrejo"
+   ],
+   "frases": [
+    "la vaca mira la casa",
+    "mi casa tiene una campana",
+    "el cangrejo sale a la arena"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 11,
+   "id": "ñ",
+   "mundo": 1,
+   "etiqueta": "Ñ",
+   "silabas": [
+    "ña",
+    "ñe",
+    "ñi",
+    "ño",
+    "ñu"
+   ],
+   "palabras": [
+    "niña",
+    "señora",
+    "niño",
+    "uña",
+    "piña",
+    "caña",
+    "araña"
+   ],
+   "palabrasConImagen": [
+    "niña",
+    "araña",
+    "señora",
+    "niño",
+    "uña",
+    "piña",
+    "caña"
+   ],
+   "frases": [
+    "la niña come piña",
+    "la araña sube a la caña",
+    "el niño mira la araña"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 12,
+   "id": "vv",
+   "mundo": 1,
+   "etiqueta": "V",
+   "silabas": [
+    "va",
+    "ve",
+    "vi",
+    "vo",
+    "vu"
+   ],
+   "palabras": [
+    "vaca",
+    "pavo",
+    "nave",
+    "uva",
+    "vaso",
+    "llave",
+    "vinagre"
+   ],
+   "palabrasConImagen": [
+    "vaca",
+    "uva",
+    "pavo",
+    "nave",
+    "vaso",
+    "llave",
+    "vinagre"
+   ],
+   "frases": [
+    "la vaca come uva",
+    "el pavo toma agua",
+    "papá usa la llave"
+   ],
+   "color": "#d6336c"
+  },
+  {
+   "orden": 13,
+   "id": "b",
+   "mundo": 1,
+   "etiqueta": "B",
+   "silabas": [
+    "ba",
+    "be",
+    "bi",
+    "bo",
+    "bu"
+   ],
+   "palabras": [
+    "nube",
+    "cubo",
+    "bate",
+    "bata",
+    "lobo",
+    "bola",
+    "burro"
+   ],
+   "palabrasConImagen": [
+    "burro",
+    "lobo",
+    "bola",
+    "nube",
+    "cubo",
+    "bate",
+    "bata"
+   ],
+   "frases": [
+    "el burro sube la loma",
+    "el lobo mira la nube",
+    "la bola está en el cubo"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 14,
+   "id": "g",
+   "mundo": 1,
+   "etiqueta": "G",
+   "silabas": [
+    "ga",
+    "go",
+    "gu"
+   ],
+   "palabras": [
+    "gato",
+    "soga",
+    "goma",
+    "lago",
+    "gotero",
+    "gusano",
+    "mago",
+    "laguna",
+    "regalo"
+   ],
+   "palabrasConImagen": [
+    "gato",
+    "gusano",
+    "soga",
+    "lago",
+    "goma",
+    "gotero",
+    "mago",
+    "laguna",
+    "regalo"
+   ],
+   "frases": [
+    "el mago tiene un regalo",
+    "el gato mira el gusano",
+    "la soga está en el lago"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 15,
+   "id": "y",
+   "mundo": 1,
+   "etiqueta": "Y",
+   "silabas": [
+    "ya",
+    "ye",
+    "yi",
+    "yo",
+    "yu"
+   ],
+   "palabras": [
+    "yate",
+    "rayo",
+    "payaso",
+    "yuca",
+    "yeso",
+    "arroyo",
+    "playa"
+   ],
+   "palabrasConImagen": [
+    "yate",
+    "rayo",
+    "payaso",
+    "yuca",
+    "yeso",
+    "arroyo",
+    "playa"
+   ],
+   "frases": [
+    "el yate va a la playa",
+    "el payaso come yuca",
+    "la playa tiene un arroyo"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 16,
+   "id": "f",
+   "mundo": 1,
+   "etiqueta": "F",
+   "silabas": [
+    "fa",
+    "fe",
+    "fi",
+    "fo",
+    "fu"
+   ],
+   "palabras": [
+    "faro",
+    "foco",
+    "café",
+    "sofá",
+    "teléfono",
+    "profesor",
+    "elefante"
+   ],
+   "palabrasConImagen": [
+    "faro",
+    "foco",
+    "sofá",
+    "café",
+    "teléfono",
+    "profesor",
+    "elefante"
+   ],
+   "frases": [
+    "el elefante toma café",
+    "papá apaga el foco",
+    "el profesor usa el teléfono"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 17,
+   "id": "h",
+   "mundo": 1,
+   "etiqueta": "H",
+   "silabas": [
+    "ha",
+    "he",
+    "hi",
+    "ho",
+    "hu"
+   ],
+   "palabras": [
+    "hilo",
+    "helado",
+    "humo",
+    "higo",
+    "hada",
+    "herradura",
+    "haba",
+    "hamaca"
+   ],
+   "palabrasConImagen": [
+    "hilo",
+    "helado",
+    "humo",
+    "higo",
+    "hada",
+    "herradura",
+    "haba",
+    "hamaca"
+   ],
+   "frases": [
+    "el hada come helado",
+    "papá mira el humo",
+    "mamá usa el hilo"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 18,
+   "id": "z",
+   "mundo": 1,
+   "etiqueta": "Z",
+   "silabas": [
+    "za",
+    "ze",
+    "zi",
+    "zo",
+    "zu"
+   ],
+   "palabras": [
+    "zorra",
+    "tiza",
+    "buzo",
+    "zapato",
+    "pozo",
+    "cabeza",
+    "calabaza"
+   ],
+   "palabrasConImagen": [
+    "zorra",
+    "zapato",
+    "tiza",
+    "buzo",
+    "pozo",
+    "cabeza",
+    "calabaza"
+   ],
+   "frases": [
+    "papá pinta el zapato",
+    "el buzo mira el pozo",
+    "la zorra come calabaza"
+   ],
+   "color": "#d6336c"
+  },
+  {
+   "orden": 19,
+   "id": "ll",
+   "mundo": 1,
+   "etiqueta": "LL",
+   "silabas": [
+    "lla",
+    "lle",
+    "lli",
+    "llo",
+    "llu"
+   ],
+   "palabras": [
+    "llave",
+    "gallina",
+    "llama",
+    "olla",
+    "ballena",
+    "anillo",
+    "galleta"
+   ],
+   "palabrasConImagen": [
+    "llave",
+    "olla",
+    "anillo",
+    "ballena",
+    "gallina",
+    "llama",
+    "galleta"
+   ],
+   "frases": [
+    "la gallina come galleta",
+    "mamá lava la olla",
+    "el anillo está en la olla"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 20,
+   "id": "gu",
+   "mundo": 1,
+   "etiqueta": "GUE GUI",
+   "silabas": [
+    "gue",
+    "gui"
+   ],
+   "palabras": [
+    "águila",
+    "guiso",
+    "juguete",
+    "guitarra"
+   ],
+   "palabrasConImagen": [
+    "guitarra",
+    "águila",
+    "guiso",
+    "juguete"
+   ],
+   "frases": [
+    "el águila mira el guiso",
+    "papá toca la guitarra",
+    "mi juguete es una guitarra"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 21,
+   "id": "ce",
+   "mundo": 1,
+   "etiqueta": "CE CI",
+   "silabas": [
+    "ce",
+    "ci"
+   ],
+   "palabras": [
+    "cine",
+    "cereza",
+    "cocina",
+    "cebolla",
+    "bicicleta",
+    "florecita",
+    "cinta"
+   ],
+   "palabrasConImagen": [
+    "cebolla",
+    "cocina",
+    "cine",
+    "cereza",
+    "bicicleta",
+    "florecita",
+    "cinta"
+   ],
+   "frases": [
+    "la cebolla está en la cocina",
+    "la niña come cereza",
+    "mamá sube a la bicicleta"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 22,
+   "id": "ch",
+   "mundo": 1,
+   "etiqueta": "CH",
+   "silabas": [
+    "cha",
+    "che",
+    "chi",
+    "cho",
+    "chu"
+   ],
+   "palabras": [
+    "choza",
+    "techo",
+    "coche",
+    "chocolate",
+    "lechuga",
+    "leche",
+    "broche"
+   ],
+   "palabrasConImagen": [
+    "choza",
+    "techo",
+    "coche",
+    "chocolate",
+    "lechuga",
+    "leche",
+    "broche"
+   ],
+   "frases": [
+    "mamá toma leche con chocolate",
+    "la lechuga está en el coche",
+    "mamá usa un broche"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 23,
+   "id": "qu",
+   "mundo": 1,
+   "etiqueta": "QUE QUI",
+   "silabas": [
+    "que",
+    "qui"
+   ],
+   "palabras": [
+    "queso",
+    "chaqueta",
+    "terráqueo",
+    "bosque",
+    "parque"
+   ],
+   "palabrasConImagen": [
+    "queso",
+    "chaqueta",
+    "terráqueo",
+    "bosque",
+    "parque"
+   ],
+   "frases": [
+    "el queso está en la mesa",
+    "papá usa la chaqueta",
+    "vamos al parque"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 24,
+   "id": "ge",
+   "mundo": 1,
+   "etiqueta": "GE GI",
+   "silabas": [
+    "ge",
+    "gi"
+   ],
+   "palabras": [
+    "gemelo",
+    "página",
+    "gema",
+    "oxígeno"
+   ],
+   "palabrasConImagen": [
+    "gema",
+    "gemelo",
+    "página",
+    "oxígeno"
+   ],
+   "frases": [
+    "la gema es de mamá",
+    "mi gemelo mira la página",
+    "la página tiene una gema"
+   ],
+   "color": "#d6336c"
+  },
+  {
+   "orden": 25,
+   "id": "es",
+   "mundo": 2,
+   "etiqueta": "es os is as us",
+   "silabas": [
+    "es",
+    "os",
+    "is",
+    "as",
+    "us"
+   ],
+   "palabras": [
+    "escudo",
+    "bosque",
+    "máscara",
+    "pasto",
+    "pescado",
+    "escala",
+    "mosca",
+    "isla",
+    "estuche",
+    "poste"
+   ],
+   "palabrasConImagen": [
+    "isla",
+    "escoba",
+    "escudo",
+    "bosque",
+    "máscara",
+    "pasto",
+    "pescado",
+    "escala",
+    "mosca",
+    "estuche",
+    "poste"
+   ],
+   "frases": [
+    "la mosca está en la escoba",
+    "papá come pescado",
+    "el poste está en el pasto"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 26,
+   "id": "an",
+   "mundo": 2,
+   "etiqueta": "an en in on un",
+   "silabas": [
+    "an",
+    "en",
+    "in",
+    "on",
+    "un"
+   ],
+   "palabras": [
+    "banco",
+    "ventana",
+    "cinta",
+    "patín",
+    "ratón",
+    "manzana",
+    "bandera",
+    "botón",
+    "naranja"
+   ],
+   "palabrasConImagen": [
+    "manzana",
+    "banco",
+    "ventana",
+    "cinta",
+    "patín",
+    "ratón",
+    "bandera",
+    "botón",
+    "naranja"
+   ],
+   "frases": [
+    "la naranja está en el banco",
+    "el ratón sube a la ventana",
+    "mi patín es verde"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 27,
+   "id": "ar",
+   "mundo": 2,
+   "etiqueta": "ar er ir or ur",
+   "silabas": [
+    "ar",
+    "er",
+    "ir",
+    "or",
+    "ur"
+   ],
+   "palabras": [
+    "arpa",
+    "parque",
+    "collar",
+    "barco",
+    "jardín",
+    "cerdo",
+    "azúcar",
+    "hormiga"
+   ],
+   "palabrasConImagen": [
+    "hormiga",
+    "arpa",
+    "parque",
+    "collar",
+    "barco",
+    "jardín",
+    "cerdo",
+    "azúcar"
+   ],
+   "frases": [
+    "la hormiga come azúcar",
+    "el cerdo come en el jardín",
+    "mamá toca el arpa"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 28,
+   "id": "al",
+   "mundo": 2,
+   "etiqueta": "al el il ol ul",
+   "silabas": [
+    "al",
+    "el",
+    "il",
+    "ol",
+    "ul"
+   ],
+   "palabras": [
+    "selva",
+    "pastel",
+    "mantel",
+    "pulpo",
+    "grillo",
+    "estrella",
+    "brújula"
+   ],
+   "palabrasConImagen": [
+    "pulpo",
+    "selva",
+    "pastel",
+    "mantel",
+    "grillo",
+    "estrella",
+    "brújula"
+   ],
+   "frases": [
+    "el pulpo come pastel",
+    "el grillo está en la selva",
+    "la estrella sale en la noche"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 29,
+   "id": "ez",
+   "mundo": 2,
+   "etiqueta": "ez az iz oz uz",
+   "silabas": [
+    "ez",
+    "az",
+    "iz",
+    "oz",
+    "uz"
+   ],
+   "palabras": [
+    "lápiz",
+    "brazo",
+    "choza",
+    "tiza",
+    "buzo",
+    "pozo",
+    "cabeza"
+   ],
+   "palabrasConImagen": [
+    "lápiz",
+    "brazo",
+    "choza",
+    "tiza",
+    "buzo",
+    "pozo",
+    "cabeza"
+   ],
+   "frases": [
+    "el lápiz está en la mesa",
+    "el buzo come arroz",
+    "mamá usa la tiza"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 30,
+   "id": "em",
+   "mundo": 2,
+   "etiqueta": "am em im om um",
+   "silabas": [
+    "em",
+    "um",
+    "am",
+    "om",
+    "im"
+   ],
+   "palabras": [
+    "marimba",
+    "campesino",
+    "tambora",
+    "bombero",
+    "pluma",
+    "cromo",
+    "crema"
+   ],
+   "palabrasConImagen": [
+    "campana",
+    "marimba",
+    "campesino",
+    "tambora",
+    "bombero",
+    "pluma",
+    "cromo",
+    "crema"
+   ],
+   "frases": [
+    "el bombero toca la campana",
+    "el campesino come crema",
+    "mamá toca la marimba"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 31,
+   "id": "ey",
+   "mundo": 2,
+   "etiqueta": "ay ey oy uy",
+   "silabas": [
+    "ey",
+    "uy",
+    "ay",
+    "oy"
+   ],
+   "palabras": [
+    "rey",
+    "playa",
+    "rayo",
+    "payaso",
+    "arroyo"
+   ],
+   "palabrasConImagen": [
+    "rey",
+    "playa",
+    "rayo",
+    "payaso",
+    "arroyo"
+   ],
+   "frases": [
+    "el rey está en la playa",
+    "el buey mira el rayo",
+    "hoy el payaso está muy contento"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 32,
+   "id": "xi",
+   "mundo": 2,
+   "etiqueta": "xa xe xi xo xu",
+   "silabas": [
+    "xi",
+    "xe",
+    "xo",
+    "xa",
+    "xu"
+   ],
+   "palabras": [
+    "examen",
+    "oxígeno",
+    "taxi"
+   ],
+   "palabrasConImagen": [
+    "taxi",
+    "examen",
+    "oxígeno"
+   ],
+   "frases": [
+    "papá va en taxi",
+    "mi examen es hoy",
+    "el taxi va muy rápido"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 33,
+   "id": "oc",
+   "mundo": 2,
+   "etiqueta": "ac ec ic oc uc",
+   "silabas": [
+    "oc",
+    "ac",
+    "ec",
+    "ic",
+    "uc"
+   ],
+   "palabras": [
+    "doctor",
+    "recreo",
+    "chicle",
+    "fleco",
+    "flecha",
+    "precio",
+    "vaca"
+   ],
+   "palabrasConImagen": [
+    "doctor",
+    "recreo",
+    "chicle",
+    "fleco",
+    "flecha",
+    "precio",
+    "vaca"
+   ],
+   "frases": [
+    "el doctor come chicle",
+    "la flecha tiene un fleco",
+    "vamos a recreo"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 34,
+   "id": "pl",
+   "mundo": 3,
+   "etiqueta": "pla ple pli plo plu",
+   "silabas": [
+    "pla",
+    "plu",
+    "plo",
+    "pli",
+    "ple"
+   ],
+   "palabras": [
+    "playa",
+    "planeta",
+    "pluma",
+    "plato",
+    "plaza",
+    "templo",
+    "placa",
+    "plomo"
+   ],
+   "palabrasConImagen": [
+    "pluma",
+    "plato",
+    "playa",
+    "planeta",
+    "plaza",
+    "templo",
+    "placa",
+    "plomo"
+   ],
+   "frases": [
+    "la pluma está en el plato",
+    "vamos a la playa",
+    "la placa es de plomo"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 35,
+   "id": "cl",
+   "mundo": 3,
+   "etiqueta": "cla cle cli clo clu",
+   "silabas": [
+    "cla",
+    "cli",
+    "clo",
+    "cle",
+    "clu"
+   ],
+   "palabras": [
+    "clavo",
+    "chicle",
+    "bicicleta",
+    "clase",
+    "clima",
+    "tecla"
+   ],
+   "palabrasConImagen": [
+    "bicicleta",
+    "clavo",
+    "chicle",
+    "clase",
+    "clima",
+    "tecla"
+   ],
+   "frases": [
+    "el clavo está en la clase",
+    "mamá toca la tecla",
+    "el clima es bueno"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 36,
+   "id": "bl",
+   "mundo": 3,
+   "etiqueta": "bla ble bli blo blu",
+   "silabas": [
+    "ble",
+    "blu",
+    "blo",
+    "bli",
+    "bla"
+   ],
+   "palabras": [
+    "blusa",
+    "mueble",
+    "pueblo",
+    "niebla",
+    "cable",
+    "roble"
+   ],
+   "palabrasConImagen": [
+    "pueblo",
+    "blusa",
+    "mueble",
+    "niebla",
+    "cable",
+    "roble"
+   ],
+   "frases": [
+    "la blusa está en el mueble",
+    "el roble está en el pueblo",
+    "el cable es blanco"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 37,
+   "id": "gl",
+   "mundo": 3,
+   "etiqueta": "gla gle gli glo glu",
+   "silabas": [
+    "glo",
+    "gli",
+    "gla",
+    "gle",
+    "glu"
+   ],
+   "palabras": [
+    "regla",
+    "iglesia",
+    "globo",
+    "gladiolo"
+   ],
+   "palabrasConImagen": [
+    "iglesia",
+    "globo",
+    "regla",
+    "gladiolo"
+   ],
+   "frases": [
+    "el globo sube al cielo",
+    "papá usa la regla",
+    "la iglesia tiene gladiolos"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 38,
+   "id": "fl",
+   "mundo": 3,
+   "etiqueta": "fla fle fli flo flu",
+   "silabas": [
+    "fle",
+    "flu",
+    "fla",
+    "fli",
+    "flo"
+   ],
+   "palabras": [
+    "florecita",
+    "fleco",
+    "florero",
+    "flecha"
+   ],
+   "palabrasConImagen": [
+    "flecha",
+    "florero",
+    "florecita",
+    "fleco"
+   ],
+   "frases": [
+    "la flecha está en el florero",
+    "la florecita es de mamá",
+    "la ropa tiene un fleco"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 39,
+   "id": "pr",
+   "mundo": 3,
+   "etiqueta": "pra pre pri pro pru",
+   "silabas": [
+    "pre",
+    "pro",
+    "pru",
+    "pra",
+    "pri"
+   ],
+   "palabras": [
+    "primo",
+    "precio",
+    "profesor",
+    "prado",
+    "primero"
+   ],
+   "palabrasConImagen": [
+    "prado",
+    "primo",
+    "precio",
+    "profesor",
+    "primero"
+   ],
+   "frases": [
+    "mi primo está en el prado",
+    "el profesor es el primero",
+    "el precio es bueno"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 40,
+   "id": "tr",
+   "mundo": 3,
+   "etiqueta": "tra tre tri tro tru",
+   "silabas": [
+    "tre",
+    "tro",
+    "tru",
+    "tra",
+    "tri"
+   ],
+   "palabras": [
+    "retrato",
+    "trineo",
+    "trapo",
+    "sastre",
+    "estrella",
+    "potro"
+   ],
+   "palabrasConImagen": [
+    "potro",
+    "retrato",
+    "trineo",
+    "trapo",
+    "sastre",
+    "estrella"
+   ],
+   "frases": [
+    "el potro come en el prado",
+    "el sastre usa un trapo",
+    "la estrella mira el trineo"
+   ],
+   "color": "#8e6bd8"
+  },
+  {
+   "orden": 41,
+   "id": "gr",
+   "mundo": 3,
+   "etiqueta": "gra gre gri gro gru",
+   "silabas": [
+    "gra",
+    "gri",
+    "gro",
+    "gre",
+    "gru"
+   ],
+   "palabras": [
+    "gruta",
+    "vinagre",
+    "cangrejo",
+    "granero",
+    "grillo"
+   ],
+   "palabrasConImagen": [
+    "grillo",
+    "gruta",
+    "vinagre",
+    "cangrejo",
+    "granero"
+   ],
+   "frases": [
+    "el grillo está en la gruta",
+    "el cangrejo está en el granero",
+    "mamá usa vinagre"
+   ],
+   "color": "#e8505b"
+  },
+  {
+   "orden": 42,
+   "id": "dr",
+   "mundo": 3,
+   "etiqueta": "dra dre dri dro dru",
+   "silabas": [
+    "dra",
+    "dru",
+    "dri",
+    "dre",
+    "dro"
+   ],
+   "palabras": [
+    "drama",
+    "madrina",
+    "taladro",
+    "piedra",
+    "padre",
+    "ladrillo",
+    "cuadro"
+   ],
+   "palabrasConImagen": [
+    "cuadro",
+    "dragón",
+    "drama",
+    "madrina",
+    "taladro",
+    "piedra",
+    "padre",
+    "ladrillo"
+   ],
+   "frases": [
+    "mi padre pinta un cuadro",
+    "mi madrina usa la piedra",
+    "papá usa el taladro"
+   ],
+   "color": "#2a9d8f"
+  },
+  {
+   "orden": 43,
+   "id": "cr",
+   "mundo": 3,
+   "etiqueta": "cra cre cri cro cru",
+   "silabas": [
+    "cre",
+    "cru",
+    "cro",
+    "cri",
+    "cra"
+   ],
+   "palabras": [
+    "crema",
+    "cromo",
+    "cráter",
+    "recreo"
+   ],
+   "palabrasConImagen": [
+    "recreo",
+    "crema",
+    "cromo",
+    "cráter"
+   ],
+   "frases": [
+    "mamá come crema",
+    "vamos al recreo",
+    "la luna tiene un cráter"
+   ],
+   "color": "#3a86ff"
+  },
+  {
+   "orden": 44,
+   "id": "br",
+   "mundo": 3,
+   "etiqueta": "bra bre bri bro bru",
+   "silabas": [
+    "bra",
+    "bri",
+    "bru",
+    "bro",
+    "bre"
+   ],
+   "palabras": [
+    "brazo",
+    "libro",
+    "broche",
+    "cabra",
+    "sombrero",
+    "brújula",
+    "bruja"
+   ],
+   "palabrasConImagen": [
+    "bruja",
+    "brazo",
+    "libro",
+    "broche",
+    "cabra",
+    "sombrero",
+    "brújula"
+   ],
+   "frases": [
+    "la bruja tiene un sombrero",
+    "la cabra come el libro",
+    "mamá usa la brújula"
+   ],
+   "color": "#f08a24"
+  },
+  {
+   "orden": 45,
+   "id": "fr",
+   "mundo": 3,
+   "etiqueta": "fra fre fri fro fru",
+   "silabas": [
+    "fre",
+    "fru",
+    "fro",
+    "fri",
+    "fra"
+   ],
+   "palabras": [
+    "franela",
+    "frutero",
+    "freno",
+    "cofre",
+    "fresa"
+   ],
+   "palabrasConImagen": [
+    "fresa",
+    "cofre",
+    "franela",
+    "frutero",
+    "freno"
+   ],
+   "frases": [
+    "la fresa está en el frutero",
+    "el cofre tiene una fresa",
+    "la franela es nueva"
+   ],
+   "color": "#8e6bd8"
+  }
+ ]
+}

@@ -8,11 +8,11 @@
 
 **Tech Stack:** Flutter 3.44 / Dart 3.12, Riverpod, go_router, Drift, flutter_svg, flutter_animate, flutter_tts. App en `C:\Sistemas\Aprende\app`. Comandos desde esa carpeta.
 
-**Spec:** `docs/superpowers/specs/2026-11-15-igualar-juego-html-design.md` (aprobado). Referencia viva: `assets/nacho/prototipo_html/nacho_prototipo.html` y capturas en `docs/superpowers/specs/reference/`.
+**Spec:** `docs/superpowers/specs/2026-11-15-igualar-juego-html-design.md` (aprobado). Referencia viva: capturas en `docs/superpowers/specs/reference/`.
 
 ## Global Constraints
 
-- Imagen de una palabra: JPG de Canva si existe, si no SVG; palabra sin archivo no se usa en actividades con dibujo (los datos ya están corregidos: `app/assets/books/nacho/imagenes.json` apunta a JPG).
+- Imagen de una palabra: JPG de Canva si existe, si no SVG; palabra sin archivo no se usa en actividades con dibujo (los datos ya están corregidos: `app/assets/books/silabilandia/imagenes.json` apunta a JPG).
 - Botones táctiles ≥ 64 dp (`Tokens.minTouch`). Respetar `MediaQuery.disableAnimations` (sin animaciones ni confeti). Lectura para lector de pantalla en todo control.
 - Sin dependencias de red; todo offline. Voz = `SpeechService` (flutter_tts); no se agregan efectos de sonido.
 - Paleta (valores exactos): cielo `#8fd3ff`, pasto `#6cc24a`, ámbar `#ffb703`, respuestas naranja `#ff9f1c`, azul `#3a86ff`, rojo `#e8505b`, turquesa `#2a9d8f`, morado `#8e6bd8`, rosa `#d6336c`, sílaba `#7cc6d6`, tarjeta crema `#fffdf4`, sendero `#c99a5b` con borde `#f5deb3`.

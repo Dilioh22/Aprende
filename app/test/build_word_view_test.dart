@@ -52,7 +52,7 @@ void main() {
     bool disableAnimations = false,
   }) async {
     book = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
     tester.view
       ..physicalSize = const Size(360, 640)

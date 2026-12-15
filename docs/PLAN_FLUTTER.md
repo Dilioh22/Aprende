@@ -1,4 +1,4 @@
-# Plan de migración a Flutter — "Lalo y las sílabas" (Libro Nacho)
+# Plan de migración a Flutter — "Lalo y las sílabas"
 
 Fecha: 2026-11-15 · Estado: **BORRADOR, pendiente de aprobación**
 
@@ -8,7 +8,7 @@ Fecha: 2026-11-15 · Estado: **BORRADOR, pendiente de aprobación**
 |---|---|
 | Contenido | 3 mundos, 45 niveles (24 / 9 / 12), 256 palabras (217 con dibujo), 193 frases, 259 entradas en `imagenes.json`. Rutas íntegras (0 rotas, 0 sin mapeo). |
 | Assets | 249 JPG + 47 SVG (~1.5 MB) |
-| Prototipo | `nacho_prototipo.html` (1.1 MB, imágenes en base64, todo en un archivo) |
+| Prototipo | HTML de un solo archivo (retirado del repo) |
 | Actividades | Aprende (ver + escuchar), Escucha-sílaba, Imagen→palabra, Armar palabra (arrastrar sílabas), Ordenar frase, Trazar frase (canvas) |
 | Puntaje | 1–3 estrellas por nivel según fallos (≤1 → 3, ≤4 → 2, resto → 1); álbum de stickers; progreso en `localStorage` |
 | Voz | `speechSynthesis` es-ES, rate 0.75 |
@@ -16,8 +16,8 @@ Fecha: 2026-11-15 · Estado: **BORRADOR, pendiente de aprobación**
 | Mapa | camino en zigzag por mundo, nodo "siguiente" |
 
 ### Problemas detectados
-1. **Inconsistencia de nombre**: carpeta "Nacho", prototipo "Lalo". Definir un solo nombre/mascota.
-2. **Licencia (riesgo alto)**: el contenido proviene del "Libro Nacho" (Susaeta). Publicar en tiendas requiere autorización o reescribir contenido y dibujos propios. Resolverlo ANTES de publicar.
+1. **Nombre**: resuelto, la app se llama Silabilandia y la mascota Lalo.
+2. **Licencia (resuelto)**: el contenido del libro original se reemplazó por contenido propio (frases nuevas, palabras de uso común e ilustraciones propias).
 3. **Imágenes mezcladas**: JPG de Canva + SVG propios + emojis de respaldo. Unificar estilo.
 4. **Datos duplicados**: el prototipo tiene el contenido embebido; la fuente de verdad debe ser `niveles.json`.
 5. **Sin registro de jugador**: solo un progreso anónimo local.
@@ -89,7 +89,7 @@ Agregar un tipo nuevo = una clase + registro, sin tocar el resto.
 ### Multi-libro
 Cada libro es un **paquete de contenido**:
 ```
-assets/books/nacho/manifest.json   # id, título, versión, mascota, paleta, idioma, orden de mundos, licencia
+assets/books/silabilandia/manifest.json   # id, título, versión, mascota, paleta, idioma, orden de mundos, licencia
 ```
 - `BookRepository` carga el manifest; la pantalla "Biblioteca" lista libros.
 - El progreso se guarda por `(playerId, bookId, levelId)`.
@@ -176,7 +176,7 @@ Estimación orientativa: MVP jugable (fases 0–7) ≈ 6–8 semanas con una per
 
 | Riesgo | Prob. | Impacto | Mitigación |
 |---|---|---|---|
-| Derechos del libro Susaeta | Alta | Alto | Autorización escrita o contenido/ilustraciones propias antes de publicar |
+| Derechos de contenido de terceros | Baja | Alto | Contenido y dibujos propios; no copiar textos de libros publicados |
 | Calidad del TTS en español según dispositivo | Media | Medio | Audios pregrabados como prioridad, TTS de respaldo |
 | Silabeo incorrecto en casos raros | Media | Medio | Sílabas precalculadas en JSON por libro + algoritmo de respaldo |
 | Trazado impreciso en pantallas pequeñas | Media | Bajo | Trazado tolerante, sin evaluar forma exacta en v1 |
@@ -185,8 +185,8 @@ Estimación orientativa: MVP jugable (fases 0–7) ≈ 6–8 semanas con una per
 
 ## 12. Decisiones pendientes
 
-1. Nombre final: ¿**Nacho** o **Lalo**?
-2. ¿Hay permiso/licencia de Susaeta, o se rehará el contenido?
+1. ~~Nombre final~~: Silabilandia, con Lalo.
+2. ~~Licencia del libro~~: resuelto con contenido propio.
 3. Plataformas objetivo: ¿solo Android, o también iOS/tableta/web?
 4. ¿Nube y cuenta de padres desde el inicio, o 100 % offline en v1?
 5. Rango de edad objetivo (define tamaños, vocabulario y dificultad).

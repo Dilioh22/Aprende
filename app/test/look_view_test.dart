@@ -30,7 +30,7 @@ void main() {
 
   Future<void> pumpLook(WidgetTester tester, {String level = 'm'}) async {
     book = (await tester.runAsync(
-      () => BookRepository(bundle: PlatformAssetBundle()).load('nacho'),
+      () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
     tester.view
       ..physicalSize = const Size(360, 640)

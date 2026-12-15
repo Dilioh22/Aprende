@@ -76,7 +76,7 @@ void main() {
       }
       final book = await BookRepository(
         bundle: PlatformAssetBundle(),
-      ).load('nacho');
+      ).load('silabilandia');
       wordByBasename = {
         for (final e in book.imagenes.entries) e.value.split('/').last: e.key,
       };

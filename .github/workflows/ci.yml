@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, feature/igualar-juego-html]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  analyze:
+    name: Análisis estático
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.0
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test || echo "::warning::Hay archivos sin formatear (dart format)"
+      - run: flutter analyze
+
+  test:
+    name: Pruebas
+    # Las capturas golden (test/goldens) se generaron en Windows: en Linux la
+    # fuente se dibuja distinto y la comparación falla. Por eso corre en Windows.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.0
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - name: Guardar diferencias de goldens si fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: app/test/failures/
+          if-no-files-found: ignore
