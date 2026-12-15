@@ -237,7 +237,7 @@ class _WorldSection extends StatelessWidget {
                   // Cada portada es cuadrada: se enfoca donde está lo importante
                   // (oruga, búho, castillo).
                   alignment: Alignment(0, const [0.0, -0.7, -0.5][i % 3]),
-                  errorBuilder: (_, __, ___) => DecoratedBox(
+                  errorBuilder: (_, _, _) => DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(colors: Tokens.worldGradients[i]),
                     ),
