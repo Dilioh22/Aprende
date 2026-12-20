@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -34,6 +35,29 @@ void main() {
     for (final e in book.imagenes.entries) {
       final data = await rootBundle.load(e.value);
       expect(data.lengthInBytes, greaterThan(0), reason: e.key);
+    }
+  });
+
+  test('cada figura declarada tiene saludo corto y las 5 capas SVG', () async {
+    final book = await BookRepository().load('silabilandia');
+    const capas = ['cuerpo', 'cabeza', 'ojos', 'brazo_izq', 'brazo_der'];
+    final conFigura = book.niveles.where((l) => l.figura != null).toList();
+    expect(conFigura, isNotEmpty);
+    for (final l in conFigura) {
+      final f = l.figura!;
+      expect(f.nombre, isNotEmpty, reason: l.id);
+      expect(
+        f.saludo.split(RegExp(r'\s+')).length,
+        lessThanOrEqualTo(10),
+        reason: 'saludo de ${l.id}',
+      );
+      var total = 0;
+      for (final c in capas) {
+        final file = File('assets/figuras/${l.id}/$c.svg');
+        expect(file.existsSync(), isTrue, reason: file.path);
+        total += file.lengthSync();
+      }
+      expect(total, lessThan(30720), reason: 'peso de ${l.id}');
     }
   });
 }

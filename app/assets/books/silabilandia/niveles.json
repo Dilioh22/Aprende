@@ -62,7 +62,11 @@
     "escoba"
    ],
    "frases": [],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Oso",
+    "saludo": "Soy el Oso. A, e, i, o, u"
+   }
   },
   {
    "orden": 2,
@@ -99,7 +103,11 @@
     "mi mamá come manzana",
     "amo esa loma"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Mono",
+    "saludo": "Soy el Mono. Ma, me, mi, mo, mu"
+   }
   },
   {
    "orden": 3,
@@ -136,7 +144,11 @@
     "el sapo sube a la loma",
     "papá ama a mamá"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Pato",
+    "saludo": "Soy el Pato. Pa, pe, pi, po, pu"
+   }
   },
   {
    "orden": 4,

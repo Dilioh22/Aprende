@@ -39,6 +39,20 @@ class World {
   final String nombre;
 }
 
+/// Figura animada que acompaña un nivel (opcional).
+@immutable
+class Figura {
+  const Figura({required this.nombre, required this.saludo});
+
+  factory Figura.fromJson(Map<String, dynamic> j) => Figura(
+        nombre: j['nombre'] as String,
+        saludo: j['saludo'] as String,
+      );
+
+  final String nombre;
+  final String saludo;
+}
+
 @immutable
 class Level {
   const Level({
@@ -51,6 +65,7 @@ class Level {
     required this.palabrasConImagen,
     required this.frases,
     required this.color,
+    this.figura,
   });
 
   factory Level.fromJson(Map<String, dynamic> j) => Level(
@@ -63,6 +78,9 @@ class Level {
         palabrasConImagen: List<String>.from(j['palabrasConImagen'] as List),
         frases: List<String>.from(j['frases'] as List),
         color: _parseColor(j['color'] as String),
+        figura: j['figura'] == null
+            ? null
+            : Figura.fromJson(j['figura'] as Map<String, dynamic>),
       );
 
   final int orden;
@@ -76,6 +94,9 @@ class Level {
 
   /// Color ARGB (0xFFRRGGBB).
   final int color;
+
+  /// Figura animada del nivel; los niveles sin figura la dejan nula.
+  final Figura? figura;
 
   static int _parseColor(String hex) =>
       0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16);
