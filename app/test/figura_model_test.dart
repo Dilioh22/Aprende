@@ -11,7 +11,7 @@ Map<String, dynamic> _nivel({Map<String, dynamic>? figura}) => {
   'palabrasConImagen': <String>[],
   'frases': <String>[],
   'color': '#e8505b',
-  if (figura != null) 'figura': figura,
+  'figura': ?figura,
 };
 
 void main() {
