@@ -460,6 +460,7 @@ class _Stage extends StatelessWidget {
             key: const Key('lesson-figura'),
             levelId: levelId,
             estado: figuraEstado,
+            etiqueta: figura!.nombre,
           ),
         ],
       ],

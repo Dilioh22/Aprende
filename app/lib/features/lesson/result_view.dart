@@ -70,6 +70,7 @@ class _ResultViewState extends State<ResultView> {
                 key: const Key('result-figura'),
                 levelId: widget.level.id,
                 estado: FiguraEstado.fiesta,
+                etiqueta: widget.level.figura!.nombre,
                 size: 96,
               ),
               const SizedBox(height: Tokens.s8),

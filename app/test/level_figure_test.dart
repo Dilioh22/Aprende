@@ -34,7 +34,9 @@ void main() {
 
   testWidgets('un nivel sin SVG no lanza excepción', (tester) async {
     await tester.pumpWidget(
-      _app(const LevelFigure(levelId: 'no-existe', estado: FiguraEstado.saludo)),
+      _app(
+        const LevelFigure(levelId: 'no-existe', estado: FiguraEstado.saludo),
+      ),
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -56,6 +58,28 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
+
+  testWidgets(
+    'la etiqueta para lectores de pantalla es el nombre de la figura',
+    (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          const LevelFigure(
+            levelId: 'm',
+            estado: FiguraEstado.reposo,
+            etiqueta: 'Mono',
+          ),
+          reducir: true,
+        ),
+      );
+      expect(find.bySemanticsLabel('Mono'), findsOneWidget);
+      expect(find.bySemanticsLabel('Figura del nivel'), findsNothing);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('tiene etiqueta para lectores de pantalla', (tester) async {
     final semantics = tester.ensureSemantics();

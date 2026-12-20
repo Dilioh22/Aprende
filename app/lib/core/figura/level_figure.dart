@@ -12,12 +12,16 @@ class LevelFigure extends StatelessWidget {
     required this.levelId,
     required this.estado,
     this.size = 72,
+    this.etiqueta = 'Figura del nivel',
     super.key,
   });
 
   final String levelId;
   final FiguraEstado estado;
   final double size;
+
+  /// Lo que lee el lector de pantalla (el nombre de la figura).
+  final String etiqueta;
 
   // Hombros, en la alineación de -1 a 1 de cada capa (30,60 y 70,60 de 100).
   static const _hombroIzq = Alignment(-0.4, 0.2);
@@ -38,7 +42,7 @@ class LevelFigure extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Figura del nivel',
+      label: etiqueta,
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: size,
@@ -91,9 +95,19 @@ class LevelFigure extends StatelessWidget {
       case FiguraEstado.acierto:
         var a = w
             .animate(key: k)
-            .moveY(begin: 0, end: -salto, duration: 450.ms, curve: Curves.easeOut)
+            .moveY(
+              begin: 0,
+              end: -salto,
+              duration: 450.ms,
+              curve: Curves.easeOut,
+            )
             .then()
-            .moveY(begin: 0, end: salto, duration: 450.ms, curve: Curves.easeIn);
+            .moveY(
+              begin: 0,
+              end: salto,
+              duration: 450.ms,
+              curve: Curves.easeIn,
+            );
         if (esBrazo) {
           a = a.rotate(
             begin: 0,
@@ -133,9 +147,19 @@ class LevelFigure extends StatelessWidget {
         var a = w.animate(key: k);
         for (var i = 0; i < 3; i++) {
           a = a
-              .moveY(begin: 0, end: -salto, duration: 400.ms, curve: Curves.easeOut)
+              .moveY(
+                begin: 0,
+                end: -salto,
+                duration: 400.ms,
+                curve: Curves.easeOut,
+              )
               .then()
-              .moveY(begin: 0, end: salto, duration: 400.ms, curve: Curves.easeIn)
+              .moveY(
+                begin: 0,
+                end: salto,
+                duration: 400.ms,
+                curve: Curves.easeIn,
+              )
               .then();
         }
         if (esBrazo) {
