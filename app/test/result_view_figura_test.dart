@@ -11,7 +11,11 @@ import 'package:silabilandia/features/lesson/result_view.dart';
 void main() {
   late Book book;
 
-  Future<void> mount(WidgetTester tester, String levelId) async {
+  Future<void> mount(
+    WidgetTester tester,
+    String levelId, {
+    Level? level,
+  }) async {
     book = (await tester.runAsync(
       () => BookRepository(bundle: PlatformAssetBundle()).load('silabilandia'),
     ))!;
@@ -20,7 +24,7 @@ void main() {
         home: Scaffold(
           body: ResultView(
             book: book,
-            level: book.niveles.firstWhere((l) => l.id == levelId),
+            level: level ?? book.niveles.firstWhere((l) => l.id == levelId),
             result: const LevelResult(stars: 3, points: 90, mistakes: 0),
             hasNext: true,
             onMap: () {},
@@ -51,7 +55,21 @@ void main() {
   });
 
   testWidgets('un nivel sin figura no muestra ninguna', (tester) async {
-    await mount(tester, 's');
+    await mount(
+      tester,
+      'x',
+      level: const Level(
+        orden: 99,
+        id: 'x',
+        mundo: 1,
+        etiqueta: 'X',
+        silabas: ['xa'],
+        palabras: ['xa'],
+        palabrasConImagen: [],
+        frases: [],
+        color: 0xFF3A86FF,
+      ),
+    );
     expect(find.byKey(const Key('result-figura')), findsNothing);
     expect(find.text('¡Ganaste un sticker!'), findsOneWidget);
     await unmount(tester);

@@ -65,19 +65,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   }
 
-  FiguraEstado estado(WidgetTester tester) => tester
-      .widget<LevelFigure>(find.byKey(const Key('lesson-figura')))
-      .estado;
+  FiguraEstado estado(WidgetTester tester) =>
+      tester.widget<LevelFigure>(find.byKey(const Key('lesson-figura'))).estado;
 
-  testWidgets('el nivel M muestra su figura y un nivel sin figura no', (
-    tester,
-  ) async {
+  testWidgets('el nivel M muestra su figura', (tester) async {
     await open(tester, 'm');
     expect(find.byKey(const Key('lesson-figura')), findsOneWidget);
-    await close(tester);
-
-    await open(tester, 's');
-    expect(find.byKey(const Key('lesson-figura')), findsNothing);
     await close(tester);
   });
 

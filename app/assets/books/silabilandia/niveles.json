@@ -185,7 +185,11 @@
     "la mesa es de papá",
     "mamá pasa la masa"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Sapo",
+    "saludo": "Soy el Sapo. Sa, se, si, so, su"
+   }
   },
   {
    "orden": 5,
@@ -222,7 +226,11 @@
     "papá usa la pala",
     "la mula come lima"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "León",
+    "saludo": "Soy el León. La, le, li, lu, lo"
+   }
   },
   {
    "orden": 6,
@@ -264,7 +272,11 @@
     "la nena come maní",
     "el nene da la mano"
    ],
-   "color": "#d6336c"
+   "color": "#d6336c",
+   "figura": {
+    "nombre": "Nube",
+    "saludo": "Soy la Nube. Na, ne, ni, no, nu"
+   }
   },
   {
    "orden": 7,
@@ -307,7 +319,11 @@
     "papá sube a la moto",
     "mamá tapa la maleta"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Tortuga",
+    "saludo": "Soy la Tortuga. Ta, te, ti, to, tu"
+   }
   },
   {
    "orden": 8,
@@ -344,7 +360,11 @@
     "la dama toma soda",
     "papá me da una moneda"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Delfín",
+    "saludo": "Soy el Delfín. Da, de, di, do, du"
+   }
   },
   {
    "orden": 9,
@@ -406,7 +426,11 @@
     "la rana sube al muro",
     "el toro come pera"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Ratón",
+    "saludo": "Soy el Ratón. Ra, re, ri, ro, ru"
+   }
   },
   {
    "orden": 10,
@@ -441,7 +465,11 @@
     "mi casa tiene una campana",
     "el cangrejo sale a la arena"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Caballo",
+    "saludo": "Soy el Caballo. Ca, co, cu"
+   }
   },
   {
    "orden": 11,
@@ -478,7 +506,11 @@
     "la araña sube a la caña",
     "el niño mira la araña"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "Ñu",
+    "saludo": "Soy el Ñu. Ña, ñe, ñi, ño, ñu"
+   }
   },
   {
    "orden": 12,
@@ -515,7 +547,11 @@
     "el pavo toma agua",
     "papá usa la llave"
    ],
-   "color": "#d6336c"
+   "color": "#d6336c",
+   "figura": {
+    "nombre": "Vaca",
+    "saludo": "Soy la Vaca. Va, ve, vi, vo, vu"
+   }
   },
   {
    "orden": 13,
@@ -552,7 +588,11 @@
     "el lobo mira la nube",
     "la bola está en el cubo"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Ballena",
+    "saludo": "Soy la Ballena. Ba, be, bi, bo, bu"
+   }
   },
   {
    "orden": 14,
@@ -591,7 +631,11 @@
     "el gato mira el gusano",
     "la soga está en el lago"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Gato",
+    "saludo": "Soy el Gato. Ga, go, gu"
+   }
   },
   {
    "orden": 15,
@@ -628,7 +672,11 @@
     "el payaso come yuca",
     "la playa tiene un arroyo"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Yegua",
+    "saludo": "Soy la Yegua. Ya, ye, yi, yo, yu"
+   }
   },
   {
    "orden": 16,
@@ -665,7 +713,11 @@
     "papá apaga el foco",
     "el profesor usa el teléfono"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Foca",
+    "saludo": "Soy la Foca. Fa, fe, fi, fo, fu"
+   }
   },
   {
    "orden": 17,
@@ -704,7 +756,11 @@
     "papá mira el humo",
     "mamá usa el hilo"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "Hormiga",
+    "saludo": "Soy la Hormiga. Ha, he, hi, ho, hu"
+   }
   },
   {
    "orden": 18,
@@ -741,7 +797,11 @@
     "el buzo mira el pozo",
     "la zorra come calabaza"
    ],
-   "color": "#d6336c"
+   "color": "#d6336c",
+   "figura": {
+    "nombre": "Zorro",
+    "saludo": "Soy el Zorro. Za, ze, zi, zo, zu"
+   }
   },
   {
    "orden": 19,
@@ -778,7 +838,11 @@
     "mamá lava la olla",
     "el anillo está en la olla"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Llama",
+    "saludo": "Soy la Llama. Lla, lle, lli, llo, llu"
+   }
   },
   {
    "orden": 20,
@@ -806,7 +870,11 @@
     "papá toca la guitarra",
     "mi juguete es una guitarra"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Guepardo",
+    "saludo": "Soy el Guepardo. Gue, gui"
+   }
   },
   {
    "orden": 21,
@@ -840,7 +908,11 @@
     "la niña come cereza",
     "mamá sube a la bicicleta"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Cebra",
+    "saludo": "Soy la Cebra. Ce, ci"
+   }
   },
   {
    "orden": 22,
@@ -877,7 +949,11 @@
     "la lechuga está en el coche",
     "mamá usa un broche"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Chivo",
+    "saludo": "Soy el Chivo. Cha, che, chi, cho, chu"
+   }
   },
   {
    "orden": 23,
@@ -907,7 +983,11 @@
     "papá usa la chaqueta",
     "vamos al parque"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "Quetzal",
+    "saludo": "Soy el Quetzal. Que, qui"
+   }
   },
   {
    "orden": 24,
@@ -935,7 +1015,11 @@
     "mi gemelo mira la página",
     "la página tiene una gema"
    ],
-   "color": "#d6336c"
+   "color": "#d6336c",
+   "figura": {
+    "nombre": "Girasol",
+    "saludo": "Soy el Girasol. Ge, gi"
+   }
   },
   {
    "orden": 25,
@@ -979,7 +1063,11 @@
     "papá come pescado",
     "el poste está en el pasto"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Estrella",
+    "saludo": "Soy la Estrella. Es, os, is, as, us"
+   }
   },
   {
    "orden": 26,
@@ -1020,7 +1108,11 @@
     "el ratón sube a la ventana",
     "mi patín es verde"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Ancla",
+    "saludo": "Soy el Ancla. An, en, in, on, un"
+   }
   },
   {
    "orden": 27,
@@ -1059,7 +1151,11 @@
     "el cerdo come en el jardín",
     "mamá toca el arpa"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Ardilla",
+    "saludo": "Soy la Ardilla. Ar, er, ir, or, ur"
+   }
   },
   {
    "orden": 28,
@@ -1096,7 +1192,11 @@
     "el grillo está en la selva",
     "la estrella sale en la noche"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Alce",
+    "saludo": "Soy el Alce. Al, el, il, ol, ul"
+   }
   },
   {
    "orden": 29,
@@ -1133,7 +1233,11 @@
     "el buzo come arroz",
     "mamá usa la tiza"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "Avestruz",
+    "saludo": "Soy el Avestruz. Ez, az, iz, oz, uz"
+   }
   },
   {
    "orden": 30,
@@ -1171,7 +1275,11 @@
     "el campesino come crema",
     "mamá toca la marimba"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Embudo",
+    "saludo": "Soy el Embudo. Em, um, am, om, im"
+   }
   },
   {
    "orden": 31,
@@ -1203,7 +1311,11 @@
     "el buey mira el rayo",
     "hoy el payaso está muy contento"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Rey",
+    "saludo": "Soy el Rey. Ey, uy, ay, oy"
+   }
   },
   {
    "orden": 32,
@@ -1232,7 +1344,11 @@
     "mi examen es hoy",
     "el taxi va muy rápido"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Taxi",
+    "saludo": "Soy el Taxi. Xi, xe, xo, xa, xu"
+   }
   },
   {
    "orden": 33,
@@ -1269,7 +1385,11 @@
     "la flecha tiene un fleco",
     "vamos a recreo"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Doctora",
+    "saludo": "Soy la Doctora. Oc, ac, ec, ic, uc"
+   }
   },
   {
    "orden": 34,
@@ -1308,7 +1428,11 @@
     "vamos a la playa",
     "la placa es de plomo"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Planeta",
+    "saludo": "Soy el Planeta. Pla, plu, plo, pli, ple"
+   }
   },
   {
    "orden": 35,
@@ -1343,7 +1467,11 @@
     "mamá toca la tecla",
     "el clima es bueno"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Clarinete",
+    "saludo": "Soy el Clarinete. Cla, cli, clo, cle, clu"
+   }
   },
   {
    "orden": 36,
@@ -1378,7 +1506,11 @@
     "el roble está en el pueblo",
     "el cable es blanco"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Bloques",
+    "saludo": "Soy los Bloques. Ble, blu, blo, bli, bla"
+   }
   },
   {
    "orden": 37,
@@ -1409,7 +1541,11 @@
     "papá usa la regla",
     "la iglesia tiene gladiolos"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Globo",
+    "saludo": "Soy el Globo. Glo, gli, gla, gle, glu"
+   }
   },
   {
    "orden": 38,
@@ -1440,7 +1576,11 @@
     "la florecita es de mamá",
     "la ropa tiene un fleco"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "Flamenco",
+    "saludo": "Soy el Flamenco. Fle, flu, fla, fli, flo"
+   }
   },
   {
    "orden": 39,
@@ -1473,7 +1613,11 @@
     "el profesor es el primero",
     "el precio es bueno"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Princesa",
+    "saludo": "Soy la Princesa. Pre, pro, pru, pra, pri"
+   }
   },
   {
    "orden": 40,
@@ -1508,7 +1652,11 @@
     "el sastre usa un trapo",
     "la estrella mira el trineo"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Tren",
+    "saludo": "Soy el Tren. Tre, tro, tru, tra, tri"
+   }
   },
   {
    "orden": 41,
@@ -1541,7 +1689,11 @@
     "el cangrejo está en el granero",
     "mamá usa vinagre"
    ],
-   "color": "#e8505b"
+   "color": "#e8505b",
+   "figura": {
+    "nombre": "Grillo",
+    "saludo": "Soy el Grillo. Gra, gri, gro, gre, gru"
+   }
   },
   {
    "orden": 42,
@@ -1579,7 +1731,11 @@
     "mi madrina usa la piedra",
     "papá usa el taladro"
    ],
-   "color": "#2a9d8f"
+   "color": "#2a9d8f",
+   "figura": {
+    "nombre": "Dragón",
+    "saludo": "Soy el Dragón. Dra, dru, dri, dre, dro"
+   }
   },
   {
    "orden": 43,
@@ -1610,7 +1766,11 @@
     "vamos al recreo",
     "la luna tiene un cráter"
    ],
-   "color": "#3a86ff"
+   "color": "#3a86ff",
+   "figura": {
+    "nombre": "Crayón",
+    "saludo": "Soy el Crayón. Cre, cru, cro, cri, cra"
+   }
   },
   {
    "orden": 44,
@@ -1647,7 +1807,11 @@
     "la cabra come el libro",
     "mamá usa la brújula"
    ],
-   "color": "#f08a24"
+   "color": "#f08a24",
+   "figura": {
+    "nombre": "Brócoli",
+    "saludo": "Soy el Brócoli. Bra, bri, bru, bro, bre"
+   }
   },
   {
    "orden": 45,
@@ -1680,7 +1844,11 @@
     "el cofre tiene una fresa",
     "la franela es nueva"
    ],
-   "color": "#8e6bd8"
+   "color": "#8e6bd8",
+   "figura": {
+    "nombre": "Fresa",
+    "saludo": "Soy la Fresa. Fre, fru, fro, fri, fra"
+   }
   }
  ]
 }
