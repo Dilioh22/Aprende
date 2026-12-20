@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:silabilandia/core/figura/figura_estado.dart';
+import 'package:silabilandia/core/figura/level_figure.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
@@ -37,6 +39,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   LessonSession? _session;
   LaloMood _mood = LaloMood.idle;
   Timer? _moodTimer;
+
+  /// La figura del nivel saluda un momento al entrar (solo una vez).
+  bool _greeted = false;
+  bool _saludando = false;
+  Timer? _saludoTimer;
   bool _saved = false;
   int _attempt = 0;
 
@@ -84,6 +91,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   @override
   void dispose() {
     _moodTimer?.cancel();
+    _saludoTimer?.cancel();
     _hud.dispose();
     super.dispose();
   }
@@ -191,6 +199,21 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final needsTutorial = typeKey != null && !seen.contains(typeKey);
     final showCard = needsTutorial && _tutorialDismissed != typeKey;
     final practice = needsTutorial && !showCard;
+
+    final figura = level.figura;
+    if (figura != null && !_greeted) {
+      _greeted = true;
+      // Si la tarjeta de tutorial ya está hablando, no se le pisa la voz.
+      final decir = !showCard;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _saludando = true);
+        if (decir) unawaited(speech.speak(figura.saludo));
+        _saludoTimer = Timer(const Duration(milliseconds: 2600), () {
+          if (mounted) setState(() => _saludando = false);
+        });
+      });
+    }
 
     final Widget body;
     if (s.isFinished) {
@@ -315,6 +338,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   listenable: _hud,
                   builder: (_, _) => _Stage(
                     mood: _mood,
+                    levelId: level.id,
+                    figura: s.isFinished ? null : figura,
+                    figuraEstado: _saludando
+                        ? FiguraEstado.saludo
+                        : figuraEstadoDeMood(_mood),
                     message: s.isFinished
                         ? resultMessage(s.result().stars)
                         : (tutorialTitle ?? _hud.message),
@@ -364,11 +392,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 class _Stage extends StatelessWidget {
   const _Stage({
     required this.mood,
+    required this.levelId,
+    required this.figura,
+    required this.figuraEstado,
     required this.message,
     required this.onSpeak,
   });
 
   final LaloMood mood;
+  final String levelId;
+  final Figura? figura;
+  final FiguraEstado figuraEstado;
   final String message;
   final VoidCallback? onSpeak;
 
@@ -420,6 +454,14 @@ class _Stage extends StatelessWidget {
             ),
           ),
         ),
+        if (figura != null) ...[
+          const SizedBox(width: Tokens.s4),
+          LevelFigure(
+            key: const Key('lesson-figura'),
+            levelId: levelId,
+            estado: figuraEstado,
+          ),
+        ],
       ],
     ),
   );
