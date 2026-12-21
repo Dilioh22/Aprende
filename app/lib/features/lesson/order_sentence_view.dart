@@ -124,6 +124,15 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     });
   }
 
+  /// Trazo sin terminar: se anima a seguir, pero no resta estrellas (a esta
+  /// edad cuesta controlar el dedo).
+  void _retryTrace() {
+    _sayTimer?.cancel();
+    _copyTimer?.cancel();
+    widget.ctx.hud.setMessage(kTryAgain);
+    widget.ctx.say(kTryAgain);
+  }
+
   /// Ficha de la siguiente palabra esperada que aún no se usó.
   int? get _hintIndex {
     if (!_hint || solved) return null;
@@ -185,6 +194,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
         child: TracePad(
           phrase: widget.activity.sentence,
           onDone: widget.ctx.onDone,
+          onRetry: _retryTrace,
         ),
       );
     }
