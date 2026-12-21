@@ -44,6 +44,46 @@ class ImageToWordActivity extends Activity {
   String toString() => 'ImageToWord($word,$options)';
 }
 
+/// Una pareja del juego de memoria: la sílaba y el dibujo que la lleva.
+@immutable
+class MemoryPair {
+  const MemoryPair({required this.syllable, required this.word});
+
+  final String syllable;
+  final String word;
+
+  @override
+  String toString() => '$syllable-$word';
+}
+
+/// Una carta del juego de memoria: la sílaba o el dibujo de su pareja.
+@immutable
+class MemoryCard {
+  const MemoryCard({required this.pair, required this.isImage});
+
+  final MemoryPair pair;
+  final bool isImage;
+
+  /// Lo que se dice al destaparla.
+  String get spoken => isImage ? pair.word : pair.syllable;
+
+  @override
+  String toString() => isImage ? '[$spoken]' : spoken;
+}
+
+/// Destapa cartas de dos en dos y junta cada sílaba con su dibujo.
+class MemoryActivity extends Activity {
+  const MemoryActivity({required this.cards});
+
+  /// Cartas ya barajadas (dos por pareja).
+  final List<MemoryCard> cards;
+
+  int get pairCount => cards.length ~/ 2;
+
+  @override
+  String toString() => 'Memory($cards)';
+}
+
 /// Arma la palabra ordenando sus sílabas.
 class BuildWordActivity extends Activity {
   const BuildWordActivity({required this.word, required this.syllables});
@@ -74,6 +114,7 @@ String activityTypeKey(Activity a) => switch (a) {
       LearnActivity() => 'learn',
       SyllableListenActivity() => 'syllable',
       ImageToWordActivity() => 'image',
+      MemoryActivity() => 'memory',
       BuildWordActivity() => 'build',
       OrderSentenceActivity() => 'sentence',
     };

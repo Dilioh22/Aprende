@@ -32,6 +32,9 @@ const kListenOrderSentence = 'Escucha y ordena la frase';
 /// Instrucción hablada de Arma la palabra.
 const kOrderWord = 'Ordena la palabra';
 
+/// Instrucción hablada del juego de memoria.
+const kFindPairs = 'Busca las parejas';
+
 // Esperas entre la instrucción hablada y el objetivo: speak() corta el audio
 // anterior, así que el objetivo se dice cuando termina el clip de la
 // instrucción. Duración medida con ffprobe + ~300 ms de margen.
