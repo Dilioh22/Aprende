@@ -78,6 +78,9 @@ flutter:
     - assets/books/silabilandia/imagenes.json
     - assets/books/silabilandia/imagenes/
     - assets/audio/
+    - assets/figuras/v/
+    - assets/figuras/m/
+    - assets/figuras/p/
     - assets/rive/
     - assets/brand/
 

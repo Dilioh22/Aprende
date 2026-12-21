@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:silabilandia/core/figura/figura_estado.dart';
+import 'package:silabilandia/core/figura/level_figure.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
@@ -128,6 +130,25 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           .speak(resultSpeech(s.result().stars, closing)),
     );
     _setMood(LaloMood.happy);
+  }
+
+  /// Figura animada del nivel, si tiene. Sigue el ánimo de la mascota y al
+  /// tocarla dice su saludo.
+  Widget? _figureOf(
+    Level level,
+    SpeechService speech, {
+    required bool finished,
+  }) {
+    final figura = level.figura;
+    if (figura == null) return null;
+    return LevelFigure(
+      key: ValueKey('figure-${level.id}-$_attempt'),
+      levelId: level.id,
+      nombre: figura.nombre,
+      estado: FiguraEstado.fromMood(_mood, finished: finished),
+      size: 76,
+      onTap: () => unawaited(speech.speak(figura.saludo)),
+    );
   }
 
   /// Salir al mapa: si el nivel no terminó, antes se pregunta (se perdería el
@@ -315,6 +336,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   listenable: _hud,
                   builder: (_, _) => _Stage(
                     mood: _mood,
+                    figure: _figureOf(level, speech, finished: s.isFinished),
                     message: s.isFinished
                         ? resultMessage(s.result().stars)
                         : (tutorialTitle ?? _hud.message),
@@ -366,9 +388,13 @@ class _Stage extends StatelessWidget {
     required this.mood,
     required this.message,
     required this.onSpeak,
+    this.figure,
   });
 
   final LaloMood mood;
+
+  /// Figura animada del nivel, a la derecha del globo.
+  final Widget? figure;
   final String message;
   final VoidCallback? onSpeak;
 
@@ -420,6 +446,10 @@ class _Stage extends StatelessWidget {
             ),
           ),
         ),
+        if (figure != null) ...[
+          const SizedBox(width: Tokens.s4),
+          figure!,
+        ],
       ],
     ),
   );

@@ -39,6 +39,23 @@ class World {
   final String nombre;
 }
 
+/// Ficha de la figura animada de un nivel (la escribe el agente educativo).
+@immutable
+class LevelFigura {
+  const LevelFigura({required this.nombre, required this.saludo});
+
+  factory LevelFigura.fromJson(Map<String, dynamic> j) => LevelFigura(
+        nombre: j['nombre'] as String,
+        saludo: j['saludo'] as String,
+      );
+
+  /// Nombre del personaje (Oso, Mono, Pato…).
+  final String nombre;
+
+  /// Lo que dice al tocarla.
+  final String saludo;
+}
+
 @immutable
 class Level {
   const Level({
@@ -51,6 +68,7 @@ class Level {
     required this.palabrasConImagen,
     required this.frases,
     required this.color,
+    this.figura,
   });
 
   factory Level.fromJson(Map<String, dynamic> j) => Level(
@@ -63,6 +81,9 @@ class Level {
         palabrasConImagen: List<String>.from(j['palabrasConImagen'] as List),
         frases: List<String>.from(j['frases'] as List),
         color: _parseColor(j['color'] as String),
+        figura: j['figura'] == null
+            ? null
+            : LevelFigura.fromJson(j['figura'] as Map<String, dynamic>),
       );
 
   final int orden;
@@ -76,6 +97,9 @@ class Level {
 
   /// Color ARGB (0xFFRRGGBB).
   final int color;
+
+  /// Figura animada del nivel (null si aún no tiene).
+  final LevelFigura? figura;
 
   static int _parseColor(String hex) =>
       0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16);
