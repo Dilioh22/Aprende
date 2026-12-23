@@ -20,6 +20,8 @@ import 'package:silabilandia/features/lesson/result_view.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
+import 'trace_helper.dart';
+
 class FakeSpeech implements SpeechService {
   String last = '';
   final List<String> spoken = [];
@@ -347,6 +349,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     log.strokeDrawn = strokes() == n + 1;
     expect(scroll.position.pixels, before, reason: 'el trazo movió el scroll');
+    // Ese garabato no vale: hay que borrarlo y copiar la frase.
+    await tapLabel(tester, '✔ Listo');
+    expect(await prompt(tester), kTryAgain);
+    await tapLabel(tester, '🧽');
+    await tracePhrase(tester);
     await tapLabel(tester, '✔ Listo');
     log.listoTapped = true;
     await settle(tester);

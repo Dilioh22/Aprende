@@ -6,28 +6,39 @@ import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 
+import 'trace_helper.dart';
+
 void main() {
   late int done;
+  late int retries;
 
-  setUp(() => done = 0);
+  setUp(() => done = retries = 0);
 
   Future<void> pumpPad(
     WidgetTester tester, {
     String phrase = 'mi oso me ama',
     bool scroll = false,
     bool disableAnimations = false,
+    bool accessibleNavigation = false,
   }) async {
     tester.view
       ..physicalSize = const Size(360, 640)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final pad = TracePad(phrase: phrase, onDone: () => done++);
+    final pad = TracePad(
+      phrase: phrase,
+      onDone: () => done++,
+      onRetry: () => retries++,
+    );
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
             context,
-          ).copyWith(disableAnimations: disableAnimations),
+          ).copyWith(
+            disableAnimations: disableAnimations,
+            accessibleNavigation: accessibleNavigation,
+          ),
           child: child!,
         ),
         home: Scaffold(
@@ -106,15 +117,85 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('✔ Listo llama onDone aunque no se haya dibujado', (
+  Future<void> tapListo(WidgetTester tester) async {
+    await tester.tap(button('✔ Listo'));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  testWidgets('✔ Listo con la frase calcada termina y celebra', (tester) async {
+    await pumpPad(tester);
+    await tracePhrase(tester);
+    await tapListo(tester);
+    expect(done, 1);
+    expect(retries, 0);
+    expect(find.text('⭐'), findsWidgets);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await unmount(tester);
+  });
+
+  testWidgets('✔ Listo sin dibujar no termina, por más que se pulse', (
     tester,
   ) async {
     await pumpPad(tester);
-    expect(painter(tester).strokes, isEmpty);
-    await tester.tap(button('✔ Listo'));
-    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 1; i <= kMaxTraceRetries + 2; i++) {
+      await tapListo(tester);
+      expect(retries, i);
+    }
+    expect(done, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('a medias: marca las letras que faltan, conserva lo dibujado y '
+      'al completarlas termina', (tester) async {
+    await pumpPad(tester);
+    await tracePhrase(tester, to: 5);
+    final drawn = painter(tester).strokes.length;
+    await tapListo(tester);
+    expect(done, 0);
+    expect(retries, 1);
+    expect(painter(tester).missing, hasLength(5));
+    expect(painter(tester).strokes, hasLength(drawn));
+    await tracePhrase(tester, from: 5);
+    await tapListo(tester);
     expect(done, 1);
-    expect(find.text('⭐'), findsWidgets);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await unmount(tester);
+  });
+
+  testWidgets('un garabato se borra; al tercer intento se deja seguir', (
+    tester,
+  ) async {
+    await pumpPad(tester);
+    Future<void> mess() async {
+      final box = tester.getRect(canvas());
+      final g = await tester.startGesture(box.topLeft + const Offset(5, 5));
+      for (var k = 1; k <= 30; k++) {
+        await g.moveTo(
+          box.topLeft + Offset(k * 10, k.isEven ? 5 : box.height - 5),
+        );
+      }
+      await g.up();
+      await tester.pump();
+    }
+
+    for (var i = 1; i < kMaxTraceRetries; i++) {
+      await mess();
+      await tapListo(tester);
+      expect(done, 0);
+      expect(retries, i);
+      expect(painter(tester).strokes, isEmpty);
+    }
+    await mess();
+    await tapListo(tester);
+    expect(done, 1);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await unmount(tester);
+  });
+
+  testWidgets('con lector de pantalla no se exige el trazo', (tester) async {
+    await pumpPad(tester, accessibleNavigation: true);
+    await tapListo(tester);
+    expect(done, 1);
     await tester.pump(const Duration(milliseconds: 1500));
     await unmount(tester);
   });
@@ -123,8 +204,8 @@ void main() {
     tester,
   ) async {
     await pumpPad(tester, disableAnimations: true);
-    await scribble(tester);
-    expect(painter(tester).strokes, hasLength(1));
+    await tracePhrase(tester);
+    expect(painter(tester).strokes, isNotEmpty);
     await tester.tap(button('✔ Listo'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(done, 1);

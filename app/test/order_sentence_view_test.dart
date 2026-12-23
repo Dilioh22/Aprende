@@ -13,6 +13,8 @@ import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 
+import 'trace_helper.dart';
+
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];
 
@@ -248,7 +250,15 @@ void main() {
     expect(done, 0);
     expect(speech.spoken.last, 'mi oso me ama');
     expect(speech.spoken, hasLength(traced.words.length + 2));
-    // Listo sin dibujar termina la actividad.
+    // Listo sin dibujar anima a seguir, sin contar como error.
+    await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(done, 0);
+    expect(mistakes, 0);
+    expect(hud.message, kTryAgain);
+    expect(speech.spoken.last, kTryAgain);
+    // Con la frase calcada termina la actividad.
+    await tracePhrase(tester);
     await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(done, 1);
@@ -408,6 +418,7 @@ void main() {
     expect(find.text('⭐'), findsNothing);
     await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(TracePad), findsOneWidget);
+    await tracePhrase(tester);
     await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(done, 1);

@@ -1,0 +1,208 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/theme/app_theme.dart';
+import 'package:silabilandia/features/lesson/trace_checker.dart';
+import 'package:silabilandia/features/lesson/trace_glyphs.dart';
+import 'package:silabilandia/features/lesson/trace_pad.dart';
+
+typedef Pad = ({double fontSize, List<TraceTarget> targets, Rect text});
+
+/// Copia de una frase por un niño: cada letra sale desplazada, con otro tamaño
+/// y con el pulso tembloroso. [wobble] está en em.
+List<List<Offset>> childTrace(Pad pad, Random r, double wobble) {
+  double noise() => (r.nextDouble() * 2 - 1) * wobble * pad.fontSize;
+  return [
+    for (final t in pad.targets)
+      ...() {
+        final shift = Offset(noise(), noise());
+        final scale = 1 + (r.nextDouble() * 2 - 1) * wobble;
+        final center = t.strokes.last.first;
+        return [
+          for (final s in t.strokes)
+            () {
+              final phase = r.nextDouble() * 2 * pi;
+              final amp = noise() / 2;
+              return [
+                for (var i = 0; i < s.length; i++)
+                  center +
+                      (s[i] - center) * scale +
+                      shift +
+                      Offset(sin(phase + i * 0.7), cos(phase + i * 0.5)) * amp,
+              ];
+            }(),
+        ];
+      }(),
+  ];
+}
+
+/// Garabatos típicos sobre la frase.
+Map<String, List<List<Offset>>> scribbles(Pad pad, Random r) {
+  final t = pad.text;
+  Offset at(double x, double y) =>
+      Offset(t.left + t.width * x, t.top + t.height * y);
+  final rows = {for (final g in pad.targets) g.line}.toList();
+  Rect row(int line) => pad.targets
+      .where((g) => g.line == line)
+      .expand((g) => g.strokes.expand((s) => s))
+      .map((p) => Rect.fromCircle(center: p, radius: 1))
+      .reduce((a, b) => a.expandToInclude(b));
+  List<Offset> zigzag(Rect b, double step) => [
+    for (var i = 0; i * step <= b.width; i++)
+      Offset(b.left + i * step, i.isEven ? b.top : b.bottom),
+  ];
+  return {
+    'nada': [],
+    'un punto': [
+      [t.center],
+    ],
+    'una raya': [
+      [t.centerLeft, t.centerRight],
+    ],
+    'rayas por renglón': [
+      for (final l in rows) [row(l).centerLeft, row(l).centerRight],
+    ],
+    'subrayado': [
+      for (final l in rows) [row(l).bottomLeft, row(l).bottomRight],
+    ],
+    'dos rayas por renglón': [
+      for (final l in rows) ...[
+        [row(l).topLeft, row(l).topRight],
+        [row(l).bottomLeft, row(l).bottomRight],
+      ],
+    ],
+    for (final step in [6.0, 10.0, 16.0, 25.0])
+      'zigzag $step': [for (final l in rows) zigzag(row(l), step)],
+    'zigzag grande': [zigzag(t, 20)],
+    'círculo': [
+      [
+        for (var i = 0; i <= 40; i++)
+          at(0.5 + 0.5 * cos(i * pi / 20), 0.5 + 0.5 * sin(i * pi / 20)),
+      ],
+    ],
+    'espirales': [
+      for (final l in rows)
+        [
+          for (var i = 0; i <= 400; i++)
+            Offset(
+              row(l).left + row(l).width * i / 400 + 12 * cos(i * 0.3),
+              row(l).center.dy + 14 * sin(i * 0.3),
+            ),
+        ],
+    ],
+    'al azar': [
+      [for (var i = 0; i < 40; i++) at(r.nextDouble(), r.nextDouble())],
+    ],
+  };
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final phrases = [
+    for (final l
+        in (jsonDecode(
+                  File(
+                    'assets/books/silabilandia/niveles.json',
+                  ).readAsStringSync(),
+                )
+                as Map<String, dynamic>)['niveles']
+            as List)
+      ...((l as Map<String, dynamic>)['frases'] as List).cast<String>(),
+  ];
+
+  setUpAll(() async {
+    final loader = FontLoader(kAppFontFamily)
+      ..addFont(rootBundle.load('assets/fonts/Nunito-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Nunito-Bold.ttf'));
+    await loader.load();
+  });
+
+  Pad padFor(String phrase, {double width = 296}) {
+    final layout = layoutTracePhrase(phrase, width - 32);
+    final targets = traceTargets(
+      Size(width, 210),
+      layout.fontSize,
+      layout.lines,
+    );
+    return (
+      fontSize: layout.fontSize,
+      targets: targets,
+      text: targets
+          .expand((t) => t.strokes.expand((s) => s))
+          .map((p) => Rect.fromCircle(center: p, radius: 1))
+          .reduce((a, b) => a.expandToInclude(b)),
+    );
+  }
+
+  TraceResult check(Pad pad, List<List<Offset>> strokes) => checkTrace(
+    targets: pad.targets,
+    strokes: strokes,
+    fontSize: pad.fontSize,
+  );
+
+  test('todas las letras de las frases tienen línea central', () {
+    final letters = phrases.join().replaceAll(' ', '').split('').toSet();
+    expect(letters.difference(traceGlyphs.keys.toSet()), isEmpty);
+  });
+
+  // Pantalla de teléfono (letra 32 o 44) y de tableta.
+  for (final width in [296.0, 700.0]) {
+    test('acepta copias torcidas y temblorosas (ancho $width)', () {
+      for (final p in phrases) {
+        final pad = padFor(p, width: width);
+        for (final wobble in [0.0, 0.08, 0.12, 0.15, 0.18]) {
+          final r = check(pad, childTrace(pad, Random(7), wobble));
+          expect(r.verdict, TraceVerdict.ok, reason: '$p, pulso $wobble');
+        }
+      }
+    });
+
+    test('rechaza garabatos (ancho $width)', () {
+      final accepted = <String, List<String>>{};
+      for (final p in phrases) {
+        final pad = padFor(p, width: width);
+        scribbles(pad, Random(3)).forEach((name, strokes) {
+          final ok = check(pad, strokes).verdict == TraceVerdict.ok;
+          accepted.putIfAbsent(name, () => []).addAll([if (ok) p]);
+        });
+      }
+      accepted.forEach((name, list) {
+        // Un zigzag muy apretado justo sobre las letras casi las rellena: se
+        // admite que alguno cuele antes que ser severos con los niños.
+        final dense = name == 'zigzag 6.0' || name == 'zigzag 10.0';
+        expect(
+          list.length,
+          lessThanOrEqualTo(dense ? phrases.length * 0.03 : 0),
+          reason: '$name: $list',
+        );
+      });
+    });
+  }
+
+  test('vale en cualquier orden y sentido', () {
+    final pad = padFor('mi oso me ama');
+    final backwards = [
+      for (final t in pad.targets.reversed)
+        for (final s in t.strokes) s.reversed.toList(),
+    ];
+    expect(check(pad, backwards).verdict, TraceVerdict.ok);
+  });
+
+  test('a medias: dice qué letras faltan', () {
+    final pad = padFor('mi oso me ama');
+    final half = pad.targets.take(5).toList();
+    final r = check(pad, [for (final t in half) ...t.strokes]);
+    expect(r.verdict, TraceVerdict.missing);
+    expect(r.missing, pad.targets.skip(5));
+  });
+
+  test('se perdona olvidar una letra', () {
+    final pad = padFor('mi oso me ama');
+    final r = check(pad, [for (final t in pad.targets.skip(1)) ...t.strokes]);
+    expect(r.verdict, TraceVerdict.ok);
+  });
+}
