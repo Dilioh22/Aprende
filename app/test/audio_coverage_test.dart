@@ -68,6 +68,7 @@ void main() {
       kTapWord,
       kListenOrderSentence,
       kOrderWord,
+      kFindPairs,
       ...allResultSpeech(),
     ];
     final missing = [
@@ -95,6 +96,7 @@ void main() {
       kTapWord,
       kListenOrderSentence,
       kOrderWord,
+      kFindPairs,
     ];
     expect(
       [for (final t in habladas) if (!fixed.contains(t)) t],

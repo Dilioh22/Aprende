@@ -113,12 +113,21 @@ void main() {
       LearnActivity(),
       _syl,
       _img,
+      MemoryActivity(cards: []),
       BuildWordActivity(word: 'mamá', syllables: ['ma', 'má']),
       OrderSentenceActivity(sentence: 'mi mamá', trace: false),
     ];
     final keys = all.map(activityTypeKey).toSet();
-    expect(keys, hasLength(6));
-    expect(keys, {'look', 'learn', 'syllable', 'image', 'build', 'sentence'});
+    expect(keys, hasLength(7));
+    expect(keys, {
+      'look',
+      'learn',
+      'syllable',
+      'image',
+      'memory',
+      'build',
+      'sentence',
+    });
   });
 
   test('lista vacía está terminada de inmediato', () {

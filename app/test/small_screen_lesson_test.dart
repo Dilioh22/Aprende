@@ -14,6 +14,7 @@ import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
+import 'package:silabilandia/features/lesson/memory_view.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
@@ -38,6 +39,7 @@ const _allTutorials = [
   'learn',
   'syllable',
   'image',
+  'memory',
   'build',
   'sentence',
 ];
@@ -263,6 +265,22 @@ void main() {
     return wordByBasename[asset.split('/').last]!;
   }
 
+  /// Memoria: destapa cada sílaba y luego su dibujo.
+  Future<void> playMemory(WidgetTester tester) async {
+    final cards = tester
+        .widget<MemoryView>(find.byType(MemoryView))
+        .activity
+        .cards;
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].isImage) continue;
+      final j = cards.indexWhere(
+        (c) => c.isImage && c.pair.syllable == cards[i].pair.syllable,
+      );
+      await tapFinder(tester, find.byKey(Key('memory-$i')));
+      await tapFinder(tester, find.byKey(Key('memory-$j')));
+    }
+  }
+
   /// Juega hasta que el globo diga [stopAt] (sin resolver esa actividad).
   Future<void> playUntil(WidgetTester tester, String stopAt) async {
     for (var step = 0; step < 60; step++) {
@@ -283,6 +301,8 @@ void main() {
         await tapFinder(tester, unusedOption(speech.last));
       } else if (p == '¿Cómo se llama?') {
         await tapFinder(tester, unusedOption(wordOfPicture(tester)));
+      } else if (p == 'Busca las parejas') {
+        await playMemory(tester);
       } else if (p == 'Ordena la palabra') {
         await hearTarget(tester);
         for (final s in syllabify(speech.last)) {
