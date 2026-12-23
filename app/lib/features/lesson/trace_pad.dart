@@ -6,6 +6,7 @@ import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
+import 'package:silabilandia/features/lesson/trace_checker.dart';
 
 const _kCanvasHeight = 210.0;
 const _kMargin = 16.0;
@@ -80,19 +81,99 @@ TextStyle traceTextStyle(double size) => TextStyle(
   );
 }
 
-/// Pinta la frase en gris claro y encima los trazos del dedo.
+/// Llama a [visit] con cada renglón ya medido y su esquina en un lienzo de
+/// [size] (la frase va centrada). Único cálculo de posiciones: lo comparten
+/// el pintado y la validación.
+void _forEachLine(
+  Size size,
+  double fontSize,
+  List<String> lines,
+  TextSpan Function(int line) spanOf,
+  void Function(int line, TextPainter text, Offset at) visit,
+) {
+  var y = (size.height - lines.length * fontSize * _kLineHeight) / 2;
+  for (var i = 0; i < lines.length; i++) {
+    final tp = TextPainter(
+      text: spanOf(i),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    visit(i, tp, Offset((size.width - tp.width) / 2, y));
+    tp.dispose();
+    y += fontSize * _kLineHeight;
+  }
+}
+
+/// Letras de [lines] con la línea que debe seguir el dedo, colocadas donde
+/// las pinta [TracePainter] en un lienzo de [size].
+List<TraceTarget> traceTargets(Size size, double fontSize, List<String> lines) {
+  final style = traceTextStyle(fontSize);
+  final out = <TraceTarget>[];
+  _forEachLine(
+    size,
+    fontSize,
+    lines,
+    (i) => TextSpan(text: lines[i], style: style),
+    (line, tp, at) {
+      final base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      for (var i = 0; i < lines[line].length; i++) {
+        final box = tp
+            .getBoxesForSelection(
+              TextSelection(baseOffset: i, extentOffset: i + 1),
+            )
+            .firstOrNull;
+        if (box == null) continue;
+        final target = TraceTarget.of(
+          lines[line][i],
+          line: line,
+          index: i,
+          origin: at + Offset(box.left, base),
+          width: box.right - box.left,
+          fontSize: fontSize,
+        );
+        if (target != null) out.add(target);
+      }
+    },
+  );
+  return out;
+}
+
+/// Pinta la frase en gris claro y encima los trazos del dedo. Las letras de
+/// [missing] van en ámbar: son las que faltan por copiar.
 class TracePainter extends CustomPainter {
   const TracePainter({
     required this.phrase,
     required this.strokes,
     required this.fontSize,
     required this.lines,
+    this.missing = const [],
   });
 
   final String phrase;
   final List<List<Offset>> strokes;
   final double fontSize;
   final List<String> lines;
+  final List<TraceTarget> missing;
+
+  TextSpan _spanOf(int line) {
+    final marked = {
+      for (final t in missing)
+        if (t.line == line) t.index,
+    };
+    final text = lines[line];
+    if (marked.isEmpty) return TextSpan(text: text, style: style);
+    return TextSpan(
+      style: style,
+      children: [
+        for (var i = 0; i < text.length; i++)
+          TextSpan(
+            text: text[i],
+            style: marked.contains(i)
+                ? const TextStyle(color: Tokens.accent)
+                : null,
+          ),
+      ],
+    );
+  }
 
   /// Estilo con que se pinta (el mismo con que se midieron los renglones).
   TextStyle get style => traceTextStyle(fontSize);
@@ -108,17 +189,13 @@ class TracePainter extends CustomPainter {
       ..clipRRect(box)
       ..drawRRect(box, Paint()..color = Tokens.white);
 
-    final blockHeight = lines.length * fontSize * _kLineHeight;
-    var y = (size.height - blockHeight) / 2;
-    for (final line in lines) {
-      final tp = TextPainter(
-        text: TextSpan(text: line, style: style),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset((size.width - tp.width) / 2, y));
-      tp.dispose();
-      y += fontSize * _kLineHeight;
-    }
+    _forEachLine(
+      size,
+      fontSize,
+      lines,
+      _spanOf,
+      (_, text, at) => text.paint(canvas, at),
+    );
 
     final paint = Paint()
       ..color = Tokens.danger
@@ -179,12 +256,26 @@ class _DashedBorderPainter extends CustomPainter {
   bool shouldRepaint(_DashedBorderPainter old) => false;
 }
 
-/// Lienzo para copiar la frase con el dedo. No valida nada: no puede fallar.
+/// Intentos fallidos (cada uno con algo nuevo dibujado) tras los que se deja
+/// seguir igualmente, para que ningún niño se quede atascado.
+const kMaxTraceRetries = 3;
+
+/// Lienzo para copiar la frase con el dedo. "Listo" comprueba el trazo con
+/// [checkTrace]: si faltan letras las marca y conserva lo dibujado; si es un
+/// garabato, lo borra.
 class TracePad extends StatefulWidget {
-  const TracePad({required this.phrase, required this.onDone, super.key});
+  const TracePad({
+    required this.phrase,
+    required this.onDone,
+    this.onRetry,
+    super.key,
+  });
 
   final String phrase;
   final VoidCallback onDone;
+
+  /// Se llama cuando "Listo" no da por bueno el trazo.
+  final VoidCallback? onRetry;
 
   @override
   State<TracePad> createState() => _TracePadState();
@@ -195,6 +286,14 @@ class _TracePadState extends State<TracePad> {
   final GlobalKey _okKey = GlobalKey();
   int? _pointer;
   bool _finished = false;
+  List<TraceTarget> _missing = const [];
+  int _retries = 0;
+
+  /// Hay tinta nueva desde el último "Listo" (pulsarlo sin dibujar no cuenta
+  /// como intento).
+  bool _drewSinceCheck = false;
+
+  Size _canvasSize = Size.zero;
 
   /// Diseño de la frase, guardado por (frase, ancho): cada movimiento del
   /// dedo repinta, pero no vuelve a medir los renglones.
@@ -219,6 +318,7 @@ class _TracePadState extends State<TracePad> {
   void _down(PointerDownEvent e) {
     if (_pointer != null) return;
     _pointer = e.pointer;
+    _drewSinceCheck = true;
     setState(() => _strokes.add([e.localPosition]));
   }
 
@@ -233,8 +333,40 @@ class _TracePadState extends State<TracePad> {
 
   void _clear() => setState(() {
     _strokes.clear();
+    _missing = const [];
     _pointer = null;
   });
+
+  void _check() {
+    if (_finished) return;
+    final layout = _layoutFor(_canvasSize.width - 2 * _kMargin);
+    final result = checkTrace(
+      targets: traceTargets(_canvasSize, layout.fontSize, layout.lines),
+      strokes: _strokes,
+      fontSize: layout.fontSize,
+      help: _retries,
+    );
+    // Con lector de pantalla no se puede calcar: el trazo no se exige.
+    if (result.verdict == TraceVerdict.ok ||
+        MediaQuery.accessibleNavigationOf(context)) {
+      _finish();
+      return;
+    }
+    if (_drewSinceCheck) _retries++;
+    if (_retries >= kMaxTraceRetries) {
+      _finish();
+      return;
+    }
+    _drewSinceCheck = false;
+    setState(() {
+      if (result.verdict == TraceVerdict.scribble) {
+        _strokes.clear();
+        _pointer = null;
+      }
+      _missing = result.missing;
+    });
+    widget.onRetry?.call();
+  }
 
   void _finish() {
     if (_finished) return;
@@ -263,6 +395,7 @@ class _TracePadState extends State<TracePad> {
           const SizedBox(height: Tokens.s8),
           LayoutBuilder(
             builder: (context, constraints) {
+              _canvasSize = Size(constraints.maxWidth, _kCanvasHeight);
               final layout = _layoutFor(constraints.maxWidth - 2 * _kMargin);
               final canvas = RawGestureDetector(
                 // Gana la arena al instante: arrastrar dibuja y no desplaza
@@ -287,6 +420,7 @@ class _TracePadState extends State<TracePad> {
                       strokes: List.of(_strokes),
                       fontSize: layout.fontSize,
                       lines: layout.lines,
+                      missing: _missing,
                     ),
                     foregroundPainter: const _DashedBorderPainter(),
                   ),
@@ -318,7 +452,7 @@ class _TracePadState extends State<TracePad> {
                   label: '✔ Listo',
                   color: Tokens.optionColors[3],
                   fontSize: Tokens.fontTitle,
-                  onTap: _finish,
+                  onTap: _check,
                 ),
               ),
             ],

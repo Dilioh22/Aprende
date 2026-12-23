@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.12.0
@@ -80,6 +80,51 @@ flutter:
     - assets/audio/
     - assets/rive/
     - assets/brand/
+    - assets/figuras/v/
+    - assets/figuras/m/
+    - assets/figuras/p/
+    - assets/figuras/fr/
+    - assets/figuras/br/
+    - assets/figuras/cr/
+    - assets/figuras/dr/
+    - assets/figuras/gr/
+    - assets/figuras/tr/
+    - assets/figuras/pr/
+    - assets/figuras/fl/
+    - assets/figuras/gl/
+    - assets/figuras/bl/
+    - assets/figuras/cl/
+    - assets/figuras/pl/
+    - assets/figuras/oc/
+    - assets/figuras/xi/
+    - assets/figuras/ey/
+    - assets/figuras/em/
+    - assets/figuras/ez/
+    - assets/figuras/al/
+    - assets/figuras/ar/
+    - assets/figuras/an/
+    - assets/figuras/es/
+    - assets/figuras/ge/
+    - assets/figuras/qu/
+    - assets/figuras/ch/
+    - assets/figuras/ce/
+    - assets/figuras/gu/
+    - assets/figuras/ll/
+    - assets/figuras/z/
+    - assets/figuras/h/
+    - assets/figuras/f/
+    - assets/figuras/y/
+    - assets/figuras/g/
+    - assets/figuras/b/
+    - assets/figuras/vv/
+    - assets/figuras/ñ/
+    - assets/figuras/c/
+    - assets/figuras/r/
+    - assets/figuras/d/
+    - assets/figuras/t/
+    - assets/figuras/n/
+    - assets/figuras/l/
+    - assets/figuras/s/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
