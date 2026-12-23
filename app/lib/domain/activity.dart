@@ -95,17 +95,29 @@ class BuildWordActivity extends Activity {
   String toString() => 'BuildWord($word,$syllables)';
 }
 
-/// Ordena las palabras de la frase; si [trace] es true, además se traza.
+/// Ordena las palabras de la frase.
 class OrderSentenceActivity extends Activity {
-  const OrderSentenceActivity({required this.sentence, required this.trace});
+  const OrderSentenceActivity({required this.sentence});
 
   final String sentence;
-  final bool trace;
 
   List<String> get words => sentence.split(' ');
 
   @override
-  String toString() => 'OrderSentence($sentence,trace=$trace)';
+  String toString() => 'OrderSentence($sentence)';
+}
+
+/// Repasa [text] con el dedo: una sílaba, una palabra o una frase corta.
+class TraceActivity extends Activity {
+  const TraceActivity({required this.text, this.sentence});
+
+  final String text;
+
+  /// Frase del nivel que se escucha al terminar (null si no tiene frases).
+  final String? sentence;
+
+  @override
+  String toString() => 'Trace($text,$sentence)';
 }
 
 /// Clave estable por tipo de actividad (para tutoriales vistos, historial).
@@ -117,4 +129,5 @@ String activityTypeKey(Activity a) => switch (a) {
       MemoryActivity() => 'memory',
       BuildWordActivity() => 'build',
       OrderSentenceActivity() => 'sentence',
+      TraceActivity() => 'trace',
     };

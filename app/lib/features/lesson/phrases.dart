@@ -17,7 +17,7 @@ const kLockedLevel = 'Primero termina el nivel de antes';
 /// Pregunta al crear un jugador (se dice en voz alta).
 const kAskName = '¿Cómo te llamas?';
 
-/// Instrucción tras ordenar la frase, antes de copiarla con el dedo (se dice).
+/// Instrucción antes de trazar la sílaba, palabra o frase con el dedo (se dice).
 const kCopyIt = 'Ahora cópiala';
 
 /// Instrucción hablada de Aprende (turno de sílaba) y de Escucha y toca.
@@ -50,6 +50,9 @@ const kListenOrderSentenceWait = Duration(milliseconds: 2500);
 
 /// 'Ordena la palabra' dura 1,61 s.
 const kOrderWordWait = Duration(milliseconds: 1950);
+
+/// 'Ahora cópiala' dura 1,56 s.
+const kCopyItWait = Duration(milliseconds: 1900);
 
 /// Cartel de los ejercicios de práctica (solo se muestra).
 const kPracticing = '¡Practicamos!';

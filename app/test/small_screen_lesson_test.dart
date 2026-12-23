@@ -42,6 +42,7 @@ const _allTutorials = [
   'memory',
   'build',
   'sentence',
+  'trace',
 ];
 
 void main() {
@@ -387,7 +388,7 @@ void main() {
   testWidgets('Trazo en pantalla chica con scroll real: dibujar agrega un '
       'trazo y no mueve el scroll', (tester) async {
     await seed(tester);
-    await pumpSmall(tester, app('m'), 'Mira y escucha');
+    await pumpSmall(tester, app('m'), 'Mira y escucha', height: 420);
     await playUntil(tester, 'Ahora cópiala');
     final canvas = find.byKey(const Key('trace-canvas'));
     expect(canvas, findsOneWidget);

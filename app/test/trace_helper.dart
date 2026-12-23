@@ -11,12 +11,19 @@ Future<void> tracePhrase(WidgetTester tester, {int from = 0, int? to}) async {
   final targets = traceTargets(box.size, p.fontSize, p.lines);
   for (final t in targets.sublist(from, to)) {
     for (final s in t.strokes) {
-      final g = await tester.startGesture(box.topLeft + s.first);
-      for (final o in s.skip(1)) {
-        await g.moveTo(box.topLeft + o);
-      }
-      await g.up();
+      await drawStroke(tester, s);
     }
   }
+  await tester.pump();
+}
+
+/// Dibuja [points] (en coordenadas del lienzo) sin levantar el dedo.
+Future<void> drawStroke(WidgetTester tester, List<Offset> points) async {
+  final origin = tester.getTopLeft(find.byKey(const Key('trace-canvas')));
+  final g = await tester.startGesture(origin + points.first);
+  for (final o in points.skip(1)) {
+    await g.moveTo(origin + o);
+  }
+  await g.up();
   await tester.pump();
 }

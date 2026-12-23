@@ -115,10 +115,11 @@ void main() {
       _img,
       MemoryActivity(cards: []),
       BuildWordActivity(word: 'mamá', syllables: ['ma', 'má']),
-      OrderSentenceActivity(sentence: 'mi mamá', trace: false),
+      OrderSentenceActivity(sentence: 'mi mamá'),
+      TraceActivity(text: 'ma'),
     ];
     final keys = all.map(activityTypeKey).toSet();
-    expect(keys, hasLength(7));
+    expect(keys, hasLength(8));
     expect(keys, {
       'look',
       'learn',
@@ -127,6 +128,7 @@ void main() {
       'memory',
       'build',
       'sentence',
+      'trace',
     });
   });
 

@@ -320,14 +320,16 @@ void main() {
     }
   }
 
-  /// Frases: palabras en orden (siempre la primera ficha sin usar) y, si la
-  /// frase se copia, un trazo real sobre el lienzo y "✔ Listo".
+  /// Frases: palabras en orden (siempre la primera ficha sin usar).
   Future<void> playSentence(WidgetTester tester, PlayLog log) async {
     for (final w in speech.last.split(' ')) {
       await tapFinder(tester, unusedOption(w));
     }
     await settle(tester);
-    if (await prompt(tester) != 'Ahora cópiala') return;
+  }
+
+  /// Trazo: un garabato, que no vale, y luego lo que se pide.
+  Future<void> playTrace(WidgetTester tester, PlayLog log) async {
     log.sawTraceStep = true;
     final canvas = find.byKey(const Key('trace-canvas'));
     expect(canvas, findsOneWidget);
@@ -351,14 +353,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     log.strokeDrawn = strokes() == n + 1;
     expect(scroll.position.pixels, before, reason: 'el trazo movió el scroll');
-    // Ese garabato no vale: hay que borrarlo y copiar la frase.
+    // Ese garabato no vale: hay que borrarlo y repasar las letras.
     await tapLabel(tester, '✔ Listo');
     expect(await prompt(tester), kTryAgain);
     await tapLabel(tester, '🧽');
     await tracePhrase(tester);
     await tapLabel(tester, '✔ Listo');
     log.listoTapped = true;
-    await settle(tester);
+    // Es la última actividad: se para justo al salir la pantalla final, para
+    // que se pueda comprobar su confeti.
+    for (var i = 0; i < 60 && find.byType(ResultView).evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   /// Memoria: destapa cada sílaba y luego su dibujo.
@@ -413,6 +419,9 @@ void main() {
       } else if (p == 'Escucha y ordena la frase') {
         await hearTarget(tester);
         await playSentence(tester, log);
+      } else if (p == kCopyIt) {
+        await playTrace(tester, log);
+        continue;
       } else {
         fail('mensaje desconocido en el paso $step: "$p"');
       }
@@ -465,10 +474,10 @@ void main() {
     // Se dice el mensaje y cuántas estrellas ganó.
     expect(speech.spoken.any(allResultSpeech().contains), isTrue);
 
-    // Seis tarjetas (v no tiene frases), cada tipo una sola vez.
+    // Siete tarjetas (v no tiene frases), cada tipo una sola vez.
     expect(log.sawPracticeBanner, isTrue);
     expect(find.textContaining('no se pierden'), findsNothing);
-    expect(log.tutorialTitles, hasLength(6));
+    expect(log.tutorialTitles, hasLength(7));
     expect(log.tutorialTitles.toSet(), {
       'Mira y escucha',
       'Aprende',
@@ -476,6 +485,7 @@ void main() {
       '¿Cómo se llama?',
       'Busca las parejas',
       'Arma la palabra',
+      'Traza con el dedo',
     });
     final seen = await tester.runAsync(() => db.select(db.tutorialsSeen).get());
     expect(seen!.map((t) => t.activityType).toSet(), {
@@ -485,8 +495,9 @@ void main() {
       'image',
       'memory',
       'build',
+      'trace',
     });
-    expect(seen, hasLength(6));
+    expect(seen, hasLength(7));
 
     // Fallos y pista de Aprende, y el arrastre: la ficha cae en las casillas.
     expect(log.learnWrongTaps, 2);
@@ -535,7 +546,7 @@ void main() {
     (tester) async {
       await seed(
         tester,
-        seen: ['look', 'learn', 'syllable', 'image', 'memory', 'build', 'sentence'],
+        seen: ['look', 'learn', 'syllable', 'image', 'memory', 'build', 'sentence', 'trace'],
       );
       await pumpUntilText(tester, app('m'), 'Mira y escucha');
 
@@ -604,7 +615,7 @@ void main() {
     final log = await playLevel(tester, dragOneBuild: false);
 
     expect(find.byType(ResultView), findsOneWidget);
-    expect(log.tutorialTitles, hasLength(6));
+    expect(log.tutorialTitles, hasLength(7));
     expect(log.hintShownAfterSecondWrong, isTrue);
     // Sin movimiento no hay confeti. Control positivo: el test 'v completo'
     // (mismo flujo, mismo instante vía pumpToEndScreen) sí ve '⭐'.

@@ -72,7 +72,16 @@ class ActivityGenerator {
 
     final phrases = _shuffled(level.frases);
     for (var k = 0; k < phrases.length && k < 2; k++) {
-      out.add(OrderSentenceActivity(sentence: phrases[k], trace: k == 0));
+      out.add(OrderSentenceActivity(sentence: phrases[k]));
+    }
+
+    final text = _shuffled(level.textosTrazo).firstOrNull;
+    if (text != null) {
+      // Mejor una frase que lleve lo que se acaba de trazar.
+      final sentence =
+          phrases.where((f) => f.contains(text)).firstOrNull ??
+          phrases.firstOrNull;
+      out.add(TraceActivity(text: text, sentence: sentence));
     }
 
     return out;

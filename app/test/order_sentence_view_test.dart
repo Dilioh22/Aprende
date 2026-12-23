@@ -11,9 +11,6 @@ import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
-import 'package:silabilandia/features/lesson/trace_pad.dart';
-
-import 'trace_helper.dart';
 
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];
@@ -36,8 +33,7 @@ void main() {
   /// la lección cierra la vista y ya no se puede decir nada más.
   var spokenAtDone = <String>[];
 
-  const traced = OrderSentenceActivity(sentence: 'mi oso me ama', trace: true);
-  const plain = OrderSentenceActivity(sentence: 'mi oso me ama', trace: false);
+  const plain = OrderSentenceActivity(sentence: 'mi oso me ama');
 
   setUp(() {
     speech = FakeSpeech();
@@ -139,7 +135,6 @@ void main() {
     // 4 palabras con dibujo, una repetida: se ven 3, sin repetir.
     const act = OrderSentenceActivity(
       sentence: 'mamá papá mamá sapo loma',
-      trace: false,
     );
     await pumpView(tester, act);
     expect(minis(), findsNWidgets(3));
@@ -162,7 +157,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('sin trazado, la frase completa se dice ANTES de avisar que terminó', (
+  testWidgets('la frase completa se dice ANTES de avisar que terminó', (
     tester,
   ) async {
     await pumpView(tester, plain);
@@ -178,21 +173,21 @@ void main() {
   testWidgets('dice la instrucción y luego la frase, una sola vez', (
     tester,
   ) async {
-    await pumpView(tester, traced);
+    await pumpView(tester, plain);
     expect(speech.spoken, [kListenOrderSentence]);
     await tester.pump(kListenOrderSentenceWait - const Duration(milliseconds: 500));
     expect(speech.spoken, [kListenOrderSentence]);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(speech.spoken, [kListenOrderSentence, traced.sentence]);
+    expect(speech.spoken, [kListenOrderSentence, plain.sentence]);
     await tester.pump(const Duration(seconds: 10));
-    expect(speech.spoken, [kListenOrderSentence, traced.sentence]);
+    expect(speech.spoken, [kListenOrderSentence, plain.sentence]);
     await unmount(tester);
   });
 
   testWidgets('si se sale antes de la espera no dice la frase', (
     tester,
   ) async {
-    await pumpView(tester, traced);
+    await pumpView(tester, plain);
     await unmount(tester);
     await tester.pump(kListenOrderSentenceWait * 2);
     expect(speech.spoken, [kListenOrderSentence]);
@@ -201,15 +196,15 @@ void main() {
   testWidgets('si ordena antes de la espera, no se corta con la frase', (
     tester,
   ) async {
-    await pumpView(tester, traced);
-    await tapWord(tester, traced.words.first);
+    await pumpView(tester, plain);
+    await tapWord(tester, plain.words.first);
     await tester.pump(kListenOrderSentenceWait * 2);
-    expect(speech.spoken, [kListenOrderSentence, traced.words.first]);
+    expect(speech.spoken, [kListenOrderSentence, plain.words.first]);
     await unmount(tester);
   });
 
   testWidgets('sin ninguna palabra con dibujo muestra 📖', (tester) async {
-    const act = OrderSentenceActivity(sentence: 'mi me y', trace: false);
+    const act = OrderSentenceActivity(sentence: 'mi me y');
     await pumpView(tester, act);
     expect(minis(), findsNothing);
     final book = tester.widget<Text>(find.text('📖'));
@@ -217,14 +212,11 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('orden correcto completa y, con trace, muestra Ahora cópiala', (
-    tester,
-  ) async {
-    await pumpView(tester, traced);
+  testWidgets('orden correcto: coloca las palabras y las dice', (tester) async {
+    await pumpView(tester, plain);
     expect(hud.message, 'Escucha y ordena la frase');
-    expect(speech.spoken, [kListenOrderSentence]);
     expect(find.text('toca en orden'), findsOneWidget);
-    final words = traced.words;
+    final words = plain.words;
     for (var i = 0; i < words.length; i++) {
       await tapWord(tester, words[i]);
       expect(placedTexts(tester), words.sublist(0, i + 1));
@@ -232,57 +224,14 @@ void main() {
     expect(find.text('toca en orden'), findsNothing);
     expect(mistakes, 0);
     expect(find.text('⭐'), findsWidgets);
-    // Cada palabra se dijo al colocarla; la frase completa llega después.
-    expect(speech.spoken, [kListenOrderSentence, ...traced.words]);
-    expect(find.byType(TracePad), findsNothing);
+    expect(speech.spoken, [kListenOrderSentence, ...words]);
     expect(hud.message, kWellDone);
-    await tester.pump(const Duration(milliseconds: 750));
-    expect(find.byType(TracePad), findsNothing);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(hud.message, kCopyIt);
-    expect(find.byType(TracePad), findsOneWidget);
-    expect(tester.widget<TracePad>(find.byType(TracePad)).phrase, traced.sentence);
-    // Ya no están las palabras mezcladas ni las casillas.
-    expect(find.byType(OrderSentenceView), findsOneWidget);
-    expect(slots(), findsNothing);
-    expect(done, 0);
     await tester.pump(const Duration(milliseconds: 1500));
-    expect(done, 0);
-    expect(speech.spoken.last, 'mi oso me ama');
-    expect(speech.spoken, hasLength(traced.words.length + 2));
-    // Listo sin dibujar anima a seguir, sin contar como error.
-    await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(done, 0);
-    expect(mistakes, 0);
-    expect(hud.message, kTryAgain);
-    expect(speech.spoken.last, kTryAgain);
-    // Con la frase calcada termina la actividad.
-    await tracePhrase(tester);
-    await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(done, 1);
-    await tester.pump(const Duration(milliseconds: 1500));
+    expect(speech.spoken.last, plain.sentence);
     await unmount(tester);
   });
 
-  testWidgets('con trace, tras decir la frase se dice la instrucción Ahora cópiala', (
-    tester,
-  ) async {
-    await pumpView(tester, traced);
-    await placeAll(tester, traced.words);
-    await tester.pump(const Duration(milliseconds: 2000));
-    expect(speech.spoken, isNot(contains(kCopyIt)));
-    await tester.pump(const Duration(milliseconds: 2500));
-    expect(speech.spoken.last, kCopyIt);
-    expect(
-      speech.spoken.where((t) => t == kCopyIt),
-      hasLength(1),
-    );
-    await unmount(tester);
-  });
-
-  testWidgets('sin trace continúa solo', (tester) async {
+  testWidgets('al completar continúa solo', (tester) async {
     await pumpView(tester, plain);
     await placeAll(tester, plain.words);
     expect(done, 0);
@@ -290,7 +239,6 @@ void main() {
     expect(done, 0);
     await tester.pump(const Duration(milliseconds: 600));
     expect(done, 1);
-    expect(find.byType(TracePad), findsNothing);
     expect(hud.message, kWellDone);
     await tester.pump(const Duration(milliseconds: 1500));
     expect(done, 1);
@@ -300,10 +248,10 @@ void main() {
   testWidgets('palabra incorrecta cuenta fallo y la esperada late', (
     tester,
   ) async {
-    await pumpView(tester, traced);
+    await pumpView(tester, plain);
     // Todas las palabras de esta frase son distintas: 'ama' nunca es la
     // primera esperada ('mi'), sea cual sea el orden del mezclado.
-    expect(traced.words.toSet(), hasLength(traced.words.length));
+    expect(plain.words.toSet(), hasLength(plain.words.length));
     await tester.tap(fresh('ama'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(mistakes, 1);
@@ -324,8 +272,8 @@ void main() {
   testWidgets('acierto: mensaje amable en el globo al completar', (
     tester,
   ) async {
-    await pumpView(tester, traced);
-    for (final w in traced.words) {
+    await pumpView(tester, plain);
+    for (final w in plain.words) {
       await tapWord(tester, w);
     }
     expect(hud.message, kWellDone);
@@ -336,16 +284,16 @@ void main() {
   testWidgets('al colocar bien una palabra se dice en voz alta', (
     tester,
   ) async {
-    await pumpView(tester, traced);
-    await tapWord(tester, traced.words.first);
-    expect(speech.spoken, [kListenOrderSentence, traced.words.first]);
+    await pumpView(tester, plain);
+    await tapWord(tester, plain.words.first);
+    expect(speech.spoken, [kListenOrderSentence, plain.words.first]);
     await unmount(tester);
   });
 
   testWidgets('fallo: mensaje amable en el globo y en voz alta', (
     tester,
   ) async {
-    await pumpView(tester, traced);
+    await pumpView(tester, plain);
     await tester.tap(fresh('ama'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(hud.message, kTryAgain);
@@ -357,7 +305,7 @@ void main() {
   testWidgets('palabras repetidas: sirve cualquier ficha igual a la esperada', (
     tester,
   ) async {
-    const act = OrderSentenceActivity(sentence: 'mi mamá y mi papá', trace: false);
+    const act = OrderSentenceActivity(sentence: 'mi mamá y mi papá');
     await pumpView(tester, act);
     // Con dos 'mi', tocar cualquiera de ellas como primera palabra acierta.
     await tapWord(tester, 'mi');
@@ -378,7 +326,7 @@ void main() {
   });
 
   testWidgets('botones con colores optionColors[i % 5]', (tester) async {
-    await pumpView(tester, traced);
+    await pumpView(tester, plain);
     final buttons = chips(tester);
     expect(buttons, hasLength(4));
     for (var i = 0; i < buttons.length; i++) {
@@ -391,8 +339,8 @@ void main() {
   testWidgets('salir antes de los 900 ms no deja temporizadores ni onDone', (
     tester,
   ) async {
-    await pumpView(tester, traced);
-    await placeAll(tester, traced.words);
+    await pumpView(tester, plain);
+    await placeAll(tester, plain.words);
     await tester.pump(const Duration(milliseconds: 300));
     await unmount(tester);
     await tester.pump(const Duration(seconds: 2));
@@ -400,36 +348,19 @@ void main() {
     expect(hud.message, kWellDone);
   });
 
-  testWidgets('salir durante el trazado no deja temporizadores', (tester) async {
-    await pumpView(tester, traced);
-    await placeAll(tester, traced.words);
-    await tester.pump(const Duration(milliseconds: 1000));
-    expect(find.byType(TracePad), findsOneWidget);
-    await unmount(tester);
-    await tester.pump(const Duration(seconds: 2));
-    expect(done, 0);
-  });
-
-  testWidgets('sin animaciones no hay confeti y el trazado funciona', (
+  testWidgets('sin animaciones no hay confeti', (
     tester,
   ) async {
-    await pumpView(tester, traced, disableAnimations: true);
-    await placeAll(tester, traced.words);
-    expect(find.text('⭐'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 1000));
-    expect(find.byType(TracePad), findsOneWidget);
-    await tracePhrase(tester);
-    await tester.tap(find.widgetWithText(OptionButton, '✔ Listo'));
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(done, 1);
+    await pumpView(tester, plain, disableAnimations: true);
+    await placeAll(tester, plain.words);
     expect(find.text('⭐'), findsNothing);
     await unmount(tester);
   });
 
-  testWidgets('no se desborda con 4 palabras y con el trazado en 360x640', (
+  testWidgets('no se desborda con 4 palabras en 360x640', (
     tester,
   ) async {
-    await pumpView(tester, traced, scroll: false);
+    await pumpView(tester, plain, scroll: false);
     expect(tester.takeException(), isNull);
     final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
     expect(screen, const Size(360, 640));
@@ -441,7 +372,7 @@ void main() {
     }
 
     void check() {
-      for (final w in traced.words) {
+      for (final w in plain.words) {
         final r = tester.getRect(find.widgetWithText(OptionButton, w));
         inside(r, w);
         expect(r.height, greaterThanOrEqualTo(Tokens.minTouch), reason: w);
@@ -454,17 +385,9 @@ void main() {
     }
 
     check();
-    await placeAll(tester, traced.words);
+    await placeAll(tester, plain.words);
     expect(tester.takeException(), isNull);
     check();
-    await tester.pump(const Duration(milliseconds: 1000));
-    expect(tester.takeException(), isNull);
-    expect(find.byType(TracePad), findsOneWidget);
-    inside(tester.getRect(find.byKey(const Key('trace-canvas'))), 'lienzo');
-    inside(tester.getRect(find.widgetWithText(OptionButton, '🧽')), '🧽');
-    inside(tester.getRect(find.widgetWithText(OptionButton, '✔ Listo')), 'ok');
-    inside(tester.getRect(find.byType(TracePad)), 'pad');
-    await tester.pump(const Duration(milliseconds: 1500));
     await unmount(tester);
   });
 

@@ -1065,6 +1065,12 @@
     "papá come pescado",
     "el poste está en el pasto"
    ],
+   "trazo": [
+    "isla",
+    "mosca",
+    "pasto",
+    "poste"
+   ],
    "color": "#2a9d8f",
    "figura": {
     "nombre": "Estrella",
@@ -1110,6 +1116,12 @@
     "el ratón sube a la ventana",
     "mi patín es verde"
    ],
+   "trazo": [
+    "cinta",
+    "banco",
+    "patín",
+    "ratón"
+   ],
    "color": "#e8505b",
    "figura": {
     "nombre": "Ancla",
@@ -1153,6 +1165,11 @@
     "el cerdo come en el jardín",
     "mamá toca el arpa"
    ],
+   "trazo": [
+    "arpa",
+    "barco",
+    "cerdo"
+   ],
    "color": "#f08a24",
    "figura": {
     "nombre": "Ardilla",
@@ -1194,6 +1211,11 @@
     "el grillo está en la selva",
     "la estrella sale en la noche"
    ],
+   "trazo": [
+    "selva",
+    "pulpo",
+    "pastel"
+   ],
    "color": "#8e6bd8",
    "figura": {
     "nombre": "Alce",
@@ -1234,6 +1256,10 @@
     "el lápiz está en la mesa",
     "el buzo come arroz",
     "mamá usa la tiza"
+   ],
+   "trazo": [
+    "lápiz",
+    "arroz"
    ],
    "color": "#3a86ff",
    "figura": {
@@ -1277,6 +1303,10 @@
     "el campesino come crema",
     "mamá toca la marimba"
    ],
+   "trazo": [
+    "tambor",
+    "bombón"
+   ],
    "color": "#2a9d8f",
    "figura": {
     "nombre": "Embudo",
@@ -1313,6 +1343,11 @@
     "el buey mira el rayo",
     "hoy el payaso está muy contento"
    ],
+   "trazo": [
+    "rey",
+    "buey",
+    "hoy"
+   ],
    "color": "#e8505b",
    "figura": {
     "nombre": "Rey",
@@ -1345,6 +1380,9 @@
     "papá va en taxi",
     "mi examen es hoy",
     "el taxi va muy rápido"
+   ],
+   "trazo": [
+    "taxi"
    ],
    "color": "#f08a24",
    "figura": {
@@ -1386,6 +1424,9 @@
     "el doctor come chicle",
     "la flecha tiene un fleco",
     "vamos a recreo"
+   ],
+   "trazo": [
+    "doctor"
    ],
    "color": "#8e6bd8",
    "figura": {
@@ -1430,6 +1471,10 @@
     "vamos a la playa",
     "la placa es de plomo"
    ],
+   "trazo": [
+    "mi plato",
+    "la playa"
+   ],
    "color": "#f08a24",
    "figura": {
     "nombre": "Planeta",
@@ -1468,6 +1513,10 @@
     "el clavo está en la clase",
     "mamá toca la tecla",
     "el clima es bueno"
+   ],
+   "trazo": [
+    "mi clase",
+    "toca la tecla"
    ],
    "color": "#8e6bd8",
    "figura": {
@@ -1508,6 +1557,10 @@
     "el roble está en el pueblo",
     "el cable es blanco"
    ],
+   "trazo": [
+    "mi blusa",
+    "el pueblo"
+   ],
    "color": "#e8505b",
    "figura": {
     "nombre": "Bloques",
@@ -1543,6 +1596,10 @@
     "papá usa la regla",
     "la iglesia tiene gladiolos"
    ],
+   "trazo": [
+    "mi globo",
+    "usa la regla"
+   ],
    "color": "#2a9d8f",
    "figura": {
     "nombre": "Globo",
@@ -1577,6 +1634,10 @@
     "la flecha está en el florero",
     "la florecita es de mamá",
     "la ropa tiene un fleco"
+   ],
+   "trazo": [
+    "la flecha",
+    "mi florero"
    ],
    "color": "#3a86ff",
    "figura": {
@@ -1614,6 +1675,10 @@
     "mi primo está en el prado",
     "el profesor es el primero",
     "el precio es bueno"
+   ],
+   "trazo": [
+    "mi primo",
+    "el profesor"
    ],
    "color": "#f08a24",
    "figura": {
@@ -1654,6 +1719,10 @@
     "el sastre usa un trapo",
     "la estrella mira el trineo"
    ],
+   "trazo": [
+    "el potro",
+    "mi trineo"
+   ],
    "color": "#8e6bd8",
    "figura": {
     "nombre": "Tren",
@@ -1690,6 +1759,10 @@
     "el grillo está en la gruta",
     "el cangrejo está en el granero",
     "mamá usa vinagre"
+   ],
+   "trazo": [
+    "el grillo",
+    "la gruta"
    ],
    "color": "#e8505b",
    "figura": {
@@ -1733,6 +1806,10 @@
     "mi madrina usa la piedra",
     "papá usa el taladro"
    ],
+   "trazo": [
+    "mi padre",
+    "la piedra"
+   ],
    "color": "#2a9d8f",
    "figura": {
     "nombre": "Dragón",
@@ -1767,6 +1844,10 @@
     "mamá come crema",
     "vamos al recreo",
     "la luna tiene un cráter"
+   ],
+   "trazo": [
+    "la crema",
+    "mi cromo"
    ],
    "color": "#3a86ff",
    "figura": {
@@ -1809,6 +1890,10 @@
     "la cabra come el libro",
     "mamá usa la brújula"
    ],
+   "trazo": [
+    "mi libro",
+    "la cabra"
+   ],
    "color": "#f08a24",
    "figura": {
     "nombre": "Brócoli",
@@ -1845,6 +1930,10 @@
     "la fresa está en el frutero",
     "el cofre tiene una fresa",
     "la franela es nueva"
+   ],
+   "trazo": [
+    "la fresa",
+    "mi cofre"
    ],
    "color": "#8e6bd8",
    "figura": {

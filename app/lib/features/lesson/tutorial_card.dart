@@ -68,6 +68,12 @@ const tutorialSpecs = <String, TutorialSpec>{
     chips: ['mi', 'mamá', 'me', 'ama'],
     sequential: true,
   ),
+  'trace': TutorialSpec(
+    title: 'Traza con el dedo',
+    text: 'Empieza en el punto verde y sigue la flecha.',
+    chips: ['🟢', '➡️'],
+    sequential: true,
+  ),
 };
 
 /// Tarjeta de bienvenida a una actividad: Lalo explica en voz alta y una

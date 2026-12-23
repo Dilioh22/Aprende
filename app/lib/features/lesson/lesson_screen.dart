@@ -254,6 +254,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                       revertAfter: const Duration(milliseconds: 700),
                     );
                   },
+                  onCheer: () => _setMood(
+                    LaloMood.happy,
+                    revertAfter: const Duration(milliseconds: 600),
+                  ),
                   onDone: () {
                     if (practice) {
                       seen.add(typeKey);

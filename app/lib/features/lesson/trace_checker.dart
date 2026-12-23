@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:silabilandia/features/lesson/trace_glyphs.dart';
 
-// Valores calibrados con todas las frases del libro (ver
+// Valores calibrados con todo lo que se traza en el libro (ver
 // `trace_checker_test.dart`): aceptan copias torcidas y temblorosas y rechazan
 // rayas, zigzags y espirales sobre el texto.
 
@@ -14,12 +14,15 @@ const _kTolerance = 0.17;
 /// Con letra pequeña el dedo no es más preciso: tolerancia mínima en píxeles.
 const _kMinTolerance = 6.5;
 
+/// Con letra grande el pulso tampoco empeora: tolerancia máxima en píxeles.
+const _kMaxTolerance = 17.0;
+
 /// Diferencia máxima de dirección entre el dedo y la letra (45°). Evita que
 /// una raya horizontal "pinte" los palos verticales que cruza.
 final double _kMinAlignment = math.cos(math.pi / 4);
 
 /// Parte de una letra que hay que recorrer para darla por hecha.
-const _kGlyphCoverage = 0.6;
+const _kGlyphCoverage = 0.75;
 
 /// Parte de las letras de la frase que deben estar hechas.
 const _kDoneGlyphs = 0.8;
@@ -40,6 +43,7 @@ class TraceTarget {
     required this.line,
     required this.index,
     required this.strokes,
+    this.guide = const [],
   });
 
   /// Coloca la línea central de [char] con el origen en [origin] (sobre la
@@ -56,16 +60,18 @@ class TraceTarget {
     if (glyph == null) return null;
     final sx = width / glyph.advance;
     final sy = fontSize / 1000;
+    List<List<Offset>> place(List<List<int>> paths) => [
+      for (final s in paths)
+        [
+          for (var i = 0; i < s.length; i += 2)
+            origin + Offset(s[i] * sx, s[i + 1] * sy),
+        ],
+    ];
     return TraceTarget(
       line: line,
       index: index,
-      strokes: [
-        for (final s in glyph.strokes)
-          [
-            for (var i = 0; i < s.length; i += 2)
-              origin + Offset(s[i] * sx, s[i + 1] * sy),
-          ],
-      ],
+      strokes: place(glyph.strokes),
+      guide: place(glyph.guide),
     );
   }
 
@@ -75,6 +81,9 @@ class TraceTarget {
 
   /// Línea central de la letra, en coordenadas del lienzo.
   final List<List<Offset>> strokes;
+
+  /// Los mismos trazos en el orden y sentido en que se escriben.
+  final List<List<Offset>> guide;
 }
 
 enum TraceVerdict {
@@ -84,18 +93,21 @@ enum TraceVerdict {
   /// Faltan letras; lo dibujado sirve.
   missing,
 
-  /// Es un garabato: conviene empezar de nuevo.
+  /// Es un garabato: nada de lo dibujado sirve.
   scribble,
 }
 
 @immutable
 class TraceResult {
-  const TraceResult(this.verdict, this.missing);
+  const TraceResult(this.verdict, this.missing, this.kept);
 
   final TraceVerdict verdict;
 
   /// Letras que aún no están hechas.
   final List<TraceTarget> missing;
+
+  /// Trazos del dedo que sirven; los demás conviene borrarlos.
+  final List<List<Offset>> kept;
 }
 
 typedef _Sample = ({Offset at, Offset? dir});
@@ -136,8 +148,65 @@ double _lengthOf(List<Offset> s) {
   return total;
 }
 
+double _toleranceFor(double fontSize) =>
+    (fontSize * _kTolerance).clamp(_kMinTolerance, _kMaxTolerance);
+
+List<_Sample> _inkOf(List<List<Offset>> strokes) => [
+  for (final s in strokes)
+    if (s.isNotEmpty) ..._sample(s, _kInkStep),
+];
+
+/// Cuántos puntos de [stroke] cubre la tinta y cuántos tiene. Anota en
+/// [useful] qué tinta sigue el trazo.
+({int covered, int total}) _cover(
+  List<Offset> stroke,
+  List<_Sample> ink,
+  double tolerance, [
+  List<bool>? useful,
+]) {
+  final near = tolerance * tolerance;
+  final samples = _sample(stroke, _kInkStep);
+  var covered = 0;
+  for (final (:at, :dir) in samples) {
+    var hit = false;
+    for (var i = 0; i < ink.length; i++) {
+      if ((ink[i].at - at).distanceSquared > near) continue;
+      final d = ink[i].dir;
+      // Un punto de la letra vale con cualquier toque; un toque suelto no
+      // vale como línea.
+      if (dir == null ||
+          (d != null &&
+              (d.dx * dir.dx + d.dy * dir.dy).abs() >= _kMinAlignment)) {
+        hit = true;
+        useful?[i] = true;
+      }
+    }
+    if (hit) covered++;
+  }
+  return (covered: covered, total: samples.length);
+}
+
+/// Siguiente trazo de [target] que falta por hacer, para mostrar dónde
+/// empezar. Null si ya están todos.
+List<Offset>? nextGuideStroke(
+  TraceTarget target,
+  List<List<Offset>> strokes,
+  double fontSize,
+) {
+  final ink = _inkOf(strokes);
+  final tolerance = _toleranceFor(fontSize);
+  for (final g in target.guide) {
+    final (:covered, :total) = _cover(g, ink, tolerance);
+    if (covered < total * _kGlyphCoverage) return g;
+  }
+  return null;
+}
+
 /// Comprueba si [strokes] copia las letras [targets]. No importa el orden, el
 /// sentido ni cuántas veces se levante el dedo.
+///
+/// Si sobra tinta fuera de las letras, descarta los trazos que no siguen
+/// ninguna y juzga el resto: un resbalón no estropea lo bien hecho.
 ///
 /// [help] son los intentos fallidos anteriores: cada uno (hasta 2) amplía la
 /// tolerancia, para que nadie se quede atascado.
@@ -147,17 +216,11 @@ TraceResult checkTrace({
   required double fontSize,
   int help = 0,
 }) {
-  if (targets.isEmpty) return const TraceResult(TraceVerdict.ok, []);
-  final boost = 1 + 0.15 * help.clamp(0, 2);
-  final tolerance = math.max(fontSize * _kTolerance, _kMinTolerance) * boost;
-  final near = tolerance * tolerance;
+  if (targets.isEmpty) return TraceResult(TraceVerdict.ok, const [], strokes);
+  final tolerance = _toleranceFor(fontSize) * (1 + 0.15 * help.clamp(0, 2));
 
-  final ink = [
-    for (final s in strokes)
-      if (s.isNotEmpty) ..._sample(s, _kInkStep),
-  ];
+  final ink = _inkOf(strokes);
   final useful = List.filled(ink.length, false);
-
   final missing = <TraceTarget>[];
   var wanted = 0.0;
   for (final t in targets) {
@@ -165,30 +228,35 @@ TraceResult checkTrace({
     var total = 0;
     for (final s in t.strokes) {
       wanted += _lengthOf(s);
-      for (final (:at, :dir) in _sample(s, _kInkStep)) {
-        total++;
-        var hit = false;
-        for (var i = 0; i < ink.length; i++) {
-          if ((ink[i].at - at).distanceSquared > near) continue;
-          final d = ink[i].dir;
-          // Un punto de la letra vale con cualquier toque; un toque suelto
-          // no vale como línea.
-          if (dir == null ||
-              (d != null &&
-                  (d.dx * dir.dx + d.dy * dir.dy).abs() >= _kMinAlignment)) {
-            hit = true;
-            useful[i] = true;
-          }
-        }
-        if (hit) covered++;
-      }
+      final c = _cover(s, ink, tolerance, useful);
+      covered += c.covered;
+      total += c.total;
     }
     if (covered < total * _kGlyphCoverage) missing.add(t);
   }
 
-  if (ink.length * _kInkStep > wanted * _kMaxInk ||
-      useful.where((u) => u).length < ink.length * _kUsefulInk) {
-    return TraceResult(TraceVerdict.scribble, missing);
+  if (ink.length * _kInkStep > wanted * _kMaxInk) {
+    return TraceResult(TraceVerdict.scribble, targets, const []);
+  }
+  if (_share(useful) < _kUsefulInk) {
+    final kept = <List<Offset>>[];
+    var at = 0;
+    for (final s in strokes) {
+      final n = _inkOf([s]).length;
+      if (n > 0 && _share(useful.sublist(at, at + n)) >= _kUsefulInk) {
+        kept.add(s);
+      }
+      at += n;
+    }
+    if (kept.isEmpty) {
+      return TraceResult(TraceVerdict.scribble, targets, const []);
+    }
+    return checkTrace(
+      targets: targets,
+      strokes: kept,
+      fontSize: fontSize,
+      help: help,
+    );
   }
   final done = targets.length - missing.length;
   return TraceResult(
@@ -196,5 +264,10 @@ TraceResult checkTrace({
         ? TraceVerdict.ok
         : TraceVerdict.missing,
     missing,
+    strokes,
   );
 }
+
+/// Parte de [flags] que es verdadera (1 si está vacía).
+double _share(List<bool> flags) =>
+    flags.isEmpty ? 1 : flags.where((f) => f).length / flags.length;

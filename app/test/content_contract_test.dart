@@ -30,6 +30,32 @@ void main() {
     }
   });
 
+  test('trazo corto según el mundo: sílaba, palabra y frase de 2-3 palabras', () async {
+    final book = await BookRepository().load('silabilandia');
+    for (final l in book.niveles) {
+      expect(l.textosTrazo, isNotEmpty, reason: l.id);
+      for (final t in l.textosTrazo) {
+        final words = t.split(' ').length;
+        switch (l.mundo) {
+          case 1:
+            expect(l.silabas, contains(t), reason: l.id);
+          case 2:
+            expect(words, 1, reason: t);
+            expect(t.length, lessThanOrEqualTo(7), reason: t);
+          default:
+            expect(words, inInclusiveRange(2, 3), reason: t);
+        }
+        if (l.mundo > 1) {
+          final plain = t.replaceAllMapped(
+            RegExp('[áéíóú]'),
+            (m) => 'aeiou'['áéíóú'.indexOf(m[0]!)],
+          );
+          expect(l.silabas.any(plain.contains), isTrue, reason: '${l.id}: $t');
+        }
+      }
+    }
+  });
+
   test('toda imagen mapeada existe como asset', () async {
     final book = await BookRepository().load('silabilandia');
     for (final e in book.imagenes.entries) {

@@ -10,11 +10,13 @@ import 'package:silabilandia/features/lesson/trace_checker.dart';
 
 const _kCanvasHeight = 210.0;
 const _kMargin = 16.0;
-const _kBigFont = 44.0;
-const _kSmallFont = 32.0;
-const _kMaxLines = 3;
+const _kMaxFont = 150.0;
+const _kMinFont = 32.0;
+const _kFontStep = 2.0;
 const _kLineHeight = 1.25;
-const _kStrokeWidth = 9.0;
+
+/// Grosor del trazo del dedo: crece con la letra, entre 9 y 15.
+double _strokeWidthFor(double fontSize) => (fontSize * 0.1).clamp(9.0, 15.0);
 
 /// Único estilo de la frase del trazo: lo usan tanto la medición de renglones
 /// como el pintado (un TextPainter no hereda el DefaultTextStyle).
@@ -26,10 +28,9 @@ TextStyle traceTextStyle(double size) => TextStyle(
   height: _kLineHeight,
 );
 
-/// Parte [phrase] en renglones por palabras que caben en [maxWidth]. Usa
-/// fuente 44 y, si necesita más de 3 renglones o alguna palabra sola no cabe
-/// a lo ancho, 32 (como el prototipo HTML). Una palabra más ancha que
-/// [maxWidth] queda sola en su renglón.
+/// Parte [phrase] en renglones por palabras que caben en [maxWidth], con la
+/// letra más grande (de 150 a 32) que quepa en el lienzo. A 32 una palabra más
+/// ancha que [maxWidth] queda sola en su renglón.
 ({double fontSize, List<String> lines, TextStyle style}) layoutTracePhrase(
   String phrase,
   double maxWidth,
@@ -66,18 +67,16 @@ TextStyle traceTextStyle(double size) => TextStyle(
     return (lines: lines, fits: fits);
   }
 
-  final big = wrap(_kBigFont);
-  if (big.lines.length <= _kMaxLines && big.fits) {
-    return (
-      fontSize: _kBigFont,
-      lines: big.lines,
-      style: traceTextStyle(_kBigFont),
-    );
+  for (var size = _kMaxFont; size > _kMinFont; size -= _kFontStep) {
+    final (:lines, :fits) = wrap(size);
+    if (fits && lines.length * size * _kLineHeight <= _kCanvasHeight) {
+      return (fontSize: size, lines: lines, style: traceTextStyle(size));
+    }
   }
   return (
-    fontSize: _kSmallFont,
-    lines: wrap(_kSmallFont).lines,
-    style: traceTextStyle(_kSmallFont),
+    fontSize: _kMinFont,
+    lines: wrap(_kMinFont).lines,
+    style: traceTextStyle(_kMinFont),
   );
 }
 
@@ -138,7 +137,8 @@ List<TraceTarget> traceTargets(Size size, double fontSize, List<String> lines) {
 }
 
 /// Pinta la frase en gris claro y encima los trazos del dedo. Las letras de
-/// [missing] van en ámbar: son las que faltan por copiar.
+/// [missing] van en ámbar: son las que faltan por copiar. [guide] es el trazo
+/// que sigue: un punto verde donde empezar y una flecha hacia dónde ir.
 class TracePainter extends CustomPainter {
   const TracePainter({
     required this.phrase,
@@ -146,6 +146,7 @@ class TracePainter extends CustomPainter {
     required this.fontSize,
     required this.lines,
     this.missing = const [],
+    this.guide,
   });
 
   final String phrase;
@@ -153,6 +154,7 @@ class TracePainter extends CustomPainter {
   final double fontSize;
   final List<String> lines;
   final List<TraceTarget> missing;
+  final List<Offset>? guide;
 
   TextSpan _spanOf(int line) {
     final marked = {
@@ -200,14 +202,14 @@ class TracePainter extends CustomPainter {
     final paint = Paint()
       ..color = Tokens.danger
       ..style = PaintingStyle.stroke
-      ..strokeWidth = _kStrokeWidth
+      ..strokeWidth = _strokeWidthFor(fontSize)
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     for (final s in strokes) {
       if (s.length == 1) {
         canvas.drawCircle(
           s.first,
-          _kStrokeWidth / 2,
+          _strokeWidthFor(fontSize) / 2,
           Paint()..color = Tokens.danger,
         );
       } else if (s.length > 1) {
@@ -218,7 +220,45 @@ class TracePainter extends CustomPainter {
         canvas.drawPath(path, paint);
       }
     }
+    if (guide case final guide?) _paintGuide(canvas, guide);
     canvas.restore();
+  }
+
+  void _paintGuide(Canvas canvas, List<Offset> guide) {
+    final radius = (fontSize * 0.065).clamp(5.0, 9.0);
+    if (guide.length > 1) {
+      final path = Path()..moveTo(guide.first.dx, guide.first.dy);
+      for (final p in guide.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
+      final metric = path.computeMetrics().first;
+      final double end = math.min(math.max(fontSize * 0.32, 22), metric.length);
+      final paint = Paint()
+        ..color = Tokens.blueAction
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = radius * 0.6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawPath(metric.extractPath(0, end), paint);
+      final tip = metric.getTangentForOffset(end)!;
+      // La dirección de los últimos píxeles, para que la punta no tiemble.
+      final back = metric.getTangentForOffset(
+        math.max(0, end - radius * 1.5),
+      )!;
+      final angle = (tip.position - back.position).direction;
+      Offset wing(double turn) =>
+          tip.position - Offset.fromDirection(angle + turn, radius * 1.6);
+      canvas.drawPath(
+        Path()
+          ..moveTo(wing(0.6).dx, wing(0.6).dy)
+          ..lineTo(tip.position.dx, tip.position.dy)
+          ..lineTo(wing(-0.6).dx, wing(-0.6).dy),
+        paint,
+      );
+    }
+    canvas
+      ..drawCircle(guide.first, radius + 2, Paint()..color = Tokens.white)
+      ..drawCircle(guide.first, radius, Paint()..color = Tokens.success);
   }
 
   @override
@@ -260,14 +300,15 @@ class _DashedBorderPainter extends CustomPainter {
 /// seguir igualmente, para que ningún niño se quede atascado.
 const kMaxTraceRetries = 3;
 
-/// Lienzo para copiar la frase con el dedo. "Listo" comprueba el trazo con
-/// [checkTrace]: si faltan letras las marca y conserva lo dibujado; si es un
-/// garabato, lo borra.
+/// Lienzo para repasar una sílaba, palabra o frase con el dedo. Una guía
+/// muestra dónde empezar cada trazo. "Listo" comprueba el dibujo con
+/// [checkTrace]: marca las letras que faltan y borra solo los garabatos.
 class TracePad extends StatefulWidget {
   const TracePad({
     required this.phrase,
     required this.onDone,
     this.onRetry,
+    this.onLetter,
     super.key,
   });
 
@@ -276,6 +317,9 @@ class TracePad extends StatefulWidget {
 
   /// Se llama cuando "Listo" no da por bueno el trazo.
   final VoidCallback? onRetry;
+
+  /// Se llama cada vez que una letra más queda hecha.
+  final VoidCallback? onLetter;
 
   @override
   State<TracePad> createState() => _TracePadState();
@@ -289,6 +333,11 @@ class _TracePadState extends State<TracePad> {
   List<TraceTarget> _missing = const [];
   int _retries = 0;
 
+  /// Letras hechas hasta ahora y el trazo que sigue (se calculan al levantar
+  /// el dedo).
+  int _lettersDone = 0;
+  List<Offset>? _guide;
+
   /// Hay tinta nueva desde el último "Listo" (pulsarlo sin dibujar no cuenta
   /// como intento).
   bool _drewSinceCheck = false;
@@ -300,6 +349,7 @@ class _TracePadState extends State<TracePad> {
   ({double fontSize, List<String> lines, TextStyle style})? _layout;
   String? _layoutPhrase;
   double? _layoutWidth;
+  List<TraceTarget> _targets = const [];
 
   ({double fontSize, List<String> lines, TextStyle style}) _layoutFor(
     double maxWidth,
@@ -312,11 +362,30 @@ class _TracePadState extends State<TracePad> {
     }
     _layoutPhrase = widget.phrase;
     _layoutWidth = maxWidth;
-    return _layout = layoutTracePhrase(widget.phrase, maxWidth);
+    final layout = _layout = layoutTracePhrase(widget.phrase, maxWidth);
+    _targets = traceTargets(_canvasSize, layout.fontSize, layout.lines);
+    _updateGuide(_targets);
+    return layout;
   }
 
+  /// La guía va en la primera letra de [pending] a la que le falte un trazo.
+  void _updateGuide(List<TraceTarget> pending) {
+    _guide = null;
+    for (final t in pending) {
+      _guide = nextGuideStroke(t, _strokes, _layout!.fontSize);
+      if (_guide != null) return;
+    }
+  }
+
+  TraceResult _checkStrokes() => checkTrace(
+    targets: _targets,
+    strokes: _strokes,
+    fontSize: _layout!.fontSize,
+    help: _retries,
+  );
+
   void _down(PointerDownEvent e) {
-    if (_pointer != null) return;
+    if (_pointer != null || _finished) return;
     _pointer = e.pointer;
     _drewSinceCheck = true;
     setState(() => _strokes.add([e.localPosition]));
@@ -328,24 +397,29 @@ class _TracePadState extends State<TracePad> {
   }
 
   void _up(PointerEvent e) {
-    if (e.pointer == _pointer) _pointer = null;
+    if (e.pointer != _pointer) return;
+    _pointer = null;
+    final pending = _checkStrokes().missing;
+    setState(() => _updateGuide(pending));
+    final done = _targets.length - pending.length;
+    if (done > _lettersDone) widget.onLetter?.call();
+    _lettersDone = done;
   }
 
-  void _clear() => setState(() {
-    _strokes.clear();
-    _missing = const [];
-    _pointer = null;
-  });
+  void _clear() {
+    if (_finished) return;
+    setState(() {
+      _strokes.clear();
+      _missing = const [];
+      _pointer = null;
+      _lettersDone = 0;
+      _updateGuide(_targets);
+    });
+  }
 
   void _check() {
     if (_finished) return;
-    final layout = _layoutFor(_canvasSize.width - 2 * _kMargin);
-    final result = checkTrace(
-      targets: traceTargets(_canvasSize, layout.fontSize, layout.lines),
-      strokes: _strokes,
-      fontSize: layout.fontSize,
-      help: _retries,
-    );
+    final result = _checkStrokes();
     // Con lector de pantalla no se puede calcar: el trazo no se exige.
     if (result.verdict == TraceVerdict.ok ||
         MediaQuery.accessibleNavigationOf(context)) {
@@ -359,18 +433,26 @@ class _TracePadState extends State<TracePad> {
     }
     _drewSinceCheck = false;
     setState(() {
-      if (result.verdict == TraceVerdict.scribble) {
-        _strokes.clear();
+      if (result.kept.length < _strokes.length) {
+        _strokes
+          ..clear()
+          ..addAll(List.of(result.kept));
         _pointer = null;
       }
       _missing = result.missing;
+      _lettersDone = _targets.length - _missing.length;
+      _updateGuide(_missing);
     });
     widget.onRetry?.call();
   }
 
   void _finish() {
     if (_finished) return;
-    _finished = true;
+    setState(() {
+      _finished = true;
+      _guide = null;
+      _missing = const [];
+    });
     final box = _okKey.currentContext;
     if (box != null) burstConfetti(box);
     widget.onDone();
@@ -384,7 +466,7 @@ class _TracePadState extends State<TracePad> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
-            'Copia esta frase con el dedo ✏️',
+            'Repasa con el dedo ✏️',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: Tokens.fontSmall,
@@ -421,6 +503,7 @@ class _TracePadState extends State<TracePad> {
                       fontSize: layout.fontSize,
                       lines: layout.lines,
                       missing: _missing,
+                      guide: _guide,
                     ),
                     foregroundPainter: const _DashedBorderPainter(),
                   ),
@@ -428,7 +511,7 @@ class _TracePadState extends State<TracePad> {
               );
               return Semantics(
                 container: true,
-                label: 'Lienzo para copiar la frase: ${widget.phrase}',
+                label: 'Lienzo para repasar con el dedo: ${widget.phrase}',
                 child: canvas,
               );
             },

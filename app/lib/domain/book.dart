@@ -66,6 +66,7 @@ class Level {
     required this.frases,
     required this.color,
     this.figura,
+    this.trazo,
   });
 
   factory Level.fromJson(Map<String, dynamic> j) => Level(
@@ -81,6 +82,9 @@ class Level {
         figura: j['figura'] == null
             ? null
             : Figura.fromJson(j['figura'] as Map<String, dynamic>),
+        trazo: j['trazo'] == null
+            ? null
+            : List<String>.from(j['trazo'] as List),
       );
 
   final int orden;
@@ -97,6 +101,13 @@ class Level {
 
   /// Figura animada del nivel; los niveles sin figura la dejan nula.
   final Figura? figura;
+
+  /// Palabras o frases cortas para trazar; nulo si se trazan las sílabas.
+  final List<String>? trazo;
+
+  /// Lo que se puede trazar en el nivel: sílabas en el mundo 1, palabras
+  /// cortas en el 2 y frases de dos o tres palabras en el 3.
+  List<String> get textosTrazo => trazo ?? silabas;
 
   static int _parseColor(String hex) =>
       0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16);
