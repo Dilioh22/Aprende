@@ -13,6 +13,7 @@ import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
+import 'package:silabilandia/features/lesson/memory_view.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/result_view.dart';
@@ -351,6 +352,22 @@ void main() {
     await settle(tester);
   }
 
+  /// Memoria: destapa cada sílaba y luego su dibujo.
+  Future<void> playMemory(WidgetTester tester) async {
+    final cards = tester
+        .widget<MemoryView>(find.byType(MemoryView))
+        .activity
+        .cards;
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].isImage) continue;
+      final j = cards.indexWhere(
+        (c) => c.isImage && c.pair.syllable == cards[i].pair.syllable,
+      );
+      await tapFinder(tester, find.byKey(Key('memory-$i')));
+      await tapFinder(tester, find.byKey(Key('memory-$j')));
+    }
+  }
+
   /// Jugador automático: decide por el mensaje del búho y por lo que se ve.
   Future<PlayLog> playLevel(
     WidgetTester tester, {
@@ -378,6 +395,8 @@ void main() {
         await tapFinder(tester, unusedOption(speech.last));
       } else if (p == '¿Cómo se llama?') {
         await tapFinder(tester, unusedOption(wordOfPicture(tester)));
+      } else if (p == 'Busca las parejas') {
+        await playMemory(tester);
       } else if (p == 'Ordena la palabra') {
         await hearTarget(tester);
         await playBuild(tester, log, dragFirst: dragPending);
@@ -432,15 +451,16 @@ void main() {
     // Se dice el mensaje y cuántas estrellas ganó.
     expect(speech.spoken.any(allResultSpeech().contains), isTrue);
 
-    // Cinco tarjetas (v no tiene frases), cada tipo una sola vez.
+    // Seis tarjetas (v no tiene frases), cada tipo una sola vez.
     expect(log.sawPracticeBanner, isTrue);
     expect(find.textContaining('no se pierden'), findsNothing);
-    expect(log.tutorialTitles, hasLength(5));
+    expect(log.tutorialTitles, hasLength(6));
     expect(log.tutorialTitles.toSet(), {
       'Mira y escucha',
       'Aprende',
       'Escucha y toca',
       '¿Cómo se llama?',
+      'Busca las parejas',
       'Arma la palabra',
     });
     final seen = await tester.runAsync(() => db.select(db.tutorialsSeen).get());
@@ -449,9 +469,10 @@ void main() {
       'learn',
       'syllable',
       'image',
+      'memory',
       'build',
     });
-    expect(seen, hasLength(5));
+    expect(seen, hasLength(6));
 
     // Fallos y pista de Aprende, y el arrastre: la ficha cae en las casillas.
     expect(log.learnWrongTaps, 2);
@@ -500,7 +521,7 @@ void main() {
     (tester) async {
       await seed(
         tester,
-        seen: ['look', 'learn', 'syllable', 'image', 'build', 'sentence'],
+        seen: ['look', 'learn', 'syllable', 'image', 'memory', 'build', 'sentence'],
       );
       await pumpUntilText(tester, app('m'), 'Mira y escucha');
 
@@ -569,7 +590,7 @@ void main() {
     final log = await playLevel(tester, dragOneBuild: false);
 
     expect(find.byType(ResultView), findsOneWidget);
-    expect(log.tutorialTitles, hasLength(5));
+    expect(log.tutorialTitles, hasLength(6));
     expect(log.hintShownAfterSecondWrong, isTrue);
     // Sin movimiento no hay confeti. Control positivo: el test 'v completo'
     // (mismo flujo, mismo instante vía pumpToEndScreen) sí ve '⭐'.

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/domain/memory_pairs.dart';
 import 'package:silabilandia/domain/syllabifier.dart';
 
 /// Genera la secuencia de actividades de un nivel a partir de sus datos.
@@ -41,6 +42,23 @@ class ActivityGenerator {
       ).take(2);
       out.add(
         ImageToWordActivity(word: w, options: _shuffled([w, ...distractors])),
+      );
+    }
+
+    final pairs = pickMemoryPairs(
+      syllables: _shuffled(level.silabas),
+      words: _shuffled(level.palabrasConImagen),
+    );
+    if (pairs.length >= minMemoryPairs) {
+      out.add(
+        MemoryActivity(
+          cards: _shuffled([
+            for (final p in pairs) ...[
+              MemoryCard(pair: p, isImage: false),
+              MemoryCard(pair: p, isImage: true),
+            ],
+          ]),
+        ),
       );
     }
 

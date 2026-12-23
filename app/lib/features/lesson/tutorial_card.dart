@@ -50,6 +50,12 @@ const tutorialSpecs = <String, TutorialSpec>{
     text: 'Mira el dibujo y toca el nombre correcto.',
     chips: ['gato', 'sapo', 'casa'],
   ),
+  'memory': TutorialSpec(
+    title: 'Busca las parejas',
+    text: 'Toca dos cartas: una sílaba y el dibujo que la lleva.',
+    chips: ['ma', '👩'],
+    sequential: true,
+  ),
   'build': TutorialSpec(
     title: 'Arma la palabra',
     text: 'Toca las sílabas en orden para armar la palabra.',
