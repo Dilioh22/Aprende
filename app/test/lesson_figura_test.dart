@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/figura/figura_estado.dart';
 import 'package:silabilandia/core/figura/level_figure.dart';
+import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
@@ -70,7 +71,28 @@ void main() {
 
   testWidgets('el nivel M muestra su figura', (tester) async {
     await open(tester, 'm');
-    expect(find.byKey(const Key('lesson-figura')), findsOneWidget);
+    // Una sola figura, a la izquierda del globo, en lugar del búho (también
+    // en la tarjeta de tutorial).
+    expect(find.text('¡Vamos!'), findsOneWidget);
+    expect(find.byType(LevelFigure), findsOneWidget);
+    expect(find.byType(PlayerMascot), findsNothing);
+    expect(
+      tester.getRect(find.byKey(const Key('lesson-figura'))).right,
+      lessThan(tester.getRect(find.byKey(const Key('lesson-bubble'))).left),
+    );
+    await close(tester);
+  });
+
+  testWidgets('la pregunta de salir muestra la figura y no el búho', (
+    tester,
+  ) async {
+    await open(tester, 'm');
+    await tester.tap(find.bySemanticsLabel('Salir al mapa'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Seguir jugando'), findsOneWidget);
+    expect(find.byType(LevelFigure), findsNWidgets(2));
+    expect(find.byType(PlayerMascot), findsNothing);
     await close(tester);
   });
 

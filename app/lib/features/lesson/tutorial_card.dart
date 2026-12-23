@@ -77,12 +77,16 @@ class TutorialCard extends StatefulWidget {
     required this.typeKey,
     required this.speech,
     required this.onStart,
+    this.showMascot = true,
     super.key,
   });
 
   final String typeKey;
   final SpeechService speech;
   final VoidCallback onStart;
+
+  /// Falso si la figura del nivel ya acompaña desde el globo.
+  final bool showMascot;
 
   @override
   State<TutorialCard> createState() => _TutorialCardState();
@@ -127,8 +131,10 @@ class _TutorialCardState extends State<TutorialCard> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const PlayerMascot(mood: LaloMood.happy, size: 110),
-        const SizedBox(height: Tokens.s8),
+        if (widget.showMascot) ...[
+          const PlayerMascot(mood: LaloMood.happy, size: 110),
+          const SizedBox(height: Tokens.s8),
+        ],
         AppCard(
  width: double.infinity,
  padding: const EdgeInsets.all(Tokens.s16),

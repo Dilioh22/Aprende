@@ -140,11 +140,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
   /// Salir al mapa: si el nivel no terminó, antes se pregunta (se perdería el
   /// avance).
-  Future<void> _requestExit({required bool finished}) async {
+  Future<void> _requestExit(Level level, {required bool finished}) async {
     if (!finished) {
       final leave = await confirmExitLesson(
         context,
         ref.read(speechServiceProvider),
+        level: level,
       );
       if (!leave || !mounted) return;
     }
@@ -290,6 +291,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               key: ValueKey('tutorial-$typeKey'),
               typeKey: typeKey,
               speech: speech,
+              showMascot: figura == null,
               onStart: () => setState(() => _tutorialDismissed = typeKey),
             ),
           ),
@@ -309,7 +311,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_requestExit(finished: s.isFinished));
+        if (!didPop) unawaited(_requestExit(level, finished: s.isFinished));
       },
       child: Scaffold(
         body: DecoratedBox(
@@ -332,17 +334,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 _TopBar(
                   progress: s.progress,
                   onClose: () =>
-                      unawaited(_requestExit(finished: s.isFinished)),
+                      unawaited(_requestExit(level, finished: s.isFinished)),
                 ),
                 ListenableBuilder(
                   listenable: _hud,
                   builder: (_, _) => _Stage(
                     mood: _mood,
                     levelId: level.id,
-                    figura: s.isFinished ? null : figura,
+                    figura: figura,
                     figuraEstado: _saludando
                         ? FiguraEstado.saludo
-                        : figuraEstadoDeMood(_mood),
+                        : figuraEstadoDeMood(_mood, terminado: s.isFinished),
                     message: s.isFinished
                         ? resultMessage(s.result().stars)
                         : (tutorialTitle ?? _hud.message),
@@ -388,7 +390,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 }
 
-/// Escenario: el búho con su globo de diálogo y el altavoz.
+/// Escenario: la figura del nivel (o el compañero del niño, si el nivel no
+/// tiene) con su globo de diálogo y el altavoz.
 class _Stage extends StatelessWidget {
   const _Stage({
     required this.mood,
@@ -411,7 +414,16 @@ class _Stage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
     child: Row(
       children: [
-        PlayerMascot(mood: mood, size: 92),
+        if (figura != null)
+          LevelFigure(
+            key: const Key('lesson-figura'),
+            levelId: levelId,
+            estado: figuraEstado,
+            etiqueta: figura!.nombre,
+            size: 92,
+          )
+        else
+          PlayerMascot(mood: mood, size: 92),
         const SizedBox(width: Tokens.s4),
         CustomPaint(
           size: const Size(12, 20),
@@ -454,21 +466,12 @@ class _Stage extends StatelessWidget {
             ),
           ),
         ),
-        if (figura != null) ...[
-          const SizedBox(width: Tokens.s4),
-          LevelFigure(
-            key: const Key('lesson-figura'),
-            levelId: levelId,
-            estado: figuraEstado,
-            etiqueta: figura!.nombre,
-          ),
-        ],
       ],
     ),
   );
 }
 
-/// Flecha del globo, apuntando al búho (a la izquierda).
+/// Flecha del globo, apuntando a quien habla (a la izquierda).
 class _BubbleTail extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

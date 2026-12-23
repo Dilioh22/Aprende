@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/figura/figura_estado.dart';
+import 'package:silabilandia/core/figura/level_figure.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 
@@ -12,19 +15,22 @@ import 'package:silabilandia/features/lesson/phrases.dart';
 /// `true` si el niño confirma que quiere salir.
 Future<bool> confirmExitLesson(
   BuildContext context,
-  SpeechService speech,
-) async {
+  SpeechService speech, {
+  required Level level,
+}) async {
   unawaited(speech.speak(kExitQuestion));
   final result = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const _ExitDialog(),
+    builder: (_) => _ExitDialog(level: level),
   );
   return result ?? false;
 }
 
 class _ExitDialog extends StatelessWidget {
-  const _ExitDialog();
+  const _ExitDialog({required this.level});
+
+  final Level level;
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -38,7 +44,15 @@ class _ExitDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const PlayerMascot(mood: LaloMood.thinking, size: 110),
+            if (level.figura != null)
+              LevelFigure(
+                levelId: level.id,
+                estado: FiguraEstado.reposo,
+                etiqueta: level.figura!.nombre,
+                size: 110,
+              )
+            else
+              const PlayerMascot(mood: LaloMood.thinking, size: 110),
             const SizedBox(height: Tokens.s8),
             const Text(
               kExitQuestion,

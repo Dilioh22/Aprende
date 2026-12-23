@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:silabilandia/core/figura/figura_estado.dart';
+import 'package:silabilandia/core/figura/level_figure.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
@@ -454,7 +456,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(LaloMascot), findsOneWidget);
+    // La figura del nivel celebra junto al globo; ni búho ni figura repetida.
+    expect(find.byType(LaloMascot), findsNothing);
+    expect(
+      tester.widget<LevelFigure>(find.byType(LevelFigure)).estado,
+      FiguraEstado.fiesta,
+    );
     // Se dice el mensaje y cuántas estrellas ganó.
     expect(speech.spoken.any(allResultSpeech().contains), isTrue);
 
