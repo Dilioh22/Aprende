@@ -15,7 +15,8 @@ List<String> _syllablesOf(String word) => syllabify(word).map(_norm).toList();
 
 /// Qué tan clara es la pareja: 0 si la palabra empieza con la sílaba, 1 si la
 /// lleva completa más adelante, 2 si está al inicio o al final de otra sílaba
-/// ("an" en ban-co) y null si no la lleva.
+/// ("an" en ban-co), 3 si sus letras se ven seguidas entre dos sílabas ("ay" en
+/// pla-ya, "uz" en bu-zo: así las enseñan esos niveles) y null si no la lleva.
 int? _rank(String syllable, String word) {
   final target = _norm(syllable);
   final parts = _syllablesOf(word);
@@ -24,7 +25,9 @@ int? _rank(String syllable, String word) {
   if (target.length == 1) return null;
   if (parts.contains(target)) return 1;
   final partial = parts.any((p) => p.startsWith(target) || p.endsWith(target));
-  return partial ? 2 : null;
+  if (partial) return 2;
+  // La c de "ch" no cuenta: "flecha" no lleva "ec".
+  return _norm(word).contains(RegExp('$target(?!h)')) ? 3 : null;
 }
 
 /// Si el niño podría juntar [word] con [syllable] con razón.
@@ -46,7 +49,7 @@ List<MemoryPair> pickMemoryPairs({
   final candidates = <List<MemoryPair>>[
     for (final s in syllables)
       [
-        for (var rank = 0; rank <= 2; rank++)
+        for (var rank = 0; rank <= 3; rank++)
           for (final w in words)
             if (_rank(s, w) == rank) MemoryPair(syllable: s, word: w),
       ],

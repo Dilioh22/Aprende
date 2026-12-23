@@ -37,6 +37,11 @@ void main() {
     expect(pick(['an', 'on'], ['banco', 'ratón']), ['an-banco', 'on-ratón']);
   });
 
+  test('acepta letras seguidas entre dos sílabas, pero no la c de "ch"', () {
+    expect(pick(['ay', 'uz'], ['playa', 'buzo']), ['ay-playa', 'uz-buzo']);
+    expect(pick(['ec'], ['flecha']), isEmpty);
+  });
+
   test('en el libro real cada tablero es resoluble y sin ambigüedad', () async {
     final book = await BookRepository().load('silabilandia');
     final pool = book.niveles.expand((l) => l.palabrasConImagen).toList();
@@ -67,6 +72,9 @@ void main() {
         final words = m.cards.where((c) => c.isImage).map((c) => c.spoken);
         expect(syls.toSet(), hasLength(m.pairCount), reason: l.id);
         expect(words.toSet(), hasLength(m.pairCount), reason: l.id);
+        // Sílabas y dibujos son los del propio nivel.
+        expect(l.silabas, containsAll(syls), reason: l.id);
+        expect(l.palabrasConImagen, containsAll(words), reason: l.id);
         for (final w in words) {
           expect(
             syls.where((s) => carries(w, s)),
@@ -76,7 +84,6 @@ void main() {
         }
       }
     }
-    // Solo una de sus sílabas tiene dibujo: no alcanza para dos parejas.
-    expect(without, ['qu', 'ez', 'ey', 'oc']);
+    expect(without, isEmpty, reason: 'los 45 niveles tienen memoria');
   });
 }
