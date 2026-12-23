@@ -19,6 +19,7 @@ Level level({
     'mamá ama el tomate',
     'amo esa loma',
   ],
+  List<String>? trazo,
 }) =>
     Level(
       orden: 2,
@@ -30,6 +31,7 @@ Level level({
       palabrasConImagen: palabrasConImagen,
       frases: frases,
       color: 0xFFE8505B,
+      trazo: trazo,
     );
 
 const pool = ['gato', 'sapo', 'casa', 'luna', 'mesa'];
@@ -52,10 +54,22 @@ void main() {
     expect(a.whereType<OrderSentenceActivity>(), hasLength(2));
   });
 
-  test('solo la primera frase se traza', () {
-    final f = gen(level()).whereType<OrderSentenceActivity>().toList();
-    expect(f[0].trace, isTrue);
-    expect(f[1].trace, isFalse);
+  test('termina con un trazo: sílaba, con una frase del nivel que la lleve', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final a = gen(level(), seed);
+      expect(a.whereType<TraceActivity>(), hasLength(1));
+      final t = a.last as TraceActivity;
+      expect(level().silabas, contains(t.text));
+      expect(level().frases, contains(t.sentence));
+      if (level().frases.any((f) => f.contains(t.text))) {
+        expect(t.sentence, contains(t.text));
+      }
+    }
+  });
+
+  test('si el nivel define qué se traza, sale de ahí', () {
+    final t = gen(level(trazo: const ['mi plato'])).last as TraceActivity;
+    expect(t.text, 'mi plato');
   });
 
   test('sílaba: opciones contienen la correcta, sin repetir', () {
@@ -85,6 +99,7 @@ void main() {
   test('nivel sin frases no genera actividades de frase', () {
     final a = gen(level(frases: const []));
     expect(a.whereType<OrderSentenceActivity>(), isEmpty);
+    expect((a.last as TraceActivity).sentence, isNull);
   });
 
   test('nivel de vocales (sin palabras de 2+ sílabas) no falla', () {

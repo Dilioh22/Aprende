@@ -11,8 +11,9 @@ import 'trace_helper.dart';
 void main() {
   late int done;
   late int retries;
+  late int letters;
 
-  setUp(() => done = retries = 0);
+  setUp(() => done = retries = letters = 0);
 
   Future<void> pumpPad(
     WidgetTester tester, {
@@ -29,6 +30,7 @@ void main() {
       phrase: phrase,
       onDone: () => done++,
       onRetry: () => retries++,
+      onLetter: () => letters++,
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -213,14 +215,6 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('una frase larga usa fuente 32', (tester) async {
-    const long = 'mi oso me ama mucho y mi papá también me ama';
-    await pumpPad(tester, phrase: long);
-    expect(painter(tester).fontSize, 32);
-    expect(tester.takeException(), isNull);
-    await unmount(tester);
-  });
-
   testWidgets('el trazo usa Nunito y mide con el mismo estilo con que pinta', (
     tester,
   ) async {
@@ -235,21 +229,60 @@ void main() {
     await unmount(tester);
   });
 
-  test('layoutTracePhrase: 44 si cabe en 3 renglones, 32 si no', () {
-    final short = layoutTracePhrase('mi oso me ama', 328);
-    expect(short.fontSize, 44);
-    expect(short.lines.length, lessThanOrEqualTo(3));
-    expect(short.lines.join(' '), 'mi oso me ama');
+  test('layoutTracePhrase: la letra más grande que quepa', () {
+    final syllable = layoutTracePhrase('ma', 328);
+    expect(syllable.fontSize, 150);
+    final word = layoutTracePhrase('bombero', 328);
+    expect(word.fontSize, inExclusiveRange(32, 150));
+    expect(word.lines, ['bombero']);
 
     const long = 'mi oso me ama mucho y mi papá también me ama';
-    final big = layoutTracePhrase(long, 328);
-    expect(big.fontSize, 32);
-    expect(big.lines.join(' '), long);
-    // A 44 la frase larga no cabría en 3 renglones (prueba de que la
-    // decisión depende del ancho real, no es una constante).
-    final wide = layoutTracePhrase(long, 2000);
-    expect(wide.fontSize, 44);
-    expect(wide.lines, hasLength(1));
+    final phrase = layoutTracePhrase(long, 328);
+    expect(phrase.fontSize, 32);
+    expect(phrase.lines.join(' '), long);
+  });
+
+  testWidgets('la guía marca el primer trazo y avanza al dibujarlo', (
+    tester,
+  ) async {
+    await pumpPad(tester, phrase: 'ma');
+    final box = tester.getRect(canvas());
+    final targets = traceTargets(
+      box.size,
+      painter(tester).fontSize,
+      painter(tester).lines,
+    );
+    for (final t in targets) {
+      for (final g in t.guide) {
+        expect(painter(tester).guide, g);
+        await drawStroke(tester, g);
+      }
+    }
+    expect(painter(tester).guide, isNull);
+    expect(letters, 2);
+    await tester.tap(button('🧽'));
+    await tester.pump();
+    expect(painter(tester).guide, targets.first.guide.first);
+    await unmount(tester);
+  });
+
+  testWidgets('un resbalón se borra y lo bien hecho se conserva', (
+    tester,
+  ) async {
+    await pumpPad(tester, phrase: 'ma');
+    await tracePhrase(tester, to: 1);
+    final good = painter(tester).strokes.length;
+    await drawStroke(tester, const [Offset(4, 205), Offset(324, 180)]);
+    await tester.tap(button('✔ Listo'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(done, 0);
+    expect(painter(tester).strokes, hasLength(good));
+    expect(painter(tester).missing.single.index, 1);
+    await tracePhrase(tester, from: 1);
+    await tester.tap(button('✔ Listo'));
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(done, 1);
+    await unmount(tester);
   });
 
   testWidgets('arrastrar sobre el lienzo dentro de un scroll dibuja y no '
@@ -288,7 +321,7 @@ void main() {
       expect(r.height, greaterThanOrEqualTo(Tokens.minTouch), reason: l);
       expect(r.width, greaterThanOrEqualTo(Tokens.minTouch), reason: l);
     }
-    expect(find.text('Copia esta frase con el dedo ✏️'), findsOneWidget);
+    expect(find.text('Repasa con el dedo ✏️'), findsOneWidget);
     await unmount(tester);
   });
 
@@ -316,7 +349,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        RegExp('^Lienzo para copiar la frase: mi oso me ama'),
+        RegExp('^Lienzo para repasar con el dedo: mi oso me ama'),
       ),
       findsOneWidget,
     );

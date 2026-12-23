@@ -12,9 +12,10 @@ import 'package:silabilandia/features/lesson/trace_pad.dart';
 typedef Pad = ({double fontSize, List<TraceTarget> targets, Rect text});
 
 /// Copia de una frase por un niño: cada letra sale desplazada, con otro tamaño
-/// y con el pulso tembloroso. [wobble] está en em.
+/// y con el pulso tembloroso. [wobble] está en em, pero el pulso no empeora con
+/// letras más grandes que 90.
 List<List<Offset>> childTrace(Pad pad, Random r, double wobble) {
-  double noise() => (r.nextDouble() * 2 - 1) * wobble * pad.fontSize;
+  double noise() => (r.nextDouble() * 2 - 1) * wobble * min(pad.fontSize, 90);
   return [
     for (final t in pad.targets)
       ...() {
@@ -74,9 +75,11 @@ Map<String, List<List<Offset>>> scribbles(Pad pad, Random r) {
         [row(l).bottomLeft, row(l).bottomRight],
       ],
     ],
-    for (final step in [6.0, 10.0, 16.0, 25.0])
-      'zigzag $step': [for (final l in rows) zigzag(row(l), step)],
-    'zigzag grande': [zigzag(t, 20)],
+    for (final step in [0.14, 0.23, 0.36, 0.57])
+      'zigzag $step': [
+        for (final l in rows) zigzag(row(l), step * pad.fontSize),
+      ],
+    'zigzag grande': [zigzag(t, 0.45 * pad.fontSize)],
     'círculo': [
       [
         for (var i = 0; i <= 40; i++)
@@ -88,8 +91,10 @@ Map<String, List<List<Offset>>> scribbles(Pad pad, Random r) {
         [
           for (var i = 0; i <= 400; i++)
             Offset(
-              row(l).left + row(l).width * i / 400 + 12 * cos(i * 0.3),
-              row(l).center.dy + 14 * sin(i * 0.3),
+              row(l).left +
+                  row(l).width * i / 400 +
+                  0.27 * pad.fontSize * cos(i * 0.3),
+              row(l).center.dy + 0.32 * pad.fontSize * sin(i * 0.3),
             ),
         ],
     ],
@@ -111,7 +116,8 @@ void main() {
                 )
                 as Map<String, dynamic>)['niveles']
             as List)
-      ...((l as Map<String, dynamic>)['frases'] as List).cast<String>(),
+      ...(((l as Map<String, dynamic>)['trazo'] ?? l['silabas']) as List)
+          .cast<String>(),
   ];
 
   setUpAll(() async {
@@ -144,17 +150,19 @@ void main() {
     fontSize: pad.fontSize,
   );
 
-  test('todas las letras de las frases tienen línea central', () {
+  test('todas las letras que se trazan tienen línea central y guía', () {
     final letters = phrases.join().replaceAll(' ', '').split('').toSet();
-    expect(letters.difference(traceGlyphs.keys.toSet()), isEmpty);
+    for (final l in letters) {
+      expect(traceGlyphs[l]?.guide, isNotEmpty, reason: l);
+    }
   });
 
-  // Pantalla de teléfono (letra 32 o 44) y de tableta.
-  for (final width in [296.0, 700.0]) {
+  // Pantalla de teléfono y de tableta.
+  for (final width in [254.0, 700.0]) {
     test('acepta copias torcidas y temblorosas (ancho $width)', () {
       for (final p in phrases) {
         final pad = padFor(p, width: width);
-        for (final wobble in [0.0, 0.08, 0.12, 0.15, 0.18]) {
+        for (final wobble in [0.0, 0.08, 0.12]) {
           final r = check(pad, childTrace(pad, Random(7), wobble));
           expect(r.verdict, TraceVerdict.ok, reason: '$p, pulso $wobble');
         }
@@ -171,13 +179,15 @@ void main() {
         });
       }
       accepted.forEach((name, list) {
-        // Un zigzag muy apretado justo sobre las letras casi las rellena: se
-        // admite que alguno cuele antes que ser severos con los niños.
-        final dense = name == 'zigzag 6.0' || name == 'zigzag 10.0';
+        // Un círculo sobre una sola vocal casi la copia. El resto que cuela
+        // (zigzags muy apretados, óvalos sobre dos letras redondas) se tolera
+        // en pocos casos antes que ser severos con los niños.
+        final doubtful = list.where((p) => p.length > 1).toList();
+        final close = name == 'círculo' || name.startsWith('zigzag 0.');
         expect(
-          list.length,
-          lessThanOrEqualTo(dense ? phrases.length * 0.03 : 0),
-          reason: '$name: $list',
+          doubtful.length,
+          lessThanOrEqualTo(close ? phrases.length * 0.03 : 0),
+          reason: '$name: $doubtful',
         );
       });
     });

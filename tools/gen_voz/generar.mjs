@@ -65,6 +65,8 @@ function recolectar() {
       textos.add(f);
       for (const w of f.split(/\s+/)) palabras.add(w);
     }
+    // Lo que se traza: una palabra o una frase corta.
+    for (const t of n.trazo ?? []) (t.includes(' ') ? textos : palabras).add(t);
   }
   const porClave = new Map();
   // Prioridad: sílaba > palabra > frase/texto fijo (si una clave es varias cosas, gana la primera).

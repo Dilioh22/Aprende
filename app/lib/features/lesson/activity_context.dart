@@ -15,6 +15,7 @@ class ActivityContext {
     required this.hud,
     required this.onMistake,
     required this.onDone,
+    this.onCheer,
   });
 
   final Book book;
@@ -29,6 +30,10 @@ class ActivityContext {
 
   /// Se llama cuando la actividad quedó resuelta (tras una breve pausa).
   final VoidCallback onDone;
+
+  /// Se llama en los aciertos parciales (p. ej. cada letra trazada), para que
+  /// la figura del nivel los celebre.
+  final VoidCallback? onCheer;
 
   void say(String text) => unawaited(speech.speak(text));
 

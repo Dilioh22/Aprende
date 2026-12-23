@@ -10,14 +10,12 @@ import 'package:silabilandia/features/lesson/dashed_slots.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/lesson/solvable.dart';
-import 'package:silabilandia/features/lesson/trace_pad.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
 /// Máximo de mini-dibujos sobre las casillas.
 const _kMaxMinis = 3;
 
-/// Ordena la frase tocando sus palabras en orden; con `trace` termina
-/// copiándola con el dedo en un [TracePad].
+/// Ordena la frase tocando sus palabras en orden.
 class OrderSentenceView extends StatefulWidget {
   const OrderSentenceView({
     required this.activity,
@@ -41,10 +39,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
   final GlobalKey _slotsBox = GlobalKey();
   int? _wrong;
   bool _hint = false;
-  bool _tracing = false;
-  Timer? _traceTimer;
   Timer? _sayTimer;
-  Timer? _copyTimer;
   Timer? _introTimer;
 
   @override
@@ -65,9 +60,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
 
   @override
   void dispose() {
-    _traceTimer?.cancel();
     _sayTimer?.cancel();
-    _copyTimer?.cancel();
     _introTimer?.cancel();
     super.dispose();
   }
@@ -100,37 +93,12 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
     widget.ctx.hit();
     // La palabra recién dicha termina antes de decir la frase completa.
     _sayTimer = Timer(const Duration(milliseconds: 1000), () {
-      if (!mounted) return;
-      widget.ctx.say(widget.activity.sentence);
-      // Con trazado: cuando termina la frase, se dice la instrucción.
-      if (widget.activity.trace) {
-        _copyTimer = Timer(const Duration(milliseconds: 3000), () {
-          if (mounted) widget.ctx.say(kCopyIt);
-        });
-      }
+      if (mounted) widget.ctx.say(widget.activity.sentence);
     });
     final box = _slotsBox.currentContext;
     if (box != null) burstConfetti(box);
-    if (!widget.activity.trace) {
-      // La frase empieza a los 1000 ms y dura hasta ~3 s: se espera a que acabe.
-      solve(widget.ctx.onDone, delay: const Duration(milliseconds: 4000));
-      return;
-    }
-    setState(() => solved = true);
-    _traceTimer = Timer(kDoneDelay, () {
-      if (!mounted) return;
-      widget.ctx.announce(kCopyIt, null);
-      setState(() => _tracing = true);
-    });
-  }
-
-  /// Trazo sin terminar: se anima a seguir, pero no resta estrellas (a esta
-  /// edad cuesta controlar el dedo).
-  void _retryTrace() {
-    _sayTimer?.cancel();
-    _copyTimer?.cancel();
-    widget.ctx.hud.setMessage(kTryAgain);
-    widget.ctx.say(kTryAgain);
+    // La frase empieza a los 1000 ms y dura hasta ~3 s: se espera a que acabe.
+    solve(widget.ctx.onDone, delay: const Duration(milliseconds: 4000));
   }
 
   /// Ficha de la siguiente palabra esperada que aún no se usó.
@@ -189,15 +157,6 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
 
   @override
   Widget build(BuildContext context) {
-    if (_tracing) {
-      return Center(
-        child: TracePad(
-          phrase: widget.activity.sentence,
-          onDone: widget.ctx.onDone,
-          onRetry: _retryTrace,
-        ),
-      );
-    }
     final hint = _hintIndex;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,

@@ -191,10 +191,10 @@ void main() {
 
   // Lienzo del trazo a 360 dp y a 320 dp, menos los márgenes internos.
   for (final maxWidth in [222.0, 190.0]) {
-    testWidgets('Trazo a $maxWidth px: cada frase del libro cabe a lo ancho '
+    testWidgets('Trazo a $maxWidth px: cada texto del libro cabe a lo ancho '
         'y a lo alto', (tester) async {
       await loadBook(tester);
-      final phrases = {for (final l in book.niveles) ...l.frases};
+      final phrases = {for (final l in book.niveles) ...l.textosTrazo};
       expect(phrases, isNotEmpty);
       final problems = <String>[];
       for (final phrase in phrases) {
@@ -206,14 +206,16 @@ void main() {
           )..layout();
           final w = tp.width;
           tp.dispose();
-          // Sólo una palabra suelta a 32 puede pasarse (no hay más chico).
-          final lonelyWord = !line.contains(' ') && layout.fontSize == 32;
-          if (w > maxWidth + 0.5 && !lonelyWord) {
+          if (w > maxWidth + 0.5) {
             problems.add(
               '"$phrase": "$line" mide ${w.toStringAsFixed(1)} px '
               'a ${layout.fontSize}',
             );
           }
+        }
+        // Nada tan pequeño como la frase completa de antes.
+        if (layout.fontSize < 46) {
+          problems.add('"$phrase": letra de ${layout.fontSize}');
         }
         final h = layout.lines.length * layout.fontSize * 1.25;
         if (h > 210) {

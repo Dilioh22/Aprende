@@ -32,6 +32,7 @@ void main() {
         check(f);
         f.split(RegExp(r'\s+')).forEach(check);
       }
+      (l['trazo'] as List? ?? []).cast<String>().forEach(check);
     }
     expect(missing, isEmpty, reason: 'sin audio: $missing');
   });
