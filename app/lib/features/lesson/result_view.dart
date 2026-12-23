@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:silabilandia/core/figura/figura_estado.dart';
+import 'package:silabilandia/core/figura/level_figure.dart';
 import 'package:silabilandia/core/plural.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_circle_button.dart';
@@ -63,6 +65,16 @@ class _ResultViewState extends State<ResultView> {
         padding: const EdgeInsets.all(Tokens.s24),
         child: Column(
           children: [
+            if (widget.level.figura != null) ...[
+              LevelFigure(
+                key: const Key('result-figura'),
+                levelId: widget.level.id,
+                estado: FiguraEstado.fiesta,
+                etiqueta: widget.level.figura!.nombre,
+                size: 96,
+              ),
+              const SizedBox(height: Tokens.s8),
+            ],
             if (word != null) ...[
               WordImage(
                 book: widget.book,
