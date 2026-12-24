@@ -5,6 +5,8 @@
 //       CLAVES=lle,ce FORZAR=1 node generar.mjs   (regenera solo esas claves)
 // Pronunciaciones: tools/gen_voz/pronunciaciones.json (texto original -> texto hablado).
 // Escribe app/assets/audio/<clave>.mp3 y app/assets/audio/index.json.
+// Las páginas de los cuentos (cuentos.json) anotan además cuándo empieza cada palabra,
+// en app/assets/audio/tiempos.json, para iluminarla mientras suena.
 // La clave debe ser idéntica a `audioKey` de app/lib/core/speech/audio_key.dart.
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { spawnSync } from 'node:child_process';
@@ -20,11 +22,14 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { limites, tiemposDePalabras } from './tiempos.mjs';
 
 const aquí = dirname(fileURLToPath(import.meta.url));
 const raíz = join(aquí, '..', '..');
 const salida = join(raíz, 'app', 'assets', 'audio');
 const VOZ = process.env.VOZ ?? 'es-MX-DaliaNeural';
+// El servicio avisa cuándo suena cada palabra.
+const AVISOS = { wordBoundaryEnabled: true };
 const FORZAR = process.env.FORZAR === '1';
 // CLAVES=lle,ce,ci (con FORZAR=1) regenera solo esas claves.
 const SOLO_CLAVES = process.env.CLAVES
@@ -68,11 +73,21 @@ function recolectar() {
     // Lo que se traza: una palabra o una frase corta.
     for (const t of n.trazo ?? []) (t.includes(' ') ? textos : palabras).add(t);
   }
+  const paginas = new Set();
+  const { cuentos } = JSON.parse(
+    readFileSync(join(raíz, 'app', 'assets', 'books', 'silabilandia', 'cuentos.json'), 'utf8'),
+  );
+  for (const { texto } of cuentos.flatMap((c) => c.paginas)) {
+    paginas.add(texto);
+    // Cada palabra se puede tocar para oírla sola, sin sus signos.
+    for (const w of texto.split(' ')) palabras.add(w.replace(/[^\p{L}]/gu, '').toLowerCase());
+  }
   const porClave = new Map();
   // Prioridad: sílaba > palabra > frase/texto fijo (si una clave es varias cosas, gana la primera).
   for (const [conjunto, tipo] of [
     [silabas, 'silaba'],
     [palabras, 'palabra'],
+    [paginas, 'pagina'],
     [textos, 'frase'],
   ]) {
     for (const t of conjunto) {
@@ -138,12 +153,14 @@ const MINIMO = 0.45;
 
 function escribir(tts, { texto, tipo }, archivo, opciones = {}) {
   const crudo = `${archivo}.crudo`;
+  const avisos = [];
   return new Promise((ok, mal) => {
-    const { audioStream } =
-      tipo === 'frase'
+    const { audioStream, metadataStream } =
+      tipo === 'frase' || tipo === 'pagina'
         ? tts.toStream(texto, { rate: '-15%', pitch: '+5%' })
         : tts.rawToStream(ssml(texto, tipo, opciones));
     const out = createWriteStream(crudo);
+    metadataStream?.on('data', (d) => avisos.push(d));
     audioStream.pipe(out);
     out.on('finish', ok);
     out.on('error', mal);
@@ -153,6 +170,13 @@ function escribir(tts, { texto, tipo }, archivo, opciones = {}) {
       recortar(crudo, archivo);
     } finally {
       unlinkSync(crudo);
+    }
+    if (tipo === 'pagina') {
+      tiempos[audioKey(texto)] = tiemposDePalabras(
+        texto,
+        limites(avisos),
+        duracion(archivo) * 1000,
+      );
     }
   });
 }
@@ -190,17 +214,29 @@ async function escribirConTope(tts, texto, archivo) {
 
 mkdirSync(salida, { recursive: true });
 const claves = recolectar();
+const rutaTiempos = join(salida, 'tiempos.json');
+const tiempos = existsSync(rutaTiempos) ? JSON.parse(readFileSync(rutaTiempos, 'utf8')) : {};
 console.log(`${claves.size} textos, voz ${VOZ}`);
 let tts = new MsEdgeTTS();
-await tts.setMetadata(VOZ, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+await tts.setMetadata(VOZ, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, AVISOS);
 
-const índice = {};
+// Se conservan las entradas que ya había si su audio sigue ahí: algunas palabras
+// sueltas no salen de los textos de arriba.
+const rutaÍndice = join(salida, 'index.json');
+const anterior = existsSync(rutaÍndice) ? JSON.parse(readFileSync(rutaÍndice, 'utf8')) : {};
+const índice = Object.fromEntries(
+  Object.entries(anterior).filter(([, archivo]) => existsSync(join(salida, archivo))),
+);
 let nuevos = 0;
 const fallos = [];
 for (const [clave, texto] of [...claves].sort((a, b) => a[0].localeCompare(b[0]))) {
   const archivo = join(salida, `v_${clave}.mp3`);
-  const existe = existsSync(archivo) && statSync(archivo).size > 500;
-  // SOLO=silaba|palabra|frase: con FORZAR=1 regenera únicamente ese tipo; sin SOLO, todo.
+  const existe =
+    existsSync(archivo) &&
+    statSync(archivo).size > 500 &&
+    // Una página sin tiempos se rehace: sin ellos no se puede iluminar.
+    (texto.tipo !== 'pagina' || tiempos[clave] !== undefined);
+  // SOLO=silaba|palabra|pagina|frase: con FORZAR=1 regenera únicamente ese tipo; sin SOLO, todo.
   const forzar =
     FORZAR &&
     (!process.env.SOLO || process.env.SOLO === texto.tipo) &&
@@ -214,7 +250,7 @@ for (const [clave, texto] of [...claves].sort((a, b) => a[0].localeCompare(b[0])
       } catch {
         tts.close();
         tts = new MsEdgeTTS();
-        await tts.setMetadata(VOZ, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+        await tts.setMetadata(VOZ, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, AVISOS);
       }
     }
     if (!hecho) {
@@ -227,7 +263,11 @@ for (const [clave, texto] of [...claves].sort((a, b) => a[0].localeCompare(b[0])
   índice[clave] = `v_${clave}.mp3`;
 }
 tts.close();
-writeFileSync(join(salida, 'index.json'), JSON.stringify(índice, null, 1) + '\n');
+const ordenado = Object.fromEntries(
+  Object.entries(índice).sort((a, b) => a[0].localeCompare(b[0])),
+);
+writeFileSync(rutaÍndice, JSON.stringify(ordenado, null, 1) + '\n');
+writeFileSync(rutaTiempos, JSON.stringify(tiempos) + '\n');
 console.log(`listo: ${Object.keys(índice).length} en el índice, ${nuevos} nuevos, ${fallos.length} fallos`);
 if (fueraDeTope.length) console.log('fuera de tope de duración:', fueraDeTope.join(' | '));
 if (fallos.length) console.log('fallaron:', fallos.join(' | '));

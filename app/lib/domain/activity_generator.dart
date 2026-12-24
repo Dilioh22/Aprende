@@ -13,8 +13,11 @@ class ActivityGenerator {
   final Random _random;
 
   static const maxSyllables = 4;
+
   /// Sílabas de otros niveles que se repasan en cada lección.
   static const maxReview = 2;
+
+  /// Sílabas de "Repite y escúchate" en cada lección.
   static const maxRepeats = 2;
   static const maxImages = 3;
   static const maxBuild = 3;
@@ -54,12 +57,19 @@ class ActivityGenerator {
       );
     }
 
-@@A    // Repaso: cada sílaba entre las de su propio nivel, con las que se
+    // Se dicen en voz alta sílabas que se acaban de reconocer.
+    for (final s in chosen.take(maxRepeats)) {
+      out.add(RepeatActivity(syllable: s));
+    }
+
+    // Repaso: cada sílaba entre las de su propio nivel, con las que se
     // confunde.
     final homes = <String, Level>{};
     for (final l in allLevels) {
       for (final s in l.silabas) {
-        if (hard(s) && !level.silabas.contains(s)) homes.putIfAbsent(s, () => l);
+        if (hard(s) && !level.silabas.contains(s)) {
+          homes.putIfAbsent(s, () => l);
+        }
       }
     }
     for (final e in _shuffled(homes.entries).take(maxReview)) {
@@ -71,10 +81,7 @@ class ActivityGenerator {
           review: true,
         ),
       );
-@@B    // Se dicen en voz alta sílabas que se acaban de reconocer.
-    for (final s in syllables.take(maxRepeats)) {
-      out.add(RepeatActivity(syllable: s));
-@@E    }
+    }
 
     for (final w in _shuffled(level.palabrasConImagen).take(maxImages)) {
       final distractors = _shuffled(

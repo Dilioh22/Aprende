@@ -68,8 +68,8 @@ const kOrderWordWait = Duration(milliseconds: 1950);
 /// 'Ahora cópiala' dura 1,56 s.
 const kCopyItWait = Duration(milliseconds: 1900);
 
-/// 'Escucha y repite': estimado; medir al generar su audio.
-const kListenRepeatWait = Duration(milliseconds: 2200);
+/// 'Escucha y repite' dura 1,67 s.
+const kListenRepeatWait = Duration(milliseconds: 2000);
 
 /// La sílaba más larga ('um') dura 1,13 s.
 const kSyllableWait = Duration(milliseconds: 1400);

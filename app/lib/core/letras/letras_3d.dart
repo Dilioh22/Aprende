@@ -5,12 +5,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 
-/// Letras con versión 3D. Salen de `tools/gen_figuras_3d/letras.mjs`.
+/// Letras y signos con versión 3D. Salen de `tools/gen_figuras_3d/letras.mjs`.
 const String kLetras3d =
     'abcdefghijklmnopqrstuvwxyzñáéíóúü'
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚÜ';
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚÜ'
+    '.,¡!¿?';
 
 /// Hoja con los cuadros de la [letra].
 String rutaLetra3d(String letra) {
@@ -22,8 +24,12 @@ String rutaLetra3d(String letra) {
 ///
 /// El texto sigue ahí (mide, se lee y se anuncia igual), pero sobre él se
 /// pintan las letras 3D, con el mismo color, sitio y tamaño. Al aparecer, y
-/// cada vez que cambia [jugada], dan un saltito y quedan quietas de frente. Si
-/// hay signos sin versión 3D ("▶", "🧽") o falta alguna hoja, se ve el texto.
+/// cada vez que cambia [jugada] (salvo a `false`), dan un saltito y quedan
+/// quietas de frente. Si hay signos sin versión 3D ("▶", "🧽") o falta alguna
+/// hoja, se ve el texto.
+///
+/// La cursiva va unida, así que no se puede armar letra por letra: se deja el
+/// texto, con relieve, y salta la palabra entera.
 class Letras3d extends StatefulWidget {
   const Letras3d({required this.child, this.jugada, super.key});
 
@@ -44,10 +50,11 @@ class Letras3dState extends State<Letras3d>
   late final AnimationController _ctrl;
   Map<String, ui.Image> _hojas = {};
   String _escrito = '';
+  bool _cursiva = false;
   int _turno = 0;
 
   @visibleForTesting
-  bool get listo => _hojas.isNotEmpty;
+  bool get listo => _hojas.isNotEmpty || _cursiva;
 
   @visibleForTesting
   bool get enMovimiento => _ctrl.isAnimating;
@@ -63,7 +70,9 @@ class Letras3dState extends State<Letras3d>
   void didUpdateWidget(Letras3d oldWidget) {
     super.didUpdateWidget(oldWidget);
     _revisar();
-    if (oldWidget.jugada != widget.jugada) _saltar();
+    if (oldWidget.jugada != widget.jugada && widget.jugada != false) {
+      _saltar();
+    }
   }
 
   @override
@@ -90,8 +99,12 @@ class Letras3dState extends State<Letras3d>
   /// El texto ya está montado después del primer cuadro.
   void _revisar() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
-    final escrito = _parrafo(_texto)?.text.toPlainText() ?? '';
-    if (escrito != _escrito) unawaited(_cargar(escrito));
+    final texto = _parrafo(_texto)?.text;
+    final escrito = texto?.toPlainText() ?? '';
+    final cursiva = texto?.style?.fontFamily == kCursiveFontFamily;
+    if (escrito == _escrito && cursiva == _cursiva) return;
+    _cursiva = cursiva;
+    unawaited(_cargar(escrito));
   });
 
   Future<void> _cargar(String escrito) async {
@@ -99,7 +112,7 @@ class Letras3dState extends State<Letras3d>
     final turno = ++_turno;
     final letras = escrito.replaceAll(' ', '').split('').toSet();
     final hojas = <String, ui.Image>{};
-    if (letras.every(kLetras3d.contains)) {
+    if (!_cursiva && letras.every(kLetras3d.contains)) {
       final bundle = DefaultAssetBundle.of(context);
       final todas = await Future.wait([
         for (final l in letras) _Hojas.pedir(bundle, l),
@@ -124,18 +137,28 @@ class Letras3dState extends State<Letras3d>
   }
 
   void _saltar() {
-    if (_hojas.isEmpty || MediaQuery.disableAnimationsOf(context)) return;
-    _ctrl.duration = _salto + _entreLetras * (_escrito.length - 1);
+    if (!listo || MediaQuery.disableAnimationsOf(context)) return;
+    _ctrl.duration = _cursiva
+        ? _salto
+        : _salto + _entreLetras * (_escrito.length - 1);
     unawaited(_ctrl.forward(from: 0));
   }
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: _hojas.isEmpty ? null : _Pintor(_texto, _hojas, _ctrl),
-    child: Opacity(
-      opacity: _hojas.isEmpty ? 1 : 0,
-      alwaysIncludeSemantics: true,
-      child: KeyedSubtree(key: _texto, child: widget.child),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _ctrl,
+    builder: (_, child) => FractionalTranslation(
+      translation: Offset(0, _cursiva ? -.16 * _altura(_ctrl.value) : 0),
+      child: child,
+    ),
+    child: CustomPaint(
+      painter: _cursiva ? _Relieve(_texto) : null,
+      foregroundPainter: _hojas.isEmpty ? null : _Pintor(_texto, _hojas, _ctrl),
+      child: Opacity(
+        opacity: _hojas.isEmpty ? 1 : 0,
+        alwaysIncludeSemantics: true,
+        child: KeyedSubtree(key: _texto, child: widget.child),
+      ),
     ),
   );
 }
@@ -180,6 +203,10 @@ abstract final class _Hojas {
     }
   }
 }
+
+/// Un salto y un rebote pequeño, con los pies en la línea ([t] de 0 a 1).
+double _altura(double t) =>
+    t < .6 ? sin(pi * t / .6) : .22 * sin(pi * (t - .6) / .4);
 
 RenderParagraph? _parrafo(GlobalKey texto) {
   RenderParagraph? hallado;
@@ -268,8 +295,7 @@ class _Pintor extends CustomPainter {
   ) {
     const total = _columnas * _filas;
     final cuadro = (t * total).round() % total;
-    // Un salto y un rebote pequeño, con los pies en la línea.
-    final alto = t < .6 ? sin(pi * t / .6) : .22 * sin(pi * (t - .6) / .4);
+    final alto = _altura(t);
     final aplaste =
         1 + .14 * sin(pi * min(1, t / .6)) - .16 * exp(-pow((t - .6) / .07, 2));
     final w = hoja.width / _columnas;
@@ -308,4 +334,70 @@ class _Pintor extends CustomPainter {
 
   @override
   bool shouldRepaint(_Pintor old) => true;
+}
+
+/// Grosor de la cursiva: el mismo texto, repetido detrás hacia abajo y a la
+/// derecha en un tono más oscuro, y un filo de luz del otro lado.
+class _Relieve extends CustomPainter {
+  _Relieve(this.texto);
+
+  final GlobalKey texto;
+
+  static const _capas = 5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final parrafo = _parrafo(texto);
+    if (parrafo == null || !parrafo.hasSize) return;
+    final origen = MatrixUtils.transformPoint(
+      parrafo.getTransformTo(texto.currentContext!.findRenderObject()),
+      Offset.zero,
+    );
+    final em = parrafo.textScaler.scale(parrafo.text.style?.fontSize ?? 14);
+    void copia(Color Function(Color) tono, Iterable<double> pasos) {
+      final pintor = TextPainter(
+        text: _tenir(parrafo.text, null, tono),
+        textAlign: parrafo.textAlign,
+        textDirection: parrafo.textDirection,
+        textScaler: parrafo.textScaler,
+        maxLines: parrafo.maxLines,
+        strutStyle: parrafo.strutStyle,
+        textWidthBasis: parrafo.textWidthBasis,
+        textHeightBehavior: parrafo.textHeightBehavior,
+      )..layout(minWidth: parrafo.size.width, maxWidth: parrafo.size.width);
+      for (final paso in pasos) {
+        pintor.paint(canvas, origen + Offset(paso * .6, paso) * em);
+      }
+      pintor.dispose();
+    }
+
+    copia(
+      (c) => Color.lerp(c, Tokens.ink, .55)!,
+      [for (var i = _capas; i > 0; i--) i * .014],
+    );
+    copia((c) => Color.lerp(c, Tokens.white, .35)!, const [-.008]);
+  }
+
+  static InlineSpan _tenir(
+    InlineSpan tramo,
+    Color? heredado,
+    Color Function(Color) tono,
+  ) {
+    if (tramo is! TextSpan) return tramo;
+    final color = tramo.style?.color ?? heredado;
+    return TextSpan(
+      text: tramo.text,
+      style: (tramo.style ?? const TextStyle()).copyWith(
+        color: color == null ? null : tono(color),
+        shadows: const [],
+      ),
+      children: [
+        for (final hijo in tramo.children ?? const <InlineSpan>[])
+          _tenir(hijo, color, tono),
+      ],
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Relieve old) => true;
 }

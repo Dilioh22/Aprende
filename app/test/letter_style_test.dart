@@ -1,9 +1,11 @@
 // Las actividades con cada tipo de letra, con las fuentes reales.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
+import 'package:silabilandia/core/speech/voice_recorder.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/domain/activity.dart';
@@ -12,6 +14,8 @@ import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
+
+import 'fake_voice_recorder.dart';
 
 class _FakeSpeech implements SpeechService {
   @override
@@ -63,23 +67,28 @@ void main() {
         );
         for (final a in activities) {
           await tester.pumpWidget(
-            MaterialApp(
-              theme: buildTheme(),
-              home: LetterStyleScope(
-                letterStyle: letters,
-                child: Scaffold(
-                  body: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 37),
-                    child: SingleChildScrollView(
-                      child: buildActivityView(
-                        a,
-                        ActivityContext(
-                          book: book,
-                          level: level,
-                          speech: _FakeSpeech(),
-                          hud: LessonHud(),
-                          onMistake: () {},
-                          onDone: () {},
+            ProviderScope(
+              overrides: [
+                voiceRecorderProvider.overrideWithValue(FakeVoiceRecorder()),
+              ],
+              child: MaterialApp(
+                theme: buildTheme(),
+                home: LetterStyleScope(
+                  letterStyle: letters,
+                  child: Scaffold(
+                    body: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 37),
+                      child: SingleChildScrollView(
+                        child: buildActivityView(
+                          a,
+                          ActivityContext(
+                            book: book,
+                            level: level,
+                            speech: _FakeSpeech(),
+                            hud: LessonHud(),
+                            onMistake: () {},
+                            onDone: () {},
+                          ),
                         ),
                       ),
                     ),
