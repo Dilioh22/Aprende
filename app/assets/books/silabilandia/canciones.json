@@ -1,0 +1,2017 @@
+{
+ "canciones": [
+  {
+   "id": "mundo1",
+   "mundo": 1,
+   "titulo": "La canción de tus amigos",
+   "audio": "canciones/mundo1.mp3",
+   "pulso": 104,
+   "versos": [
+    {
+     "figura": "m",
+     "palabras": [
+      [
+       {
+        "texto": "Ma,",
+        "ini": 4615,
+        "fin": 5192
+       }
+      ],
+      [
+       {
+        "texto": "me,",
+        "ini": 5192,
+        "fin": 5769
+       }
+      ],
+      [
+       {
+        "texto": "mi,",
+        "ini": 5769,
+        "fin": 6346
+       }
+      ],
+      [
+       {
+        "texto": "mo,",
+        "ini": 6346,
+        "fin": 6923
+       }
+      ],
+      [
+       {
+        "texto": "mu,",
+        "ini": 6923,
+        "fin": 8077
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "m",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 9231,
+        "fin": 9808
+       }
+      ],
+      [
+       {
+        "texto": "mo",
+        "ini": 9808,
+        "fin": 10385
+       },
+       {
+        "texto": "no",
+        "ini": 10385,
+        "fin": 10962
+       }
+      ],
+      [
+       {
+        "texto": "y",
+        "ini": 10962,
+        "fin": 11538
+       }
+      ],
+      [
+       {
+        "texto": "tú.",
+        "ini": 11538,
+        "fin": 12692
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "p",
+     "palabras": [
+      [
+       {
+        "texto": "Pa,",
+        "ini": 13846,
+        "fin": 14423
+       }
+      ],
+      [
+       {
+        "texto": "pe,",
+        "ini": 14423,
+        "fin": 15000
+       }
+      ],
+      [
+       {
+        "texto": "pi,",
+        "ini": 15000,
+        "fin": 15577
+       }
+      ],
+      [
+       {
+        "texto": "po,",
+        "ini": 15577,
+        "fin": 16154
+       }
+      ],
+      [
+       {
+        "texto": "pu,",
+        "ini": 16154,
+        "fin": 17308
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "p",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 18462,
+        "fin": 19038
+       }
+      ],
+      [
+       {
+        "texto": "pa",
+        "ini": 19038,
+        "fin": 19615
+       },
+       {
+        "texto": "to",
+        "ini": 19615,
+        "fin": 20192
+       }
+      ],
+      [
+       {
+        "texto": "y",
+        "ini": 20192,
+        "fin": 20769
+       }
+      ],
+      [
+       {
+        "texto": "tú.",
+        "ini": 20769,
+        "fin": 21923
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "v",
+     "palabras": [
+      [
+       {
+        "texto": "La",
+        "ini": 23077,
+        "fin": 23654
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 23654,
+        "fin": 24231
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 24231,
+        "fin": 25385
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 25385,
+        "fin": 25962
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 25962,
+        "fin": 26538
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 26538,
+        "fin": 27692
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "v",
+     "palabras": [
+      [
+       {
+        "texto": "sa",
+        "ini": 27692,
+        "fin": 28269
+       },
+       {
+        "texto": "lu",
+        "ini": 28269,
+        "fin": 28846
+       },
+       {
+        "texto": "da",
+        "ini": 28846,
+        "fin": 29423
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 29423,
+        "fin": 30000
+       }
+      ],
+      [
+       {
+        "texto": "ma",
+        "ini": 30000,
+        "fin": 30577
+       },
+       {
+        "texto": "má.",
+        "ini": 30577,
+        "fin": 31731
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "v",
+     "palabras": [
+      [
+       {
+        "texto": "La",
+        "ini": 32308,
+        "fin": 32885
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 32885,
+        "fin": 33462
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 33462,
+        "fin": 34615
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 34615,
+        "fin": 35192
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 35192,
+        "fin": 35769
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 35769,
+        "fin": 36923
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "v",
+     "palabras": [
+      [
+       {
+        "texto": "sa",
+        "ini": 36923,
+        "fin": 37500
+       },
+       {
+        "texto": "lu",
+        "ini": 37500,
+        "fin": 38077
+       },
+       {
+        "texto": "da",
+        "ini": 38077,
+        "fin": 38654
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 38654,
+        "fin": 39231
+       }
+      ],
+      [
+       {
+        "texto": "pa",
+        "ini": 39231,
+        "fin": 39808
+       },
+       {
+        "texto": "pá.",
+        "ini": 39808,
+        "fin": 40962
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "s",
+     "palabras": [
+      [
+       {
+        "texto": "Sa,",
+        "ini": 41538,
+        "fin": 42115
+       }
+      ],
+      [
+       {
+        "texto": "se,",
+        "ini": 42115,
+        "fin": 42692
+       }
+      ],
+      [
+       {
+        "texto": "si,",
+        "ini": 42692,
+        "fin": 43269
+       }
+      ],
+      [
+       {
+        "texto": "so,",
+        "ini": 43269,
+        "fin": 43846
+       }
+      ],
+      [
+       {
+        "texto": "su,",
+        "ini": 43846,
+        "fin": 45000
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "s",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 46154,
+        "fin": 46731
+       }
+      ],
+      [
+       {
+        "texto": "sa",
+        "ini": 46731,
+        "fin": 47308
+       },
+       {
+        "texto": "po",
+        "ini": 47308,
+        "fin": 47885
+       }
+      ],
+      [
+       {
+        "texto": "y",
+        "ini": 47885,
+        "fin": 48462
+       }
+      ],
+      [
+       {
+        "texto": "tú.",
+        "ini": 48462,
+        "fin": 49615
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "g",
+     "palabras": [
+      [
+       {
+        "texto": "Ga,",
+        "ini": 50769,
+        "fin": 51346
+       }
+      ],
+      [
+       {
+        "texto": "go,",
+        "ini": 51346,
+        "fin": 51923
+       }
+      ],
+      [
+       {
+        "texto": "gu,",
+        "ini": 51923,
+        "fin": 52500
+       }
+      ],
+      [
+       {
+        "texto": "ga,",
+        "ini": 52500,
+        "fin": 53077
+       }
+      ],
+      [
+       {
+        "texto": "gu,",
+        "ini": 53077,
+        "fin": 54231
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "g",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 55385,
+        "fin": 55962
+       }
+      ],
+      [
+       {
+        "texto": "ga",
+        "ini": 55962,
+        "fin": 56538
+       },
+       {
+        "texto": "to",
+        "ini": 56538,
+        "fin": 57115
+       }
+      ],
+      [
+       {
+        "texto": "y",
+        "ini": 57115,
+        "fin": 57692
+       }
+      ],
+      [
+       {
+        "texto": "tú.",
+        "ini": 57692,
+        "fin": 58846
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "l",
+     "palabras": [
+      [
+       {
+        "texto": "La",
+        "ini": 60000,
+        "fin": 60577
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 60577,
+        "fin": 61154
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 61154,
+        "fin": 62308
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 62308,
+        "fin": 62885
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 62885,
+        "fin": 63462
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 63462,
+        "fin": 64615
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "l",
+     "palabras": [
+      [
+       {
+        "texto": "sa",
+        "ini": 64615,
+        "fin": 65192
+       },
+       {
+        "texto": "lu",
+        "ini": 65192,
+        "fin": 65769
+       },
+       {
+        "texto": "da",
+        "ini": 65769,
+        "fin": 66346
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 66346,
+        "fin": 66923
+       }
+      ],
+      [
+       {
+        "texto": "ma",
+        "ini": 66923,
+        "fin": 67500
+       },
+       {
+        "texto": "má.",
+        "ini": 67500,
+        "fin": 68654
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "l",
+     "palabras": [
+      [
+       {
+        "texto": "La",
+        "ini": 69231,
+        "fin": 69808
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 69808,
+        "fin": 70385
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 70385,
+        "fin": 71538
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 71538,
+        "fin": 72115
+       }
+      ],
+      [
+       {
+        "texto": "la",
+        "ini": 72115,
+        "fin": 72692
+       }
+      ],
+      [
+       {
+        "texto": "la,",
+        "ini": 72692,
+        "fin": 73846
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "l",
+     "palabras": [
+      [
+       {
+        "texto": "sa",
+        "ini": 73846,
+        "fin": 74423
+       },
+       {
+        "texto": "lu",
+        "ini": 74423,
+        "fin": 75000
+       },
+       {
+        "texto": "da",
+        "ini": 75000,
+        "fin": 75577
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 75577,
+        "fin": 76154
+       }
+      ],
+      [
+       {
+        "texto": "pa",
+        "ini": 76154,
+        "fin": 76731
+       },
+       {
+        "texto": "pá.",
+        "ini": 76731,
+        "fin": 77885
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mundo2",
+   "mundo": 2,
+   "titulo": "El vals del mar azul",
+   "audio": "canciones/mundo2.mp3",
+   "pulso": 118,
+   "versos": [
+    {
+     "figura": "an",
+     "palabras": [
+      [
+       {
+        "texto": "An,",
+        "ini": 3051,
+        "fin": 3559
+       }
+      ],
+      [
+       {
+        "texto": "en,",
+        "ini": 3559,
+        "fin": 4068
+       }
+      ],
+      [
+       {
+        "texto": "in,",
+        "ini": 4068,
+        "fin": 4576
+       }
+      ],
+      [
+       {
+        "texto": "on,",
+        "ini": 4576,
+        "fin": 5085
+       }
+      ],
+      [
+       {
+        "texto": "un,",
+        "ini": 5085,
+        "fin": 6102
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "an",
+     "palabras": [
+      [
+       {
+        "texto": "can",
+        "ini": 6102,
+        "fin": 6610
+       },
+       {
+        "texto": "ta",
+        "ini": 6610,
+        "fin": 7119
+       }
+      ],
+      [
+       {
+        "texto": "el",
+        "ini": 7119,
+        "fin": 7627
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 7627,
+        "fin": 8136
+       },
+       {
+        "texto": "tún.",
+        "ini": 8136,
+        "fin": 9153
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "al",
+     "palabras": [
+      [
+       {
+        "texto": "Al,",
+        "ini": 9153,
+        "fin": 9661
+       }
+      ],
+      [
+       {
+        "texto": "el,",
+        "ini": 9661,
+        "fin": 10169
+       }
+      ],
+      [
+       {
+        "texto": "il,",
+        "ini": 10169,
+        "fin": 10678
+       }
+      ],
+      [
+       {
+        "texto": "ol,",
+        "ini": 10678,
+        "fin": 11186
+       }
+      ],
+      [
+       {
+        "texto": "ul,",
+        "ini": 11186,
+        "fin": 12203
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "al",
+     "palabras": [
+      [
+       {
+        "texto": "ve",
+        "ini": 12203,
+        "fin": 12712
+       },
+       {
+        "texto": "o",
+        "ini": 12712,
+        "fin": 12966
+       }
+      ],
+      [
+       {
+        "texto": "el",
+        "ini": 12966,
+        "fin": 13220
+       }
+      ],
+      [
+       {
+        "texto": "mar",
+        "ini": 13220,
+        "fin": 13729
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 13729,
+        "fin": 14237
+       },
+       {
+        "texto": "zul.",
+        "ini": 14237,
+        "fin": 15254
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "Sol,",
+        "ini": 15254,
+        "fin": 15763
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 15763,
+        "fin": 16271
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 16271,
+        "fin": 16780
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 16780,
+        "fin": 17288
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 17288,
+        "fin": 18305
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 18305,
+        "fin": 18559
+       }
+      ],
+      [
+       {
+        "texto": "pe",
+        "ini": 18559,
+        "fin": 18814
+       },
+       {
+        "texto": "rro",
+        "ini": 18814,
+        "fin": 19322
+       }
+      ],
+      [
+       {
+        "texto": "me",
+        "ini": 19322,
+        "fin": 19831
+       },
+       {
+        "texto": "te",
+        "ini": 19831,
+        "fin": 20085
+       }
+      ],
+      [
+       {
+        "texto": "un",
+        "ini": 20085,
+        "fin": 20339
+       }
+      ],
+      [
+       {
+        "texto": "gol.",
+        "ini": 20339,
+        "fin": 21356
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "Sol,",
+        "ini": 21356,
+        "fin": 21864
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 21864,
+        "fin": 22373
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 22373,
+        "fin": 22881
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 22881,
+        "fin": 23390
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 23390,
+        "fin": 24407
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "sa",
+        "ini": 24407,
+        "fin": 24915
+       },
+       {
+        "texto": "le",
+        "ini": 24915,
+        "fin": 25424
+       }
+      ],
+      [
+       {
+        "texto": "ya",
+        "ini": 25424,
+        "fin": 25932
+       }
+      ],
+      [
+       {
+        "texto": "el",
+        "ini": 25932,
+        "fin": 26441
+       }
+      ],
+      [
+       {
+        "texto": "sol.",
+        "ini": 26441,
+        "fin": 27458
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "xi",
+     "palabras": [
+      [
+       {
+        "texto": "As,",
+        "ini": 27458,
+        "fin": 27966
+       }
+      ],
+      [
+       {
+        "texto": "es,",
+        "ini": 27966,
+        "fin": 28475
+       }
+      ],
+      [
+       {
+        "texto": "is,",
+        "ini": 28475,
+        "fin": 28983
+       }
+      ],
+      [
+       {
+        "texto": "os,",
+        "ini": 28983,
+        "fin": 29492
+       }
+      ],
+      [
+       {
+        "texto": "us,",
+        "ini": 29492,
+        "fin": 30508
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "xi",
+     "palabras": [
+      [
+       {
+        "texto": "va",
+        "ini": 30508,
+        "fin": 31017
+       },
+       {
+        "texto": "mos",
+        "ini": 31017,
+        "fin": 31525
+       }
+      ],
+      [
+       {
+        "texto": "en",
+        "ini": 31525,
+        "fin": 32034
+       }
+      ],
+      [
+       {
+        "texto": "el",
+        "ini": 32034,
+        "fin": 32542
+       }
+      ],
+      [
+       {
+        "texto": "bus.",
+        "ini": 32542,
+        "fin": 33559
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "ar",
+     "palabras": [
+      [
+       {
+        "texto": "Ar,",
+        "ini": 33559,
+        "fin": 34068
+       }
+      ],
+      [
+       {
+        "texto": "er,",
+        "ini": 34068,
+        "fin": 34576
+       }
+      ],
+      [
+       {
+        "texto": "ir,",
+        "ini": 34576,
+        "fin": 35085
+       }
+      ],
+      [
+       {
+        "texto": "or,",
+        "ini": 35085,
+        "fin": 35593
+       }
+      ],
+      [
+       {
+        "texto": "ur,",
+        "ini": 35593,
+        "fin": 36610
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "ar",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 36610,
+        "fin": 37119
+       }
+      ],
+      [
+       {
+        "texto": "bar",
+        "ini": 37119,
+        "fin": 37627
+       },
+       {
+        "texto": "co",
+        "ini": 37627,
+        "fin": 38136
+       }
+      ],
+      [
+       {
+        "texto": "va",
+        "ini": 38136,
+        "fin": 38390
+       }
+      ],
+      [
+       {
+        "texto": "al",
+        "ini": 38390,
+        "fin": 38644
+       }
+      ],
+      [
+       {
+        "texto": "sur.",
+        "ini": 38644,
+        "fin": 39661
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "Sol,",
+        "ini": 39661,
+        "fin": 40169
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 40169,
+        "fin": 40678
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 40678,
+        "fin": 41186
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 41186,
+        "fin": 41695
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 41695,
+        "fin": 42712
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 42712,
+        "fin": 42966
+       }
+      ],
+      [
+       {
+        "texto": "pe",
+        "ini": 42966,
+        "fin": 43220
+       },
+       {
+        "texto": "rro",
+        "ini": 43220,
+        "fin": 43729
+       }
+      ],
+      [
+       {
+        "texto": "me",
+        "ini": 43729,
+        "fin": 44237
+       },
+       {
+        "texto": "te",
+        "ini": 44237,
+        "fin": 44492
+       }
+      ],
+      [
+       {
+        "texto": "un",
+        "ini": 44492,
+        "fin": 44746
+       }
+      ],
+      [
+       {
+        "texto": "gol.",
+        "ini": 44746,
+        "fin": 45763
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "Sol,",
+        "ini": 45763,
+        "fin": 46271
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 46271,
+        "fin": 46780
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 46780,
+        "fin": 47288
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 47288,
+        "fin": 47797
+       }
+      ],
+      [
+       {
+        "texto": "sol,",
+        "ini": 47797,
+        "fin": 48814
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "es",
+     "palabras": [
+      [
+       {
+        "texto": "sa",
+        "ini": 48814,
+        "fin": 49322
+       },
+       {
+        "texto": "le",
+        "ini": 49322,
+        "fin": 49831
+       }
+      ],
+      [
+       {
+        "texto": "ya",
+        "ini": 49831,
+        "fin": 50339
+       }
+      ],
+      [
+       {
+        "texto": "el",
+        "ini": 50339,
+        "fin": 50847
+       }
+      ],
+      [
+       {
+        "texto": "sol.",
+        "ini": 50847,
+        "fin": 51864
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mundo3",
+   "mundo": 3,
+   "titulo": "El tren hace chu-chú",
+   "audio": "canciones/mundo3.mp3",
+   "pulso": 112,
+   "versos": [
+    {
+     "figura": "tr",
+     "palabras": [
+      [
+       {
+        "texto": "Tra,",
+        "ini": 4286,
+        "fin": 4821
+       }
+      ],
+      [
+       {
+        "texto": "tre,",
+        "ini": 4821,
+        "fin": 5357
+       }
+      ],
+      [
+       {
+        "texto": "tri,",
+        "ini": 5357,
+        "fin": 5893
+       }
+      ],
+      [
+       {
+        "texto": "tro,",
+        "ini": 5893,
+        "fin": 6429
+       }
+      ],
+      [
+       {
+        "texto": "tru,",
+        "ini": 6429,
+        "fin": 7500
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "tr",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 8571,
+        "fin": 8839
+       }
+      ],
+      [
+       {
+        "texto": "tren",
+        "ini": 8839,
+        "fin": 9107
+       }
+      ],
+      [
+       {
+        "texto": "ha",
+        "ini": 9107,
+        "fin": 9643
+       },
+       {
+        "texto": "ce",
+        "ini": 9643,
+        "fin": 10179
+       }
+      ],
+      [
+       {
+        "texto": "chu",
+        "ini": 10179,
+        "fin": 10714
+       },
+       {
+        "texto": "chú.",
+        "ini": 10714,
+        "fin": 11786
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "bl",
+     "palabras": [
+      [
+       {
+        "texto": "Bla,",
+        "ini": 12857,
+        "fin": 13393
+       }
+      ],
+      [
+       {
+        "texto": "ble,",
+        "ini": 13393,
+        "fin": 13929
+       }
+      ],
+      [
+       {
+        "texto": "bli,",
+        "ini": 13929,
+        "fin": 14464
+       }
+      ],
+      [
+       {
+        "texto": "blo,",
+        "ini": 14464,
+        "fin": 15000
+       }
+      ],
+      [
+       {
+        "texto": "blu,",
+        "ini": 15000,
+        "fin": 16071
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "bl",
+     "palabras": [
+      [
+       {
+        "texto": "ha",
+        "ini": 17143,
+        "fin": 17411
+       },
+       {
+        "texto": "bla",
+        "ini": 17411,
+        "fin": 17679
+       },
+       {
+        "texto": "mos",
+        "ini": 17679,
+        "fin": 18214
+       }
+      ],
+      [
+       {
+        "texto": "yo",
+        "ini": 18214,
+        "fin": 18750
+       }
+      ],
+      [
+       {
+        "texto": "y",
+        "ini": 18750,
+        "fin": 19286
+       }
+      ],
+      [
+       {
+        "texto": "tú.",
+        "ini": 19286,
+        "fin": 20357
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "cl",
+     "palabras": [
+      [
+       {
+        "texto": "Cla,",
+        "ini": 21429,
+        "fin": 21964
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 21964,
+        "fin": 22500
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 22500,
+        "fin": 23036
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 23036,
+        "fin": 23571
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 23571,
+        "fin": 24643
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "pl",
+     "palabras": [
+      [
+       {
+        "texto": "la",
+        "ini": 25714,
+        "fin": 25982
+       }
+      ],
+      [
+       {
+        "texto": "pla",
+        "ini": 25982,
+        "fin": 26250
+       },
+       {
+        "texto": "ya",
+        "ini": 26250,
+        "fin": 26786
+       }
+      ],
+      [
+       {
+        "texto": "es",
+        "ini": 26786,
+        "fin": 27321
+       },
+       {
+        "texto": "tá",
+        "ini": 27321,
+        "fin": 27857
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 27857,
+        "fin": 28393
+       },
+       {
+        "texto": "llá.",
+        "ini": 28393,
+        "fin": 29464
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "cl",
+     "palabras": [
+      [
+       {
+        "texto": "Cla,",
+        "ini": 30000,
+        "fin": 30536
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 30536,
+        "fin": 31071
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 31071,
+        "fin": 31607
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 31607,
+        "fin": 32143
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 32143,
+        "fin": 33214
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "dr",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 34286,
+        "fin": 34821
+       }
+      ],
+      [
+       {
+        "texto": "dra",
+        "ini": 34821,
+        "fin": 35357
+       },
+       {
+        "texto": "gón",
+        "ini": 35357,
+        "fin": 35893
+       }
+      ],
+      [
+       {
+        "texto": "se",
+        "ini": 35893,
+        "fin": 36429
+       }
+      ],
+      [
+       {
+        "texto": "va.",
+        "ini": 36429,
+        "fin": 37500
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "gl",
+     "palabras": [
+      [
+       {
+        "texto": "Gla,",
+        "ini": 38571,
+        "fin": 39107
+       }
+      ],
+      [
+       {
+        "texto": "gle,",
+        "ini": 39107,
+        "fin": 39643
+       }
+      ],
+      [
+       {
+        "texto": "gli,",
+        "ini": 39643,
+        "fin": 40179
+       }
+      ],
+      [
+       {
+        "texto": "glo,",
+        "ini": 40179,
+        "fin": 40714
+       }
+      ],
+      [
+       {
+        "texto": "glu,",
+        "ini": 40714,
+        "fin": 41786
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "gl",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 42857,
+        "fin": 43125
+       }
+      ],
+      [
+       {
+        "texto": "glo",
+        "ini": 43125,
+        "fin": 43393
+       },
+       {
+        "texto": "bo",
+        "ini": 43393,
+        "fin": 43929
+       }
+      ],
+      [
+       {
+        "texto": "es",
+        "ini": 43929,
+        "fin": 44464
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 44464,
+        "fin": 45000
+       },
+       {
+        "texto": "zul.",
+        "ini": 45000,
+        "fin": 46071
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "fr",
+     "palabras": [
+      [
+       {
+        "texto": "Fra,",
+        "ini": 47143,
+        "fin": 47679
+       }
+      ],
+      [
+       {
+        "texto": "fre,",
+        "ini": 47679,
+        "fin": 48214
+       }
+      ],
+      [
+       {
+        "texto": "fri,",
+        "ini": 48214,
+        "fin": 48750
+       }
+      ],
+      [
+       {
+        "texto": "fro,",
+        "ini": 48750,
+        "fin": 49286
+       }
+      ],
+      [
+       {
+        "texto": "fru,",
+        "ini": 49286,
+        "fin": 50357
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "fr",
+     "palabras": [
+      [
+       {
+        "texto": "la",
+        "ini": 51429,
+        "fin": 51696
+       }
+      ],
+      [
+       {
+        "texto": "fre",
+        "ini": 51696,
+        "fin": 51964
+       },
+       {
+        "texto": "sa",
+        "ini": 51964,
+        "fin": 52500
+       }
+      ],
+      [
+       {
+        "texto": "co",
+        "ini": 52500,
+        "fin": 53036
+       },
+       {
+        "texto": "mes",
+        "ini": 53036,
+        "fin": 53571
+       }
+      ],
+      [
+       {
+        "texto": "tú.",
+        "ini": 53571,
+        "fin": 54643
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "cl",
+     "palabras": [
+      [
+       {
+        "texto": "Cla,",
+        "ini": 55714,
+        "fin": 56250
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 56250,
+        "fin": 56786
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 56786,
+        "fin": 57321
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 57321,
+        "fin": 57857
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 57857,
+        "fin": 58929
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "pl",
+     "palabras": [
+      [
+       {
+        "texto": "la",
+        "ini": 60000,
+        "fin": 60268
+       }
+      ],
+      [
+       {
+        "texto": "pla",
+        "ini": 60268,
+        "fin": 60536
+       },
+       {
+        "texto": "ya",
+        "ini": 60536,
+        "fin": 61071
+       }
+      ],
+      [
+       {
+        "texto": "es",
+        "ini": 61071,
+        "fin": 61607
+       },
+       {
+        "texto": "tá",
+        "ini": 61607,
+        "fin": 62143
+       }
+      ],
+      [
+       {
+        "texto": "a",
+        "ini": 62143,
+        "fin": 62679
+       },
+       {
+        "texto": "llá.",
+        "ini": 62679,
+        "fin": 63750
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "cl",
+     "palabras": [
+      [
+       {
+        "texto": "Cla,",
+        "ini": 64286,
+        "fin": 64821
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 64821,
+        "fin": 65357
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 65357,
+        "fin": 65893
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 65893,
+        "fin": 66429
+       }
+      ],
+      [
+       {
+        "texto": "cla,",
+        "ini": 66429,
+        "fin": 67500
+       }
+      ]
+     ]
+    },
+    {
+     "figura": "dr",
+     "palabras": [
+      [
+       {
+        "texto": "el",
+        "ini": 68571,
+        "fin": 69107
+       }
+      ],
+      [
+       {
+        "texto": "dra",
+        "ini": 69107,
+        "fin": 69643
+       },
+       {
+        "texto": "gón",
+        "ini": 69643,
+        "fin": 70179
+       }
+      ],
+      [
+       {
+        "texto": "se",
+        "ini": 70179,
+        "fin": 70714
+       }
+      ],
+      [
+       {
+        "texto": "va.",
+        "ini": 70714,
+        "fin": 71786
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

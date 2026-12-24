@@ -12,6 +12,7 @@ import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/level_icon.dart';
 import 'package:silabilandia/domain/level_status.dart';
+import 'package:silabilandia/features/extras/extras_bar.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 import 'package:silabilandia/features/map/level_node.dart';
@@ -121,6 +122,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _scrollToCurrentOnce();
 
     return Scaffold(
+      bottomNavigationBar: const ExtrasBar(),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
