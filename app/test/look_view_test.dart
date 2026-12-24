@@ -92,7 +92,7 @@ void main() {
       images.any(
         (i) =>
             i.image is AssetImage &&
-            RegExp(r'mama\.(png|jpg)$')
+            RegExp(r'palabras3d/mama\.webp$')
                 .hasMatch((i.image as AssetImage).assetName),
       ),
       isTrue,

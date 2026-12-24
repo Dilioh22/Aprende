@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:silabilandia/core/figura/palabras_3d.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/domain/book.dart';
 
-/// Dibujo de una palabra (JPG o SVG). No revela la palabra a lectores de
+/// Dibujo de una palabra: su versión 3D animada si ya la tiene ([palabra3d]),
+/// o el original (JPG o SVG). Con "reducir movimiento" queda quieto. No revela la palabra a lectores de
 /// pantalla: en "imagen → palabra" sería la respuesta.
 class WordImage extends StatelessWidget {
   const WordImage({
@@ -36,7 +38,7 @@ class WordImage extends StatelessWidget {
         ),
       ),
     );
-    final Widget child;
+    Widget child;
     if (path == null) {
       child = fallback();
     } else if (path.endsWith('.svg')) {
@@ -52,6 +54,19 @@ class WordImage extends StatelessWidget {
         path,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => fallback(),
+      );
+    }
+    final clip = path == null ? null : palabra3d(path);
+    if (clip != null) {
+      final original = child;
+      child = ColoredBox(
+        color: Tokens.fondoDibujo,
+        child: Image.asset(
+          clip,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => original,
+        ),
       );
     }
     return Semantics(

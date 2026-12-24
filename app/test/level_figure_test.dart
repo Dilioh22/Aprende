@@ -26,7 +26,12 @@ void main() {
 
   testWidgets('pinta las 5 capas del nivel', (tester) async {
     await tester.pumpWidget(
-      _app(const LevelFigure(levelId: 't', estado: FiguraEstado.reposo)),
+      _app(const LevelFigure(
+          levelId: 't',
+          estado: FiguraEstado.reposo,
+          en3d: false,
+        ),
+      ),
     );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(SvgPicture), findsNWidgets(5));
@@ -50,7 +55,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _app(
-        const LevelFigure(levelId: 't', estado: FiguraEstado.fiesta),
+        const LevelFigure(
+          levelId: 't',
+          estado: FiguraEstado.fiesta,
+          en3d: false,
+        ),
         reducir: true,
       ),
     );

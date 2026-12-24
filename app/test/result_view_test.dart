@@ -73,10 +73,10 @@ void main() {
     (w) =>
         w is Image &&
         w.image is AssetImage &&
-        (w.image as AssetImage).assetName.endsWith('anillo.jpg'),
+        (w.image as AssetImage).assetName.endsWith('anillo.webp'),
   );
 
-  testWidgets('muestra el dibujo del nivel (JPG) como sticker', (tester) async {
+  testWidgets('muestra el dibujo del nivel en 3D como sticker', (tester) async {
     await load(tester);
     await tester.pumpWidget(view());
     await tester.pump(const Duration(milliseconds: 100));

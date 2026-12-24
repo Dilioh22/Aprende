@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
+<script type="module">
+import { ESCENAS } from './escenas.js';
+const q = new URLSearchParams(location.search), muestras = +q.get('muestras') || 0, SS = 2;
+const avisa = (ruta, cuerpo) => fetch(ruta, { method: 'POST', body: cuerpo });
+const lee = async (f) => (await fetch(f)).text();
+const malos = [];
+try {
+  const gl = document.getElementById('c').getContext('webgl2', { antialias: false });
+  const VS = `#version 300 es
+  void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+  const prog = (fs) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+      const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { const e = gl.getShaderInfoLog(x); throw Error(e + s.split('\n').map((l, i) => `${i + 1}: ${l}`).filter((l, i) => e.includes(`:${i + 1}:`)).join('\n').slice(0, 900)); }
+      gl.attachShader(p, x);
+    }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    return p;
+  };
+  const fbo = (w, h) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return { t, f };
+  };
+  const [base, comun, brillo, luz] = await Promise.all(['base.glsl', 'escena_base.glsl', 'brillo.glsl', 'escena_luz.glsl'].map(lee));
+  for (const id of q.get('escenas').split(',')) {
+    try {
+      const { archivo, glsl, w, h, seg, fps } = ESCENAS[id], total = muestras || Math.round(seg * fps);
+      const [defs, resto] = (glsl ?? await lee(archivo)).split('//--\n');
+      const p = prog(`#version 300 es\n${defs}\n${base}${comun}${resto}\n${brillo}${luz}`);
+      const p2 = prog(`#version 300 es
+      precision highp float; uniform sampler2D t; out vec4 o;
+      void main(){ ivec2 b=ivec2(gl_FragCoord.x,${h}.-gl_FragCoord.y)*${SS}; vec4 s=vec4(0.);
+        for(int i=0;i<${SS * SS};i++) s+=texelFetch(t,b+ivec2(i%${SS},i/${SS}),0); o=vec4(s.rgb/${SS * SS}.,1.); }`);
+      const W = w * SS, A = h * SS, g = fbo(W, A), s = fbo(w, h), buf = new Uint8Array(w * h * 4);
+      for (let i = 0; i < total; i++) {
+        gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, g.f); gl.viewport(0, 0, W, A);
+        gl.uniform2f(gl.getUniformLocation(p, 'uRes'), W, A); gl.uniform1f(gl.getUniformLocation(p, 'uT'), i / total);
+        gl.enable(gl.SCISSOR_TEST); // Por franjas, para no acaparar la tarjeta gráfica.
+        for (let y = 0; y < A; y += A / 10) { gl.scissor(0, y, W, A / 10); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); }
+        gl.disable(gl.SCISSOR_TEST);
+        gl.useProgram(p2); gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.viewport(0, 0, w, h);
+        gl.bindTexture(gl.TEXTURE_2D, g.t); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        await avisa(`/cuadro?n=${encodeURIComponent(id)}&i=${i}&de=${total}`, buf.slice());
+      }
+    } catch (e) { malos.push(`${id}: ${e.message}`); }
+  }
+  await avisa('/fin', malos.join('\n') || 'ok');
+} catch (e) { await avisa('/fin', String(e.stack || e)); }
+</script>

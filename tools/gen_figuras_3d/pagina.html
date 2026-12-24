@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
 <script type="module">
+import { ELENCO, codigo } from './elenco.js';
 import { ESTADOS, PERSONAJES, pose } from './poses.js';
 const q = new URLSearchParams(location.search);
 const N = +q.get('px') || 320, SS = 3, M = N * SS;
@@ -14,12 +15,12 @@ try {
   precision highp float; uniform sampler2D t; out vec4 o;
   void main(){ ivec2 b=ivec2(gl_FragCoord.x,${N}.-gl_FragCoord.y)*${SS}; vec4 s=vec4(0.);
     for(int i=0;i<${SS * SS};i++) s+=texelFetch(t,b+ivec2(i%${SS},i/${SS}),0);
-    s/=${SS * SS}.; o=vec4(s.a>0.?s.rgb/s.a:vec3(0.),s.a); }`;
+    s/=${SS * SS}.; ${q.get('muestras') > 0 ? 's+=(1.-s.a)*vec4(.81,.92,1.,1.);' : ''} o=vec4(s.a>0.?s.rgb/s.a:vec3(0.),s.a); }`;
   const prog = (fs) => {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
       const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x);
-      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x));
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x) + s.split('\n').map((l, i) => `${i + 1}: ${l}`).filter((l, i) => gl.getShaderInfoLog(x).includes(`:${i + 1}:`)).join('\n').slice(0, 1500));
       gl.attachShader(p, x);
     }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
@@ -34,13 +35,18 @@ try {
     return { t, f };
   };
   const g = fbo(M), s = fbo(N), p2 = prog(FS2);
-  const glsl = await (await fetch('escena.glsl')).text();
+  const lee = async (f) => (await fetch(f)).text();
+  const [base, trio, elenco, brillo, luz] = await Promise.all(['base.glsl', 'trio.glsl', 'elenco.glsl', 'brillo.glsl', 'luz.glsl'].map(lee));
   const niveles = (q.get('niveles') || 'v,m,p').split(',');
   const pedidos = (q.get('estados') || Object.keys(ESTADOS).join()).split(',');
   const muestras = +q.get('muestras') || 0; // >0: solo unas fotos por estado
   const buf = new Uint8Array(N * N * 4);
+  const malos = [];
   for (const nivel of niveles) {
-    const pj = PERSONAJES[nivel], p = prog(`#version 300 es\n#define PJ ${pj}\n${glsl}`);
+   try {
+    const pj = PERSONAJES[nivel] ?? ELENCO[nivel].pose ?? {};
+    const [antes, despues] = ELENCO[nivel] ? codigo(nivel) : [`#define PJ ${pj}\n`, ''];
+    const p = prog(`#version 300 es\n${base}${antes}${ELENCO[nivel] ? elenco : trio}${despues}${brillo}${luz}`);
     const U = (n) => gl.getUniformLocation(p, n);
     for (const estado of pedidos) {
       const { seg, fps } = ESTADOS[estado], total = muestras || Math.round(seg * fps);
@@ -50,7 +56,7 @@ try {
         gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, g.f); gl.viewport(0, 0, M, M);
         gl.uniform2f(U('uRes'), M, M); gl.uniform4f(U('uRaiz'), P.x, P.y, P.giro, P.lado);
         gl.uniform1f(U('uAplaste'), P.aplaste); gl.uniform3fv(U('uCabeza'), P.cab);
-        for (const [n, v] of [['uCodo', P.codo], ['uMano', P.mano], ['uPie', P.pie], ['uAla', P.ala], ['uCola', P.colaPts]]) gl.uniform3fv(U(n), v.flat());
+        for (const [n, v] of [['uHom', P.hom], ['uCodo', P.codo], ['uMano', P.mano], ['uPie', P.pie], ['uAla', P.ala], ['uCola', P.colaPts]]) gl.uniform3fv(U(n), v.flat());
         gl.uniform1f(U('uParpadeo'), Math.min(1, P.parpadeo)); gl.uniform1f(U('uFeliz'), P.feliz);
         gl.uniform1f(U('uBoca'), P.boca); gl.uniform1f(U('uCeja'), P.ceja);
         // Por franjas, para no acaparar la tarjeta gráfica del equipo.
@@ -63,7 +69,8 @@ try {
         await avisa(`/cuadro?n=${nivel}&e=${estado}&i=${i}&de=${total}`, buf.slice());
       }
     }
+   } catch (e) { malos.push(`${nivel}: ${e.message}`); }
   }
-  await avisa('/fin', 'ok');
+  await avisa('/fin', malos.join('\n') || 'ok');
 } catch (e) { await avisa('/fin', String(e.stack || e)); }
 </script>

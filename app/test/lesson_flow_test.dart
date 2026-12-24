@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/figura/figura_estado.dart';
 import 'package:silabilandia/core/figura/level_figure.dart';
+import 'package:silabilandia/core/figura/palabras_3d.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/data/book_repository.dart';
@@ -55,7 +56,7 @@ class PlayLog {
 void main() {
   late AppDatabase db;
   late FakeSpeech speech;
-  late Map<String, String> wordByBasename;
+  late Map<String, String> wordByAsset;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
@@ -79,11 +80,11 @@ void main() {
         final book = await BookRepository(
           bundle: PlatformAssetBundle(),
         ).load('silabilandia');
-        wordByBasename = {
-          for (final e in book.imagenes.entries) e.value.split('/').last: e.key,
+        wordByAsset = {
+          for (final e in book.imagenes.entries) palabra3d(e.value) ?? e.value: e.key,
         };
-        // Los nombres de archivo no se repiten: la inversión es exacta.
-        expect(wordByBasename.length, book.imagenes.length);
+        // Ningún dibujo se repite: la inversión es exacta.
+        expect(wordByAsset.length, book.imagenes.length);
       });
   }
 
@@ -219,7 +220,7 @@ void main() {
       );
       asset = (svg.bytesLoader as SvgAssetLoader).assetName;
     }
-    final word = wordByBasename[asset.split('/').last];
+    final word = wordByAsset[asset];
     expect(word, isNotNull, reason: 'dibujo sin palabra: $asset');
     return word!;
   }
@@ -512,13 +513,13 @@ void main() {
     expect(rows.single.stars, 3);
     expect(rows.single.bestPoints, greaterThan(0));
 
-    // Pantalla final: dibujo del nivel (JPG; el búho es SVG), sticker y botones.
+    // Pantalla final: dibujo del nivel en 3D (el búho es SVG), sticker y botones.
     expect(
       find.byWidgetPredicate(
         (w) =>
             w is Image &&
             w.image is AssetImage &&
-            RegExp(r'\.(png|jpg)$')
+            RegExp(r'\.(png|jpg|webp)$')
                 .hasMatch((w.image as AssetImage).assetName),
       ),
       findsOneWidget,

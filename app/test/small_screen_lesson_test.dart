@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/figura/palabras_3d.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/data/book_repository.dart';
@@ -63,7 +64,7 @@ void main() {
   tearDown(() => db.close());
 
   /// Palabra de cada archivo de dibujo (para responder "¿Cómo se llama?").
-  var wordByBasename = <String, String>{};
+  var wordByAsset = <String, String>{};
 
   Future<void> seed(WidgetTester tester) async {
     await tester.runAsync(() async {
@@ -80,8 +81,8 @@ void main() {
       final book = await BookRepository(
         bundle: PlatformAssetBundle(),
       ).load('silabilandia');
-      wordByBasename = {
-        for (final e in book.imagenes.entries) e.value.split('/').last: e.key,
+      wordByAsset = {
+        for (final e in book.imagenes.entries) palabra3d(e.value) ?? e.value: e.key,
       };
     });
   }
@@ -263,7 +264,7 @@ void main() {
       );
       asset = (svg.bytesLoader as SvgAssetLoader).assetName;
     }
-    return wordByBasename[asset.split('/').last]!;
+    return wordByAsset[asset]!;
   }
 
   /// Memoria: destapa cada sílaba y luego su dibujo.

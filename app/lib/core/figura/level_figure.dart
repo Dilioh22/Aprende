@@ -15,6 +15,7 @@ class LevelFigure extends StatelessWidget {
     required this.estado,
     this.size = 72,
     this.etiqueta = 'Figura del nivel',
+    this.en3d = true,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class LevelFigure extends StatelessWidget {
 
   /// Lo que lee el lector de pantalla (el nombre de la figura).
   final String etiqueta;
+
+  /// En falso se ven siempre los dibujos SVG originales.
+  final bool en3d;
 
   // Hombros, en la alineación de -1 a 1 de cada capa (30,60 y 70,60 de 100).
   static const _hombroIzq = Alignment(-0.4, 0.2);
@@ -61,7 +65,7 @@ class LevelFigure extends StatelessWidget {
     return Semantics(
       label: etiqueta,
       excludeSemantics: true,
-      child: kNiveles3d.contains(levelId)
+      child: en3d && kNiveles3d.contains(levelId)
           ? Figura3d(
               levelId: levelId,
               estado: estado,

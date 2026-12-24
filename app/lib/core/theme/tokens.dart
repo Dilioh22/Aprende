@@ -15,6 +15,9 @@ abstract final class Tokens {
   static const success = Color(0xFF4CB963);
   static const Color white = Colors.white;
   static const cream = Color(0xFFFFFDF4);
+
+  /// Fondo de los dibujos de palabras en 3D (el mismo de sus clips).
+  static const fondoDibujo = Color(0xFFFFF5E0);
   static const pink = Color(0xFFD6336C);
   static const syllableBlue = Color(0xFF7CC6D6);
   static const dirt = Color(0xFFC99A5B);

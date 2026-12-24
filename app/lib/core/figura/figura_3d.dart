@@ -5,9 +5,14 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:silabilandia/core/figura/figura_estado.dart';
 
-/// Niveles cuya figura tiene aspecto 3D (prueba con el Oso, el Mono y el Pato).
-/// Sus clips salen de `tools/gen_figuras_3d`.
-const Set<String> kNiveles3d = {'v', 'm', 'p'};
+/// Niveles cuya figura tiene aspecto 3D. Sus clips salen de
+/// `tools/gen_figuras_3d`.
+const Set<String> kNiveles3d = {
+  'v', 'm', 'p', 's', 'l', 'n', 't', 'd', 'r', 'c', 'ñ', 'vv', 'b', 'g', //
+  'y', 'f', 'h', 'z', 'll', 'gu', 'ce', 'ch', 'qu', 'ge', 'es', 'an', 'ar',
+  'al', 'ez', 'em', 'ey', 'xi', 'oc', 'pl', 'cl', 'bl', 'gl', 'fl', 'pr',
+  'tr', 'gr', 'dr', 'cr', 'br', 'fr',
+};
 
 /// Personaje 3D ya animado: un WebP por estado en `assets/figuras/<nivel>/`.
 ///

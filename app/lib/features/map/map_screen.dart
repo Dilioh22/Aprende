@@ -232,14 +232,21 @@ class _WorldSection extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: 1.4,
                 child: Image.asset(
-                  'assets/brand/mundo${world.numero}.jpg',
+                  // Portada 3D animada; el dibujo original queda de respaldo.
+                  'assets/brand/mundo${world.numero}.webp',
                   fit: BoxFit.cover,
-                  // Cada portada es cuadrada: se enfoca donde está lo importante
-                  // (oruga, búho, castillo).
-                  alignment: Alignment(0, const [0.0, -0.7, -0.5][i % 3]),
-                  errorBuilder: (_, _, _) => DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: Tokens.worldGradients[i]),
+                  errorBuilder: (_, _, _) => Image.asset(
+                    'assets/brand/mundo${world.numero}.jpg',
+                    fit: BoxFit.cover,
+                    // Es cuadrada: se enfoca donde está lo importante
+                    // (oruga, búho, castillo).
+                    alignment: Alignment(0, const [0.0, -0.7, -0.5][i % 3]),
+                    errorBuilder: (_, _, _) => DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: Tokens.worldGradients[i],
+                        ),
+                      ),
                     ),
                   ),
                 ),

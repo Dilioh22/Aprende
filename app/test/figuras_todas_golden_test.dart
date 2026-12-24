@@ -52,7 +52,7 @@ void main() {
       ),
     );
     await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 800)),
+      () => Future<void>.delayed(const Duration(milliseconds: 2500)),
     );
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(

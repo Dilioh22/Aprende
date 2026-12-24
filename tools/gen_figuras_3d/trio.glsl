@@ -1,32 +1,4 @@
-// Personajes 3D de Silabilandia, modelados con campos de distancia.
-// PJ: 0 = Oso, 1 = Mono, 2 = Pato. Se define al compilar (pagina.html).
-precision highp float;
-out vec4 salida;
-uniform vec2 uRes;
-uniform vec4 uRaiz;      // x, y, giro, inclinación
-uniform float uAplaste;  // 1 = normal, <1 aplastado, >1 estirado
-uniform vec3 uCabeza;    // giro, cabeceo, ladeo
-uniform vec3 uCodo[2], uMano[2], uPie[2], uAla[2]; // 0 = izquierda, 1 = derecha
-uniform float uParpadeo, uFeliz, uBoca, uCeja;
-uniform vec3 uCola[12];
-
-const float PI = 3.14159265;
-mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
-float elip(vec3 p, vec3 r){ float a=length(p/r), b=length(p/(r*r)); return a*(a-1.)/max(b,1e-4); }
-float cap(vec3 p, vec3 a, vec3 b, float r1, float r2){
-  vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);
-  return length(pa-ba*h)-mix(r1,r2,h);
-}
-float smin(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
-float toro(vec3 p, float R, float r){ return length(vec2(length(p.xz)-R,p.y))-r; }
-
-vec3 aLocal(vec3 p){
-  p.xy -= uRaiz.xy;
-  p.xz = rot(uRaiz.z)*p.xz;
-  p.y -= .6; p.xy = rot(uRaiz.w)*p.xy; p.y += .6;
-  float e = 1./sqrt(uAplaste);
-  return vec3(p.x/e, p.y/uAplaste, p.z/e);
-}
+// Oso (PJ 0), Mono (PJ 1) y Pato (PJ 2).
 const vec3 CUELLO = vec3(0.,1.05,0.);
 vec3 aCabeza(vec3 p){
   p -= CUELLO;
@@ -47,7 +19,6 @@ const vec3 RC = vec3(.46,.45,.43);
 const vec3 OJO = vec3(.20,.07,.385);
 #endif
 
-void une(inout vec2 r, float d, float id){ if(d<r.x) r=vec2(d,id); }
 
 // id: 1 pelo/pluma, 2 hocico, 3 pañuelo, 4 nariz, 5 ojo, 6 pico/patas, 7 boca, 8 ceja
 vec2 mapa(vec3 pm){
@@ -141,9 +112,6 @@ vec2 mapa(vec3 pm){
   return vec2(r.x*min(uAplaste,1./sqrt(uAplaste)), r.y);
 }
 
-vec3 hex(int c){ vec3 v=vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.; return pow(v,vec3(2.2)); }
-float linea(float d, float g){ return 1.-smoothstep(g-.005,g+.005,d); }
-
 #if PJ==0
 #define PELO hex(0xB5783C)
 #define CLARO hex(0xF3D7AC)
@@ -217,54 +185,3 @@ vec3 color(vec3 pm, float id, out float brillo, out float felpa){
   felpa=0.; return PELO*.45;
 }
 
-vec3 normal(vec3 p){
-  vec3 n=vec3(0.); 
-  for(int i=min(int(uRes.x),0);i<4;i++){ vec3 e=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.); n+=e*mapa(p+e*.0025).x; }
-  return normalize(n);
-}
-float sombra(vec3 o, vec3 l){
-  float r=1., t=.03;
-  for(int i=min(int(uRes.x),0);i<28;i++){ float d=mapa(o+l*t).x; r=min(r,.5+.5*d/(.11*t)); if(r<0.||t>2.5)break; t+=clamp(d,.02,.18); }
-  r=max(r,0.); return r*r*(3.-2.*r);
-}
-float oclusion(vec3 p, vec3 n){
-  float o=0., s=1.;
-  for(int i=min(int(uRes.x),0);i<5;i++){ float t=.02+.075*float(i); o+=(t-mapa(p+n*t).x)*s; s*=.72; }
-  return clamp(1.-1.7*o,0.,1.);
-}
-
-void main(){
-  vec2 uv = (gl_FragCoord.xy-.5*uRes)/uRes.y; // -.5 a .5
-  // Encuadre: 2.75 unidades de alto, con el suelo cerca del borde inferior.
-  vec3 ro=vec3(0.,1.75,9.), ta=vec3(0.,1.235,0.);
-  vec3 f=normalize(ta-ro), r=normalize(cross(f,vec3(0.,1.,0.))), u=cross(r,f);
-  vec3 rd=normalize(f*length(ta-ro)+(uv.x*r+uv.y*u)*2.75);
-  float t=7., id=0.; bool toca=false;
-  for(int i=min(int(uRes.x),0);i<110;i++){
-    vec2 m=mapa(ro+rd*t); if(m.x<.0012){toca=true;id=m.y;break;}
-    t+=m.x*.78; if(t>11.)break;
-  }
-  if(!toca){
-    float ts=-ro.y/rd.y; vec3 s=ro+rd*ts;
-    float alt=max(uRaiz.y,0.);
-    float k=length((s.xz-vec2(uRaiz.x,.06))/vec2(.66,.52)*(1.+alt*.8));
-    float al=.34*(1.-smoothstep(.45,1.12,k))/(1.+alt*3.);
-    salida=vec4(vec3(.16,.12,.22)*al,al); return;
-  }
-  vec3 p=ro+rd*t, n=normal(p); float br,fe; vec3 al=color(p,id,br,fe);
-  vec3 L=normalize(vec3(-.55,.95,.85)), v=-rd, H=normalize(L+v);
-  float nl=dot(n,L), so=sombra(p+n*.012,L), oc=oclusion(p,n), nv=clamp(dot(n,v),0.,1.);
-  float dif=clamp(nl*.8+.2,0.,1.)*mix(.25,1.,so);
-  vec3 c=al*dif*vec3(1.75,1.62,1.45);
-  c+=al*oc*mix(vec3(.42,.34,.33),vec3(.60,.68,.82),.5+.5*n.y);
-  c+=al*al*.22*oc*(1.-so*clamp(nl,0.,1.));                       // luz que atraviesa la felpa
-  c+=al*fe*pow(1.-nv,2.6)*.75*(.35+.65*oc);                       // felpa en los bordes
-  c+=vec3(1.,.95,.9)*pow(clamp(dot(n,normalize(vec3(.8,.5,-.6))),0.,1.),2.)*.22*oc;
-  float e=pow(clamp(dot(n,H),0.,1.),mix(18.,110.,br));
-  c+=vec3(1.)*e*br*so*.9;
-  c+=vec3(.8,.9,1.)*br*.35*pow(1.-nv,4.);
-  c=c/(1.+c*.22)*1.02;
-  c=pow(clamp(c,0.,1.),vec3(1./2.2));
-  float g=dot(c,vec3(.3,.59,.11)); c=clamp(mix(vec3(g),c,1.10),0.,1.);
-  salida=vec4(c,1.);
-}

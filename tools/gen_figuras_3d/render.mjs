@@ -1,5 +1,6 @@
 // Dibuja los personajes 3D y los guarda como WebP animados.
-//   node render.mjs                         los 15 clips en app/assets/figuras
+//   node render.mjs                         los clips de los 45 niveles en app/assets/figuras
+//   node render.mjs --niveles s,l           solo esos niveles
 //   node render.mjs --hoja hoja.png [--muestras 6] [--niveles m] [--estados saludo]
 //                                           solo una hoja de fotos para revisar
 // Usa Chrome o Edge (CHROME=ruta para otro) y ffmpeg con libwebp.
@@ -10,14 +11,16 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs
 import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ELENCO } from './elenco.js';
 import { ESTADOS, PERSONAJES } from './poses.js';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const px = +arg('px', 320), calidad = arg('calidad', '72'), hoja = arg('hoja');
-const niveles = arg('niveles', Object.keys(PERSONAJES).join()).split(',');
+const niveles = arg('niveles', [...Object.keys(PERSONAJES), ...Object.keys(ELENCO)].join()).split(',');
 const estados = arg('estados', Object.keys(ESTADOS).join()).split(',');
 const muestras = hoja ? +arg('muestras', 6) : 0;
+const columnas = +arg('columnas', muestras || 1);
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome'].find((r) => r && existsSync(r));
 if (!chrome) throw Error('No encuentro Chrome ni Edge; indica la ruta en CHROME');
@@ -27,7 +30,7 @@ const ffmpeg = (entrada, salida) => spawn('ffmpeg', ['-loglevel', 'error', '-y',
 const cierra = async (p) => { p.stdin.end(); const [c] = await once(p, 'close'); if (c) throw Error(`ffmpeg terminó con ${c}`); };
 let actual = null, clave = '';
 const comprimiendo = new Set(); // clips en curso: comprimir es lo lento, van hasta 5 a la vez
-const fotos = hoja ? ffmpeg(['-r', '1'], ['-vf', `tile=${muestras}x${niveles.length * estados.length}:color=0xDDF1FF`, '-frames:v', '1', hoja]) : null;
+const fotos = hoja ? ffmpeg(['-r', '1'], ['-vf', `tile=${columnas}x${Math.ceil(muestras * niveles.length * estados.length / columnas)}:color=0xCFEBFF`, '-frames:v', '1', hoja]) : null;
 
 const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.glsl': 'text/plain' };
 let fin; const terminado = new Promise((r) => { fin = r; });
@@ -66,7 +69,7 @@ await once(srv, 'listening');
 const perfil = mkdtempSync(join(tmpdir(), 'figuras3d-'));
 const nav = spawn(chrome, ['--headless=new', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check',
   '--disable-gpu-watchdog', '--ignore-gpu-blocklist',
-  `http://127.0.0.1:${srv.address().port}/pagina.html?px=${px}&muestras=${muestras}&niveles=${niveles}&estados=${estados}`], { stdio: 'ignore' });
+  `http://127.0.0.1:${srv.address().port}/pagina.html?px=${px}&muestras=${muestras}&niveles=${encodeURIComponent(niveles)}&estados=${estados}`], { stdio: 'ignore' });
 nav.on('exit', () => fin('el navegador se cerró antes de terminar'));
 const r = await terminado;
 nav.kill(); await Promise.all(comprimiendo); if (fotos) await cierra(fotos);

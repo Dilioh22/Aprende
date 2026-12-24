@@ -89,6 +89,11 @@ void main() {
     }
   });
 
+  test('los 45 niveles tienen personaje 3D', () async {
+    final book = await BookRepository().load('silabilandia');
+    expect(kNiveles3d, {for (final l in book.niveles) l.id});
+  });
+
   test('cada figura 3D tiene un clip por estado y pesa poco', () {
     for (final id in kNiveles3d) {
       var total = 0;

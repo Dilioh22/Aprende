@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/figura/palabras_3d.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
@@ -52,4 +55,72 @@ void main() {
       handle.dispose();
     });
   }
+
+  /// Rutas de los dibujos en pantalla.
+  Iterable<String> rutas(WidgetTester tester) => tester
+      .widgetList<Image>(find.byType(Image))
+      .map((i) => (i.image as AssetImage).assetName);
+
+  testWidgets('las palabras de vocales, M y P se ven en 3D y las demás no', (
+    tester,
+  ) async {
+    final book = await brokenBook(tester);
+    final conClip = <String>{};
+    for (final l in book.niveles.where((l) => {'v', 'm', 'p'}.contains(l.id))) {
+      for (final w in l.palabrasConImagen) {
+        final clip = palabra3d(book.imagenes[w]!);
+        expect(clip, isNotNull, reason: w);
+        expect(File(clip!).existsSync(), isTrue, reason: clip);
+        conClip.add(clip.split('/').last.split('.').first);
+      }
+    }
+    // Ni sobran ni faltan clips en la lista ni en la carpeta.
+    expect(conClip.containsAll(kPalabras3d), isTrue);
+    expect(
+      Directory('assets/palabras3d').listSync().map(
+        (f) => f.uri.pathSegments.last.split('.').first,
+      ),
+      unorderedEquals(kPalabras3d),
+    );
+    Widget con(String w) => MaterialApp(
+      home: Center(child: WordImage(book: book, word: w)),
+    );
+    await tester.pumpWidget(con('uva'));
+    expect(rutas(tester), ['assets/palabras3d/uva.webp']);
+    await tester.pumpWidget(con('oso'));
+    expect(rutas(tester), ['assets/figuras/v/saludo.webp']);
+    await tester.pumpWidget(con('casa'));
+    expect(rutas(tester).single, book.imagenes['casa']);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('con reducir movimiento el dibujo 3D queda quieto', (
+    tester,
+  ) async {
+    final book = await brokenBook(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Center(child: WordImage(book: book, word: 'uva')),
+        ),
+      ),
+    );
+    RawImage cuadro() => tester.widget<RawImage>(find.byType(RawImage));
+    for (var i = 0; i < 40 && cuadro().image == null; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final primero = cuadro().image!;
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(cuadro().image!.isCloneOf(primero), isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
