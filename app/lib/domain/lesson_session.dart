@@ -4,7 +4,7 @@ import 'package:silabilandia/domain/scoring.dart';
 /// Estado de una lección en curso: actividad actual, fallos y puntaje.
 ///
 /// "Mira" y "Aprende" son de enseñanza: no suman puntos, pero sus fallos
-/// cuentan para las estrellas.
+/// cuentan para las estrellas. "Repite" tampoco suma: nadie la corrige.
 class LessonSession {
   LessonSession(this.activities);
 
@@ -33,7 +33,8 @@ class LessonSession {
   void complete({bool practice = false}) {
     final a = current;
     if (a == null) return;
-    final teaching = a is LookActivity || a is LearnActivity;
+    final teaching =
+        a is LookActivity || a is LearnActivity || a is RepeatActivity;
     if (teaching) {
       if (!practice) _score.addMistakes(_itemMistakes);
     } else if (!practice) {

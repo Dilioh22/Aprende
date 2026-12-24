@@ -54,6 +54,19 @@ void main() {
     expect(a.whereType<OrderSentenceActivity>(), hasLength(2));
   });
 
+  test('repite en voz alta dos sílabas que se acaban de escuchar', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final a = gen(level(), seed);
+      final repeats = a.whereType<RepeatActivity>().toList();
+      expect(repeats, hasLength(2));
+      expect(
+        a.whereType<SyllableListenActivity>().map((x) => x.syllable),
+        containsAll(repeats.map((x) => x.syllable)),
+      );
+      expect(a[a.indexOf(repeats.first) - 1], isA<SyllableListenActivity>());
+    }
+  });
+
   test('termina con un trazo: sílaba, con una frase del nivel que la lleve', () {
     for (var seed = 0; seed < 20; seed++) {
       final a = gen(level(), seed);

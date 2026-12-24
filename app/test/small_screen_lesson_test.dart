@@ -38,6 +38,7 @@ const _allTutorials = [
   'look',
   'learn',
   'syllable',
+  'repeat',
   'image',
   'memory',
   'build',
@@ -300,6 +301,8 @@ void main() {
       } else if (p == 'Escucha y toca la sílaba correcta') {
         await hearTarget(tester);
         await tapFinder(tester, unusedOption(speech.last));
+      } else if (p == kListenRepeat) {
+        await tapFinder(tester, find.text('Saltar ▶'));
       } else if (p == '¿Cómo se llama?') {
         await tapFinder(tester, unusedOption(wordOfPicture(tester)));
       } else if (p == 'Busca las parejas') {

@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- "Repite y escúchate": la voz se graba y se borra en el teléfono. La app
+         también sirve sin micrófono. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="Sílabo Mágico"
         android:name="${applicationName}"
