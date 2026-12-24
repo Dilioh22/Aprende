@@ -1,0 +1,110 @@
+{
+  "canciones": [
+    {
+      "id": "mundo1",
+      "mundo": 1,
+      "titulo": "La canción de tus amigos",
+      "pulso": 104,
+      "compas": 4,
+      "partes": {
+        "a1": { "acordes": "C C", "melodia": "E4:1 G4:1 E4:1 D4:1 C4:2" },
+        "a2": { "acordes": "Dm G", "melodia": "D4:1 F4:1 A4:1 F4:1 G4:2" },
+        "a3": { "acordes": "Am F", "melodia": "G4:1 E4:1 C4:1 E4:1 A4:2" },
+        "a4": { "acordes": "G C", "melodia": "G4:1 F4:1 D4:1 B3:1 C4:2" },
+        "c1": { "acordes": "F C", "melodia": "A4:1 B4:1 C5:2 G4:1 A4:1 G4:2" },
+        "c2": { "acordes": "F C", "melodia": "F4:1 A4:1 G4:1 F4:1 E4:1 G4:2" },
+        "c3": { "acordes": "F Am", "melodia": "A4:1 B4:1 C5:2 D5:1 C5:1 A4:2" },
+        "c4": { "acordes": "G C", "melodia": "G4:1 G4:1 A4:1 F4:1 D4:1 C4:2" }
+      },
+      "versos": [
+        { "parte": "a1", "figura": "m", "letra": "Ma, me, mi, mo, mu," },
+        { "parte": "a2", "figura": "m", "letra": "el mo-no y tú." },
+        { "parte": "a3", "figura": "p", "letra": "Pa, pe, pi, po, pu," },
+        { "parte": "a4", "figura": "p", "letra": "el pa-to y tú." },
+        { "parte": "c1", "figura": "v", "letra": "La la la, la la la," },
+        { "parte": "c2", "figura": "v", "letra": "sa-lu-da a ma-má." },
+        { "parte": "c3", "figura": "v", "letra": "La la la, la la la," },
+        { "parte": "c4", "figura": "v", "letra": "sa-lu-da a pa-pá." },
+        { "parte": "a1", "figura": "s", "letra": "Sa, se, si, so, su," },
+        { "parte": "a2", "figura": "s", "letra": "el sa-po y tú." },
+        { "parte": "a3", "figura": "g", "letra": "Ga, go, gu, ga, gu," },
+        { "parte": "a4", "figura": "g", "letra": "el ga-to y tú." },
+        { "parte": "c1", "figura": "l", "letra": "La la la, la la la," },
+        { "parte": "c2", "figura": "l", "letra": "sa-lu-da a ma-má." },
+        { "parte": "c3", "figura": "l", "letra": "La la la, la la la," },
+        { "parte": "c4", "figura": "l", "letra": "sa-lu-da a pa-pá." }
+      ]
+    },
+    {
+      "id": "mundo2",
+      "mundo": 2,
+      "titulo": "El vals del mar azul",
+      "pulso": 118,
+      "compas": 3,
+      "partes": {
+        "a1": { "acordes": "G G", "melodia": "G4:1 A4:1 B4:1 D5:1 B4:2" },
+        "a2": { "acordes": "C G", "melodia": "C5:1 B4:1 A4:1 B4:1 G4:2" },
+        "a3": { "acordes": "C D", "melodia": "E4:1 G4:1 A4:1 B4:1 A4:2" },
+        "a4": { "acordes": "D G", "melodia": "A4:1 B4:0.5 B4:0.5 A4:1 F#4:1 G4:2" },
+        "a5": { "acordes": "D G", "melodia": "A4:1 B4:1 A4:1 F#4:0.5 F#4:0.5 G4:2" },
+        "c1": { "acordes": "G G", "melodia": "D5:1 D5:1 B4:1 D5:1 B4:2" },
+        "c2": { "acordes": "C G", "melodia": "C5:0.5 C5:0.5 D5:1 C5:1 B4:0.5 A4:0.5 G4:2" },
+        "c3": { "acordes": "Em D", "melodia": "B4:1 B4:1 G4:1 B4:1 A4:2" },
+        "c4": { "acordes": "D G", "melodia": "A4:1 B4:1 C5:1 A4:1 G4:2" }
+      },
+      "versos": [
+        { "parte": "a1", "figura": "an", "letra": "An, en, in, on, un," },
+        { "parte": "a2", "figura": "an", "letra": "can-ta el a-tún." },
+        { "parte": "a3", "figura": "al", "letra": "Al, el, il, ol, ul," },
+        { "parte": "a4", "figura": "al", "letra": "ve-o el mar a-zul." },
+        { "parte": "c1", "figura": "es", "letra": "Sol, sol, sol, sol, sol," },
+        { "parte": "c2", "figura": "es", "letra": "el pe-rro me-te un gol." },
+        { "parte": "c3", "figura": "es", "letra": "Sol, sol, sol, sol, sol," },
+        { "parte": "c4", "figura": "es", "letra": "sa-le ya el sol." },
+        { "parte": "a1", "figura": "xi", "letra": "As, es, is, os, us," },
+        { "parte": "a2", "figura": "xi", "letra": "va-mos en el bus." },
+        { "parte": "a3", "figura": "ar", "letra": "Ar, er, ir, or, ur," },
+        { "parte": "a5", "figura": "ar", "letra": "el bar-co va al sur." },
+        { "parte": "c1", "figura": "es", "letra": "Sol, sol, sol, sol, sol," },
+        { "parte": "c2", "figura": "es", "letra": "el pe-rro me-te un gol." },
+        { "parte": "c3", "figura": "es", "letra": "Sol, sol, sol, sol, sol," },
+        { "parte": "c4", "figura": "es", "letra": "sa-le ya el sol." }
+      ]
+    },
+    {
+      "id": "mundo3",
+      "mundo": 3,
+      "titulo": "El tren hace chu-chú",
+      "pulso": 112,
+      "compas": 4,
+      "partes": {
+        "a1": { "acordes": "F C", "melodia": "F4:1 A4:1 C5:1 A4:1 G4:2" },
+        "a2": { "acordes": "C F", "melodia": "G4:0.5 G4:0.5 A4:1 Bb4:1 G4:1 A4:2" },
+        "a3": { "acordes": "Dm C", "melodia": "D5:1 C5:1 A4:1 F4:1 G4:2" },
+        "a4": { "acordes": "C F", "melodia": "G4:0.5 G4:0.5 Bb4:1 A4:1 G4:1 F4:2" },
+        "c1": { "acordes": "F Bb", "melodia": "C5:1 C5:1 A4:1 C5:1 D5:2" },
+        "c2": { "acordes": "Bb F", "melodia": "D5:0.5 D5:0.5 C5:1 Bb4:1 C5:1 A4:1 F4:2" },
+        "c3": { "acordes": "F Bb", "melodia": "C5:1 C5:1 A4:1 C5:1 D5:2" },
+        "c4": { "acordes": "C F", "melodia": "C5:1 Bb4:1 A4:1 G4:1 F4:2" }
+      },
+      "versos": [
+        { "parte": "a1", "figura": "tr", "letra": "Tra, tre, tri, tro, tru," },
+        { "parte": "a2", "figura": "tr", "letra": "el tren ha-ce chu-chú." },
+        { "parte": "a3", "figura": "bl", "letra": "Bla, ble, bli, blo, blu," },
+        { "parte": "a4", "figura": "bl", "letra": "ha-bla-mos yo y tú." },
+        { "parte": "c1", "figura": "cl", "letra": "Cla, cla, cla, cla, cla," },
+        { "parte": "c2", "figura": "pl", "letra": "la pla-ya es-tá a-llá." },
+        { "parte": "c3", "figura": "cl", "letra": "Cla, cla, cla, cla, cla," },
+        { "parte": "c4", "figura": "dr", "letra": "el dra-gón se va." },
+        { "parte": "a1", "figura": "gl", "letra": "Gla, gle, gli, glo, glu," },
+        { "parte": "a2", "figura": "gl", "letra": "el glo-bo es a-zul." },
+        { "parte": "a3", "figura": "fr", "letra": "Fra, fre, fri, fro, fru," },
+        { "parte": "a4", "figura": "fr", "letra": "la fre-sa co-mes tú." },
+        { "parte": "c1", "figura": "cl", "letra": "Cla, cla, cla, cla, cla," },
+        { "parte": "c2", "figura": "pl", "letra": "la pla-ya es-tá a-llá." },
+        { "parte": "c3", "figura": "cl", "letra": "Cla, cla, cla, cla, cla," },
+        { "parte": "c4", "figura": "dr", "letra": "el dra-gón se va." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+{
+ "cuentos": [
+  {
+   "id": "oso_sopa",
+   "titulo": "El oso y la sopa",
+   "nivel": "t",
+   "paginas": [
+    {
+     "texto": "El oso toma sopa.",
+     "figuras": [
+      "v"
+     ],
+     "dibujos": [
+      "sopa"
+     ]
+    },
+    {
+     "texto": "El sapo mete la pata.",
+     "figuras": [
+      "s"
+     ],
+     "dibujos": [
+      "sopa"
+     ]
+    },
+    {
+     "texto": "¡Sapo, esa sopa es mía!",
+     "figuras": [
+      "v"
+     ],
+     "dibujos": [
+      "sopa"
+     ]
+    },
+    {
+     "texto": "Toma mi tomate, oso.",
+     "figuras": [
+      "s"
+     ],
+     "dibujos": [
+      "tomate"
+     ]
+    },
+    {
+     "texto": "El oso y el sapo, ¡a la mesa!",
+     "figuras": [
+      "v",
+      "s"
+     ],
+     "dibujos": [
+      "mesa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rana_luna",
+   "titulo": "La rana y la luna",
+   "nivel": "ñ",
+   "paginas": [
+    {
+     "texto": "La rana mira la luna.",
+     "dibujos": [
+      "rana",
+      "luna"
+     ]
+    },
+    {
+     "texto": "¡La luna es una moneda!",
+     "figuras": [
+      "r"
+     ],
+     "dibujos": [
+      "luna",
+      "moneda"
+     ]
+    },
+    {
+     "texto": "La rana sale a la loma.",
+     "dibujos": [
+      "rana",
+      "loma"
+     ]
+    },
+    {
+     "texto": "La luna no se cae.",
+     "figuras": [
+      "r"
+     ],
+     "dibujos": [
+      "luna"
+     ]
+    },
+    {
+     "texto": "La rana sueña con la luna.",
+     "dibujos": [
+      "rana",
+      "luna"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gato_bola",
+   "titulo": "El gato y la bola",
+   "nivel": "g",
+   "paginas": [
+    {
+     "texto": "El gato tiene una bola.",
+     "figuras": [
+      "g"
+     ],
+     "dibujos": [
+      "bola"
+     ]
+    },
+    {
+     "texto": "La bola cae al lago.",
+     "figuras": [
+      "g"
+     ],
+     "dibujos": [
+      "bola",
+      "lago"
+     ]
+    },
+    {
+     "texto": "El pato nada y la toma.",
+     "figuras": [
+      "p"
+     ],
+     "dibujos": [
+      "lago"
+     ]
+    },
+    {
+     "texto": "¡Pato, dame la bola!",
+     "figuras": [
+      "g",
+      "p"
+     ],
+     "dibujos": [
+      "bola"
+     ]
+    },
+    {
+     "texto": "El gato le da un beso al pato.",
+     "figuras": [
+      "g",
+      "p"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zapato",
+   "titulo": "¿De quién es el zapato?",
+   "nivel": "z",
+   "paginas": [
+    {
+     "texto": "La foca ve un zapato.",
+     "figuras": [
+      "f"
+     ],
+     "dibujos": [
+      "zapato"
+     ]
+    },
+    {
+     "texto": "¿Es de la rana? No, no.",
+     "figuras": [
+      "f"
+     ],
+     "dibujos": [
+      "rana"
+     ]
+    },
+    {
+     "texto": "¿Es del enano? No, no.",
+     "figuras": [
+      "f"
+     ],
+     "dibujos": [
+      "enano"
+     ]
+    },
+    {
+     "texto": "¿Es de la mula? ¡Sí, sí!",
+     "figuras": [
+      "f"
+     ],
+     "dibujos": [
+      "mula",
+      "zapato"
+     ]
+    },
+    {
+     "texto": "La mula le da un helado.",
+     "figuras": [
+      "f"
+     ],
+     "dibujos": [
+      "mula",
+      "helado"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guiso",
+   "titulo": "El guiso de la gallina",
+   "nivel": "ge",
+   "paginas": [
+    {
+     "texto": "La gallina hace un guiso.",
+     "dibujos": [
+      "gallina",
+      "guiso"
+     ]
+    },
+    {
+     "texto": "El chivo mira la olla.",
+     "figuras": [
+      "ch"
+     ],
+     "dibujos": [
+      "olla"
+     ]
+    },
+    {
+     "texto": "¡Le pone queso y cebolla!",
+     "figuras": [
+      "ch"
+     ],
+     "dibujos": [
+      "queso",
+      "cebolla"
+     ]
+    },
+    {
+     "texto": "¡Achú! La cebolla pica.",
+     "figuras": [
+      "ch"
+     ],
+     "dibujos": [
+      "cebolla"
+     ]
+    },
+    {
+     "texto": "¡Qué rico guiso, gallina!",
+     "figuras": [
+      "ch"
+     ],
+     "dibujos": [
+      "gallina",
+      "guiso"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alce_ardilla",
+   "titulo": "El salto de la ardilla",
+   "nivel": "al",
+   "paginas": [
+    {
+     "texto": "El alce va al bosque.",
+     "figuras": [
+      "al"
+     ],
+     "dibujos": [
+      "bosque"
+     ]
+    },
+    {
+     "texto": "La ardilla está en el árbol.",
+     "figuras": [
+      "ar"
+     ],
+     "dibujos": [
+      "pino"
+     ]
+    },
+    {
+     "texto": "¡Salta, ardilla, salta!",
+     "figuras": [
+      "al",
+      "ar"
+     ]
+    },
+    {
+     "texto": "¡Qué salto tan alto!",
+     "figuras": [
+      "ar"
+     ],
+     "dibujos": [
+      "pasto"
+     ]
+    },
+    {
+     "texto": "Los dos ven salir el sol.",
+     "figuras": [
+      "al",
+      "ar"
+     ],
+     "dibujos": [
+      "loma"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diente_rey",
+   "titulo": "El diente del rey",
+   "nivel": "oc",
+   "paginas": [
+    {
+     "texto": "Al rey le duele el diente.",
+     "figuras": [
+      "ey"
+     ]
+    },
+    {
+     "texto": "Va en taxi con la doctora.",
+     "figuras": [
+      "ey",
+      "xi"
+     ]
+    },
+    {
+     "texto": "¡Hay chocolate en el diente!",
+     "figuras": [
+      "oc"
+     ],
+     "dibujos": [
+      "chocolate"
+     ]
+    },
+    {
+     "texto": "El rey lava sus dientes.",
+     "figuras": [
+      "ey"
+     ],
+     "dibujos": [
+      "vaso"
+     ]
+    },
+    {
+     "texto": "Hoy el rey está muy contento.",
+     "figuras": [
+      "ey",
+      "oc"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "globo_playa",
+   "titulo": "El globo en la playa",
+   "nivel": "gl",
+   "paginas": [
+    {
+     "texto": "El globo vuela a la playa.",
+     "figuras": [
+      "gl"
+     ],
+     "dibujos": [
+      "playa"
+     ]
+    },
+    {
+     "texto": "Una nube sopla muy fuerte.",
+     "figuras": [
+      "n",
+      "gl"
+     ]
+    },
+    {
+     "texto": "El globo pasa por el pueblo.",
+     "figuras": [
+      "gl"
+     ],
+     "dibujos": [
+      "pueblo"
+     ]
+    },
+    {
+     "texto": "El clarinete toca en la plaza.",
+     "figuras": [
+      "cl"
+     ],
+     "dibujos": [
+      "plaza"
+     ]
+    },
+    {
+     "texto": "¡El globo baila feliz!",
+     "figuras": [
+      "gl",
+      "cl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dragon_frio",
+   "titulo": "El dragón que tenía frío",
+   "nivel": "fr",
+   "paginas": [
+    {
+     "texto": "El dragón tiene frío.",
+     "figuras": [
+      "dr"
+     ]
+    },
+    {
+     "texto": "La princesa le presta un abrigo.",
+     "figuras": [
+      "pr",
+      "dr"
+     ]
+    },
+    {
+     "texto": "El grillo trae leche con chocolate.",
+     "figuras": [
+      "gr"
+     ],
+     "dibujos": [
+      "leche",
+      "chocolate"
+     ]
+    },
+    {
+     "texto": "¡Qué rico! Ya no hay frío.",
+     "figuras": [
+      "dr"
+     ]
+    },
+    {
+     "texto": "Los tres abren un libro.",
+     "figuras": [
+      "dr",
+      "pr",
+      "gr"
+     ],
+     "dibujos": [
+      "libro"
+     ]
+    }
+   ]
+  }
+ ]
+}
