@@ -107,11 +107,18 @@ void main() {
     expect(s.current, isA<ImageToWordActivity>());
   });
 
+  test('Repite no suma puntos: nadie la corrige', () {
+    final s = LessonSession(const [RepeatActivity(syllable: 'ma')])..complete();
+    expect(s.result().points, 0);
+    expect(s.result().stars, 3);
+  });
+
   test('activityTypeKey da una clave distinta por tipo', () {
     const all = <Activity>[
       LookActivity(),
       LearnActivity(),
       _syl,
+      RepeatActivity(syllable: 'ma'),
       _img,
       MemoryActivity(cards: []),
       BuildWordActivity(word: 'mamá', syllables: ['ma', 'má']),
@@ -119,11 +126,12 @@ void main() {
       TraceActivity(text: 'ma'),
     ];
     final keys = all.map(activityTypeKey).toSet();
-    expect(keys, hasLength(8));
+    expect(keys, hasLength(9));
     expect(keys, {
       'look',
       'learn',
       'syllable',
+      'repeat',
       'image',
       'memory',
       'build',

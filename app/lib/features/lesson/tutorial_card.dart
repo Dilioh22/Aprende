@@ -45,6 +45,12 @@ const tutorialSpecs = <String, TutorialSpec>{
     text: 'Escucha el sonido y toca la sílaba que oíste.',
     chips: ['ma', 'pe', 'lo'],
   ),
+  'repeat': TutorialSpec(
+    title: 'Repite y escúchate',
+    text: 'Escucha la sílaba, toca el micrófono y dila tú.',
+    chips: ['🔊', '🎤', '👂'],
+    sequential: true,
+  ),
   'image': TutorialSpec(
     title: '¿Cómo se llama?',
     text: 'Mira el dibujo y toca el nombre correcto.',

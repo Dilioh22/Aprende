@@ -41,6 +41,16 @@ class SyllableListenActivity extends Activity {
   String toString() => 'SyllableListen($syllable,$options)';
 }
 
+/// Escucha la sílaba, grábala con tu voz y compara las dos.
+class RepeatActivity extends Activity {
+  const RepeatActivity({required this.syllable});
+
+  final String syllable;
+
+  @override
+  String toString() => 'Repeat($syllable)';
+}
+
 /// Ve la imagen y elige cómo se llama.
 class ImageToWordActivity extends Activity {
   const ImageToWordActivity({required this.word, required this.options});
@@ -133,6 +143,7 @@ String activityTypeKey(Activity a) => switch (a) {
       LookActivity() => 'look',
       LearnActivity() => 'learn',
       SyllableListenActivity() => 'syllable',
+      RepeatActivity() => 'repeat',
       ImageToWordActivity() => 'image',
       MemoryActivity() => 'memory',
       BuildWordActivity() => 'build',

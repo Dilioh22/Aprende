@@ -35,6 +35,20 @@ const kOrderWord = 'Ordena la palabra';
 /// Instrucción hablada del juego de memoria.
 const kFindPairs = 'Busca las parejas';
 
+/// Instrucción hablada de Repite y escúchate.
+const kListenRepeat = 'Escucha y repite';
+
+/// Globo mientras se graba la voz del niño (solo se muestra).
+const kListeningToYou = '¡Te escucho!';
+
+/// Globo al oír las dos voces (solo se muestra): compara él, nadie corrige.
+const kCompareVoices = '¿Suenan igual?';
+
+/// Aviso para el adulto si no se puede grabar (solo se muestra).
+const kMicOff =
+    'No pude usar el micrófono. Un adulto puede darle permiso en los ajustes '
+    'del teléfono.';
+
 // Esperas entre la instrucción hablada y el objetivo: speak() corta el audio
 // anterior, así que el objetivo se dice cuando termina el clip de la
 // instrucción. Duración medida con ffprobe + ~300 ms de margen.
@@ -53,6 +67,12 @@ const kOrderWordWait = Duration(milliseconds: 1950);
 
 /// 'Ahora cópiala' dura 1,56 s.
 const kCopyItWait = Duration(milliseconds: 1900);
+
+/// 'Escucha y repite': estimado; medir al generar su audio.
+const kListenRepeatWait = Duration(milliseconds: 2200);
+
+/// La sílaba más larga ('um') dura 1,13 s.
+const kSyllableWait = Duration(milliseconds: 1400);
 
 /// Cartel de los ejercicios de práctica (solo se muestra).
 const kPracticing = '¡Practicamos!';

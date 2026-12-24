@@ -7,6 +7,7 @@ import 'package:silabilandia/features/lesson/learn_view.dart';
 import 'package:silabilandia/features/lesson/look_view.dart';
 import 'package:silabilandia/features/lesson/memory_view.dart';
 import 'package:silabilandia/features/lesson/order_sentence_view.dart';
+import 'package:silabilandia/features/lesson/repeat_view.dart';
 import 'package:silabilandia/features/lesson/syllable_listen_view.dart';
 import 'package:silabilandia/features/lesson/trace_view.dart';
 
@@ -17,6 +18,7 @@ export 'package:silabilandia/features/lesson/learn_view.dart';
 export 'package:silabilandia/features/lesson/look_view.dart';
 export 'package:silabilandia/features/lesson/memory_view.dart';
 export 'package:silabilandia/features/lesson/order_sentence_view.dart';
+export 'package:silabilandia/features/lesson/repeat_view.dart';
 export 'package:silabilandia/features/lesson/solvable.dart';
 export 'package:silabilandia/features/lesson/syllable_listen_view.dart';
 export 'package:silabilandia/features/lesson/trace_view.dart';
@@ -30,6 +32,7 @@ Widget buildActivityView(
   LookActivity() => LookView(ctx: ctx),
   LearnActivity() => LearnView(ctx: ctx),
   SyllableListenActivity() => SyllableListenView(activity: activity, ctx: ctx),
+  RepeatActivity() => RepeatView(activity: activity, ctx: ctx),
   ImageToWordActivity() => ImageToWordView(activity: activity, ctx: ctx),
   MemoryActivity() => MemoryView(activity: activity, ctx: ctx),
   BuildWordActivity() => BuildWordView(activity: activity, ctx: ctx),
