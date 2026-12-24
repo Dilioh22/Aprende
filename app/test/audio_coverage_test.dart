@@ -70,6 +70,7 @@ void main() {
       kListenOrderSentence,
       kOrderWord,
       kFindPairs,
+      kListenRepeat,
       ...allResultSpeech(),
     ];
     final missing = [
@@ -98,6 +99,7 @@ void main() {
       kListenOrderSentence,
       kOrderWord,
       kFindPairs,
+      kListenRepeat,
     ];
     expect(
       [for (final t in habladas) if (!fixed.contains(t)) t],

@@ -9,6 +9,7 @@ import 'package:silabilandia/core/figura/figura_estado.dart';
 import 'package:silabilandia/core/figura/level_figure.dart';
 import 'package:silabilandia/core/mascot/lalo_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
+import 'package:silabilandia/core/speech/voice_recorder.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
@@ -18,10 +19,12 @@ import 'package:silabilandia/features/lesson/lesson_screen.dart';
 import 'package:silabilandia/features/lesson/memory_view.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
+import 'package:silabilandia/features/lesson/repeat_view.dart';
 import 'package:silabilandia/features/lesson/result_view.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 import 'package:silabilandia/features/lesson/word_image.dart';
 
+import 'fake_voice_recorder.dart';
 import 'trace_helper.dart';
 
 class FakeSpeech implements SpeechService {
@@ -55,11 +58,13 @@ class PlayLog {
 void main() {
   late AppDatabase db;
   late FakeSpeech speech;
+  late FakeVoiceRecorder recorder;
   late Map<String, String> wordByBasename;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     speech = FakeSpeech();
+    recorder = FakeVoiceRecorder();
   });
   tearDown(() => db.close());
 
@@ -91,6 +96,7 @@ void main() {
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
       speechServiceProvider.overrideWithValue(speech),
+      voiceRecorderProvider.overrideWithValue(recorder),
       bookRepositoryProvider.overrideWithValue(
         BookRepository(bundle: PlatformAssetBundle()),
       ),
@@ -111,6 +117,7 @@ void main() {
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
       speechServiceProvider.overrideWithValue(speech),
+      voiceRecorderProvider.overrideWithValue(recorder),
       bookRepositoryProvider.overrideWithValue(
         BookRepository(bundle: PlatformAssetBundle()),
       ),
@@ -383,6 +390,17 @@ void main() {
     }
   }
 
+  /// Repite: se graba, oye las dos voces y sigue.
+  Future<void> playRepeat(WidgetTester tester) async {
+    await tapFinder(tester, find.byKey(const Key('repeat-mic')));
+    await tester.pump(kMinRecording);
+    await tapFinder(tester, find.byKey(const Key('repeat-mic')));
+    await tester.pump(kSyllableWait);
+    recorder.finishPlaying();
+    await tester.pump();
+    await tapLabel(tester, 'Seguir ▶');
+  }
+
   /// Jugador automático: decide por el mensaje del búho y por lo que se ve.
   Future<PlayLog> playLevel(
     WidgetTester tester, {
@@ -408,6 +426,8 @@ void main() {
       } else if (p == 'Escucha y toca la sílaba correcta') {
         await hearTarget(tester);
         await tapFinder(tester, unusedOption(speech.last));
+      } else if (p == kListenRepeat) {
+        await playRepeat(tester);
       } else if (p == '¿Cómo se llama?') {
         await tapFinder(tester, unusedOption(wordOfPicture(tester)));
       } else if (p == 'Busca las parejas') {
@@ -474,14 +494,15 @@ void main() {
     // Se dice el mensaje y cuántas estrellas ganó.
     expect(speech.spoken.any(allResultSpeech().contains), isTrue);
 
-    // Siete tarjetas (v no tiene frases), cada tipo una sola vez.
+    // Ocho tarjetas (v no tiene frases), cada tipo una sola vez.
     expect(log.sawPracticeBanner, isTrue);
     expect(find.textContaining('no se pierden'), findsNothing);
-    expect(log.tutorialTitles, hasLength(7));
+    expect(log.tutorialTitles, hasLength(8));
     expect(log.tutorialTitles.toSet(), {
       'Mira y escucha',
       'Aprende',
       'Escucha y toca',
+      'Repite y escúchate',
       '¿Cómo se llama?',
       'Busca las parejas',
       'Arma la palabra',
@@ -492,12 +513,13 @@ void main() {
       'look',
       'learn',
       'syllable',
+      'repeat',
       'image',
       'memory',
       'build',
       'trace',
     });
-    expect(seen, hasLength(7));
+    expect(seen, hasLength(8));
 
     // Fallos y pista de Aprende, y el arrastre: la ficha cae en las casillas.
     expect(log.learnWrongTaps, 2);
@@ -546,7 +568,7 @@ void main() {
     (tester) async {
       await seed(
         tester,
-        seen: ['look', 'learn', 'syllable', 'image', 'memory', 'build', 'sentence', 'trace'],
+        seen: ['look', 'learn', 'syllable', 'repeat', 'image', 'memory', 'build', 'sentence', 'trace'],
       );
       await pumpUntilText(tester, app('m'), 'Mira y escucha');
 
@@ -615,7 +637,7 @@ void main() {
     final log = await playLevel(tester, dragOneBuild: false);
 
     expect(find.byType(ResultView), findsOneWidget);
-    expect(log.tutorialTitles, hasLength(7));
+    expect(log.tutorialTitles, hasLength(8));
     expect(log.hintShownAfterSecondWrong, isTrue);
     // Sin movimiento no hay confeti. Control positivo: el test 'v completo'
     // (mismo flujo, mismo instante vía pumpToEndScreen) sí ve '⭐'.

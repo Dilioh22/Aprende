@@ -18,3 +18,4 @@ Juego para niños que aprenden a leer **sílaba por sílaba**, en español, con 
 ## Voz
 - Audios pregenerados en `app/assets/audio/` (voz neuronal es-MX) con `tools/gen_voz/generar.mjs`; la voz del dispositivo (`flutter_tts`) es el respaldo.
 - Al agregar sílabas, palabras o frases: `cd tools/gen_voz && node generar.mjs` (para rehacer audios existentes: `CLAVES=clave1,clave2 FORZAR=1 node generar.mjs`).
+- "Repite y escúchate" graba la voz del niño (`lib/core/speech/voice_recorder.dart`). La grabación no sale del teléfono: va a la carpeta temporal y se borra al grabar otra vez o al salir de la actividad. No corrige ni da puntos.

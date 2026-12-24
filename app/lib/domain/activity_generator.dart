@@ -12,6 +12,7 @@ class ActivityGenerator {
   final Random _random;
 
   static const maxSyllables = 4;
+  static const maxRepeats = 2;
   static const maxImages = 3;
   static const maxBuild = 3;
   static const maxBuildLetters = 10;
@@ -26,7 +27,8 @@ class ActivityGenerator {
   }) {
     final out = <Activity>[const LookActivity(), const LearnActivity()];
 
-    for (final s in _shuffled(level.silabas).take(maxSyllables)) {
+    final syllables = _shuffled(level.silabas).take(maxSyllables).toList();
+    for (final s in syllables) {
       final others = _shuffled(level.silabas.where((x) => x != s)).take(3);
       out.add(
         SyllableListenActivity(
@@ -34,6 +36,11 @@ class ActivityGenerator {
           options: _shuffled([s, ...others]),
         ),
       );
+    }
+
+    // Se dicen en voz alta sílabas que se acaban de reconocer.
+    for (final s in syllables.take(maxRepeats)) {
+      out.add(RepeatActivity(syllable: s));
     }
 
     for (final w in _shuffled(level.palabrasConImagen).take(maxImages)) {
