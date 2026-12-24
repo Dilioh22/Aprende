@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 
 const _radius = 26.0;
@@ -12,6 +13,7 @@ class DashedSlots extends StatelessWidget {
   const DashedSlots({
     required this.placed,
     required this.placeholder,
+    this.letters = false,
     this.chipFontSize = 35,
     this.chipPadding = const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
     super.key,
@@ -22,6 +24,9 @@ class DashedSlots extends StatelessWidget {
   final EdgeInsets chipPadding;
 
   final List<String> placed;
+
+  /// Las fichas llevan el tipo de letra del niño.
+  final bool letters;
 
   /// Texto tenue mientras no hay nada colocado.
   final String placeholder;
@@ -63,6 +68,7 @@ class DashedSlots extends StatelessWidget {
                       _PopChip(
                         key: ValueKey('chip-$i'),
                         label: placed[i],
+                        letters: letters,
                         fontSize: chipFontSize,
                         padding: chipPadding,
                       ),
@@ -78,12 +84,14 @@ class DashedSlots extends StatelessWidget {
 class _PopChip extends StatefulWidget {
   const _PopChip({
     required this.label,
+    required this.letters,
     required this.fontSize,
     required this.padding,
     super.key,
   });
 
   final String label;
+  final bool letters;
   final double fontSize;
   final EdgeInsets padding;
 
@@ -119,6 +127,11 @@ class _PopChipState extends State<_PopChip>
 
   @override
   Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: widget.fontSize,
+      fontWeight: FontWeight.bold,
+      color: Tokens.onColor(Tokens.success),
+    );
     return ScaleTransition(
       scale: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
       child: Container(
@@ -127,14 +140,9 @@ class _PopChipState extends State<_PopChip>
           color: Tokens.success,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
-          widget.label,
-          style: TextStyle(
-            fontSize: widget.fontSize,
-            fontWeight: FontWeight.bold,
-            color: Tokens.onColor(Tokens.success),
-          ),
-        ),
+        child: widget.letters
+            ? LetterText(widget.label, style: style)
+            : Text(widget.label, style: style),
       ),
     );
   }

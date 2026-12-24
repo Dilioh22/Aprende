@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/figura/figura_estado.dart';
 import 'package:silabilandia/core/figura/level_figure.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/mascot/lalo_mood.dart';
 import 'package:silabilandia/core/mascot/player_mascot.dart';
 import 'package:silabilandia/core/speech/speech_service.dart';
@@ -15,7 +16,9 @@ import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/activity_generator.dart';
 import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/domain/highlight.dart';
 import 'package:silabilandia/domain/lesson_session.dart';
+import 'package:silabilandia/domain/syllable_stats.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/lesson/activity_views.dart';
 import 'package:silabilandia/features/lesson/exit_dialog.dart';
@@ -51,6 +54,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   Set<String>? _seen;
   bool _seenLoading = false;
 
+  /// Respuestas recientes por sílaba (incluidas las de esta lección) y tipo de
+  /// letra del jugador; se leen junto con los tutoriales.
+  SyllableStats _stats = SyllableStats();
+  LetterStyle _letterStyle = LetterStyle.lower;
+
+  /// Tiempo desde la última respuesta o desde que empezó la actividad.
+  final Stopwatch _answerTime = Stopwatch()..start();
+
   /// Tipo de actividad cuya tarjeta de tutorial ya se cerró en esta sesión.
   String? _tutorialDismissed;
 
@@ -64,7 +75,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       for (final key in tutorialSpecs.keys) {
         if (await repo.hasSeenTutorial(playerId, key)) seen.add(key);
       }
-      if (mounted) setState(() => _seen = seen);
+      final stats = await repo.syllables(playerId, currentBookId);
+      final letterStyle = await ref
+          .read(settingsRepositoryProvider)
+          .watchLetterStyle(playerId)
+          .first;
+      if (!mounted) return;
+      setState(() {
+        _stats = stats;
+        _letterStyle = letterStyle;
+        _seen = seen;
+      });
     } on Object {
       if (mounted) setState(() => _seenError = true);
     }
@@ -98,7 +119,38 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
   LessonSession _newSession(Book b, Level l) {
     final pool = b.niveles.expand((x) => x.palabrasConImagen).toSet().toList();
-    return LessonSession(ActivityGenerator().generate(l, distractorPool: pool));
+    return LessonSession(
+      ActivityGenerator().generate(
+        l,
+        distractorPool: pool,
+        allLevels: b.niveles,
+        stats: _stats,
+      ),
+    );
+  }
+
+  void _recordSyllable(
+    int playerId,
+    Level level,
+    Activity activity,
+    String syllable, {
+    required bool correct,
+  }) {
+    _stats.add(syllable, correct: correct);
+    unawaited(
+      ref
+          .read(progressRepositoryProvider)
+          .recordAttempt(
+            playerId: playerId,
+            bookId: currentBookId,
+            levelId: level.id,
+            activityType: activityTypeKey(activity),
+            itemId: foldSyllable(syllable),
+            correct: correct,
+            millis: _answerTime.elapsedMilliseconds,
+          ),
+    );
+    _answerTime.reset();
   }
 
   void _setMood(LaloMood mood, {Duration? revertAfter}) {
@@ -180,7 +232,6 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final level = ordered[at];
     final next = at + 1 < ordered.length ? ordered[at + 1] : null;
     final closing = closingOf(level, next);
-    final s = _session ??= _newSession(b, level);
     final speech = ref.read(speechServiceProvider);
 
     if (_seenError) return _errorScreen();
@@ -192,6 +243,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       }
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
+    final s = _session ??= _newSession(b, level);
 
     // La primera vez que aparece un tipo de actividad: tarjeta de tutorial y
     // luego una práctica sin puntos.
@@ -258,6 +311,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     LaloMood.happy,
                     revertAfter: const Duration(milliseconds: 600),
                   ),
+                  // En la práctica se aprende a jugar: no dice nada de la
+                  // sílaba.
+                  onSyllable: practice
+                      ? null
+                      : (syllable, {required correct}) => _recordSyllable(
+                          p.id,
+                          level,
+                          cur!,
+                          syllable,
+                          correct: correct,
+                        ),
                   onDone: () {
                     if (practice) {
                       seen.add(typeKey);
@@ -268,6 +332,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                       );
                     }
                     s.complete(practice: practice);
+                    _answerTime.reset();
                     if (s.isFinished) {
                       _finish(b, level, p.id, s, closing);
                     } else {
@@ -312,7 +377,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
     final tutorialTitle = showCard ? tutorialSpecs[typeKey]?.title : null;
 
-    return PopScope(
+    final screen = PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_requestExit(level, finished: s.isFinished));
@@ -352,6 +417,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     message: s.isFinished
                         ? resultMessage(s.result().stars)
                         : (tutorialTitle ?? _hud.message),
+                    letters: s.isFinished || showCard ? null : _hud.letters,
                     // La tarjeta de tutorial trae su propio altavoz.
                     onSpeak: s.isFinished
                         ? () => unawaited(
@@ -391,6 +457,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         ),
       ),
     );
+    return LetterStyleScope(letterStyle: _letterStyle, child: screen);
   }
 }
 
@@ -403,6 +470,7 @@ class _Stage extends StatelessWidget {
     required this.figura,
     required this.figuraEstado,
     required this.message,
+    required this.letters,
     required this.onSpeak,
   });
 
@@ -411,7 +479,36 @@ class _Stage extends StatelessWidget {
   final Figura? figura;
   final FiguraEstado figuraEstado;
   final String message;
+
+  /// Final de [message] con el tipo de letra del niño (null si nada).
+  final String? letters;
   final VoidCallback? onSpeak;
+
+  Widget _message(BuildContext context) {
+    const style = TextStyle(
+      fontSize: Tokens.fontSmall,
+      fontWeight: FontWeight.bold,
+      color: Tokens.ink,
+    );
+    final read = letters;
+    if (read == null || !message.endsWith(read)) {
+      return Text(message, style: style);
+    }
+    final letterStyle = LetterStyleScope.of(context);
+    final before = message.substring(0, message.length - read.length);
+    final shown = letterStyle.show(read);
+    // Solo la cursiva mezcla dos fuentes en el mismo mensaje.
+    if (letterStyle != LetterStyle.cursive) {
+      return Text('$before$shown', style: style);
+    }
+    return Text.rich(
+      TextSpan(
+        text: before,
+        children: [TextSpan(text: shown, style: letterStyle.style(style))],
+      ),
+      style: style,
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -457,14 +554,7 @@ class _Stage extends StatelessWidget {
                   const SizedBox(width: Tokens.s8),
                 ],
                 Expanded(
-                  child: Text(
-                    message,
-                    style: const TextStyle(
-                      fontSize: Tokens.fontSmall,
-                      fontWeight: FontWeight.bold,
-                      color: Tokens.ink,
-                    ),
-                  ),
+                  child: _message(context),
                 ),
               ],
             ),

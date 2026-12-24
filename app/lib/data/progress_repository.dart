@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/domain/scoring.dart';
+import 'package:silabilandia/domain/syllable_stats.dart';
 
 class ProgressRepository {
   ProgressRepository(this._db, {DateTime Function()? clock})
@@ -100,6 +101,43 @@ class ProgressRepository {
               createdAt: Value(_clock()),
             ),
           );
+
+  /// Actividades cuyas respuestas dicen si el niño reconoce una sílaba (su
+  /// `itemId` es la sílaba). En "Aprende" la respuesta está a la vista.
+  static const syllableActivities = ['syllable', 'build'];
+
+  /// Últimas respuestas del jugador en cada sílaba (se actualiza solo).
+  Stream<SyllableStats> watchSyllables(int playerId, String bookId) =>
+      _recentAnswers(playerId, bookId).watch().map(_toStats);
+
+  Future<SyllableStats> syllables(int playerId, String bookId) async =>
+      _toStats(await _recentAnswers(playerId, bookId).get());
+
+  Selectable<QueryRow> _recentAnswers(int playerId, String bookId) =>
+      _db.customSelect(
+        '''
+        SELECT item_id, correct FROM (
+          SELECT id, item_id, correct,
+            ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY id DESC) AS n
+          FROM attempts
+          WHERE player_id = ? AND book_id = ? AND activity_type IN (?, ?)
+        ) WHERE n <= $kRecentAnswers ORDER BY id
+        ''',
+        variables: [
+          Variable(playerId),
+          Variable(bookId),
+          for (final a in syllableActivities) Variable(a),
+        ],
+        readsFrom: {_db.attempts},
+      );
+
+  SyllableStats _toStats(List<QueryRow> rows) {
+    final stats = SyllableStats();
+    for (final r in rows) {
+      stats.add(r.read<String>('item_id'), correct: r.read<bool>('correct'));
+    }
+    return stats;
+  }
 
   Future<bool> hasSeenTutorial(int playerId, String activityType) async {
     final row = await (_db.select(_db.tutorialsSeen)

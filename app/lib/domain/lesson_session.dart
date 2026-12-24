@@ -29,14 +29,16 @@ class LessonSession {
   /// Da por resuelta la actividad actual y avanza a la siguiente.
   ///
   /// Con [practice] (ejercicio de práctica del tutorial) no suma puntos ni
-  /// cuenta fallos.
+  /// cuenta fallos. Tampoco el repaso de sílabas de otros niveles.
   void complete({bool practice = false}) {
     final a = current;
     if (a == null) return;
+    final unscored =
+        practice || (a is SyllableListenActivity && a.review);
     final teaching = a is LookActivity || a is LearnActivity;
     if (teaching) {
-      if (!practice) _score.addMistakes(_itemMistakes);
-    } else if (!practice) {
+      if (!unscored) _score.addMistakes(_itemMistakes);
+    } else if (!unscored) {
       _score.answer(
         correctOnFirstTry: _itemMistakes == 0,
         mistakes: _itemMistakes,

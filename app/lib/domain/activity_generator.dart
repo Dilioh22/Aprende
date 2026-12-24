@@ -4,6 +4,7 @@ import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/book.dart';
 import 'package:silabilandia/domain/memory_pairs.dart';
 import 'package:silabilandia/domain/syllabifier.dart';
+import 'package:silabilandia/domain/syllable_stats.dart';
 
 /// Genera la secuencia de actividades de un nivel a partir de sus datos.
 class ActivityGenerator {
@@ -12,6 +13,9 @@ class ActivityGenerator {
   final Random _random;
 
   static const maxSyllables = 4;
+
+  /// Sílabas de otros niveles que se repasan en cada lección.
+  static const maxReview = 2;
   static const maxImages = 3;
   static const maxBuild = 3;
   static const maxBuildLetters = 10;
@@ -20,18 +24,51 @@ class ActivityGenerator {
 
   /// [distractorPool]: palabras con imagen de todo el libro, usadas como
   /// opciones incorrectas en "imagen → palabra".
+  ///
+  /// [stats] son las respuestas del niño: las sílabas del nivel que le cuestan
+  /// no se quedan fuera, y se añade el repaso de hasta [maxReview] de los
+  /// demás niveles ([allLevels]).
   List<Activity> generate(
     Level level, {
     required List<String> distractorPool,
+    List<Level> allLevels = const [],
+    SyllableStats? stats,
   }) {
+    bool hard(String s) => stats?.isHard(s) ?? false;
     final out = <Activity>[const LookActivity(), const LearnActivity()];
 
-    for (final s in _shuffled(level.silabas).take(maxSyllables)) {
+    final syllables = _shuffled(level.silabas);
+    final chosen = _shuffled(
+      [
+        ...syllables.where(hard),
+        ...syllables.where((s) => !hard(s)),
+      ].take(maxSyllables),
+    );
+    for (final s in chosen) {
       final others = _shuffled(level.silabas.where((x) => x != s)).take(3);
       out.add(
         SyllableListenActivity(
           syllable: s,
           options: _shuffled([s, ...others]),
+        ),
+      );
+    }
+
+    // Repaso: cada sílaba entre las de su propio nivel, con las que se
+    // confunde.
+    final homes = <String, Level>{};
+    for (final l in allLevels) {
+      for (final s in l.silabas) {
+        if (hard(s) && !level.silabas.contains(s)) homes.putIfAbsent(s, () => l);
+      }
+    }
+    for (final e in _shuffled(homes.entries).take(maxReview)) {
+      final others = _shuffled(e.value.silabas.where((x) => x != e.key));
+      out.add(
+        SyllableListenActivity(
+          syllable: e.key,
+          options: _shuffled([e.key, ...others.take(3)]),
+          review: true,
         ),
       );
     }

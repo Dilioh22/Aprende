@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/word_image_button.dart';
 import 'package:silabilandia/domain/activity.dart';
@@ -40,6 +41,9 @@ class _BuildWordViewState extends State<BuildWordView>
   final GlobalKey _slotsBox = GlobalKey();
   int? _wrong;
   bool _hint = false;
+
+  /// Falló la sílaba que toca ahora.
+  bool _missed = false;
   Timer? _sayTimer;
   Timer? _introTimer;
 
@@ -72,7 +76,17 @@ class _BuildWordViewState extends State<BuildWordView>
     // Si el niño ya juega, no se le corta la voz con el objetivo.
     _introTimer?.cancel();
     final expected = widget.activity.syllables[_placed.length];
-    if (_chips[i] == expected) {
+    final correct = _chips[i] == expected;
+    // Con una sola ficha distinta no hay nada que reconocer.
+    final choices = {
+      for (var k = 0; k < _chips.length; k++)
+        if (!_used.contains(k)) _chips[k],
+    };
+    if (!_missed && choices.length > 1) {
+      widget.ctx.onSyllable?.call(expected, correct: correct);
+    }
+    _missed = !correct;
+    if (correct) {
       setState(() {
         _used.add(i);
         _placed.add(_chips[i]);
@@ -118,6 +132,7 @@ class _BuildWordViewState extends State<BuildWordView>
   Widget _chip(int i, int? hint) {
     final button = OptionButton(
       label: _chips[i],
+      letters: true,
       color: Tokens.optionColors[1 + i % 4],
       state: _stateOf(i, hint),
       onTap: () => _try(i),
@@ -127,19 +142,24 @@ class _BuildWordViewState extends State<BuildWordView>
       key: ValueKey(i),
       data: i,
       maxSimultaneousDrags: 1,
-      feedback: Material(
-        type: MaterialType.transparency,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Tokens.radiusM),
-            boxShadow: const [
-              Tokens.shadowDrag,
-            ],
-          ),
-          child: OptionButton(
-            label: _chips[i],
-            color: Tokens.optionColors[1 + i % 4],
-            onTap: null,
+      // Se pinta fuera de la lección: hay que llevarle el tipo de letra.
+      feedback: LetterStyleScope(
+        letterStyle: LetterStyleScope.of(context),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Tokens.radiusM),
+              boxShadow: const [
+                Tokens.shadowDrag,
+              ],
+            ),
+            child: OptionButton(
+              label: _chips[i],
+              letters: true,
+              color: Tokens.optionColors[1 + i % 4],
+              onTap: null,
+            ),
           ),
         ),
       ),
@@ -172,6 +192,7 @@ class _BuildWordViewState extends State<BuildWordView>
               builder: (context, candidates, rejected) => DashedSlots(
                 key: const Key('build-slots'),
                 placed: _placed,
+                letters: true,
                 placeholder: 'toca o arrastra',
               ),
             ),
