@@ -1,29 +1,4 @@
 {
- "comas_ma_me_mi_mo_mu": {
-  "texto": "ma, me, mi, mo, mu",
-  "avisos": [
-   {
-    "inicio": 110.708,
-    "texto": "ma"
-   },
-   {
-    "inicio": 1021.416,
-    "texto": "me"
-   },
-   {
-    "inicio": 1789.291,
-    "texto": "mi"
-   },
-   {
-    "inicio": 2467.875,
-    "texto": "mo"
-   },
-   {
-    "inicio": 3200,
-    "texto": "mu"
-   }
-  ]
- },
  "ma_me_mi_mo_mu": {
   "texto": "ma me mi mo mu",
   "avisos": [
@@ -70,31 +45,6 @@
    }
   ]
  },
- "comas_pa_pe_pi_po_pu": {
-  "texto": "pa, pe, pi, po, pu",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "pa"
-   },
-   {
-    "inicio": 853.583,
-    "texto": "pe"
-   },
-   {
-    "inicio": 1550,
-    "texto": "pi"
-   },
-   {
-    "inicio": 2246.416,
-    "texto": "po"
-   },
-   {
-    "inicio": 2871.416,
-    "texto": "pu"
-   }
-  ]
- },
  "pa_pe_pi_po_pu": {
   "texto": "pa pe pi po pu",
   "avisos": [
@@ -138,35 +88,6 @@
    {
     "inicio": 1175,
     "texto": "tú"
-   }
-  ]
- },
- "comas_la_la_la_la_la_la": {
-  "texto": "la la la, la la la",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "la"
-   },
-   {
-    "inicio": 425,
-    "texto": "la"
-   },
-   {
-    "inicio": 639.291,
-    "texto": "la"
-   },
-   {
-    "inicio": 1335.708,
-    "texto": "la"
-   },
-   {
-    "inicio": 1550,
-    "texto": "la"
-   },
-   {
-    "inicio": 1746.416,
-    "texto": "la"
    }
   ]
  },
@@ -233,31 +154,6 @@
    }
   ]
  },
- "comas_sa_se_si_so_su": {
-  "texto": "sa, se, si, so, su",
-  "avisos": [
-   {
-    "inicio": 116.083,
-    "texto": "sa"
-   },
-   {
-    "inicio": 1080.375,
-    "texto": "se"
-   },
-   {
-    "inicio": 1866.083,
-    "texto": "si"
-   },
-   {
-    "inicio": 2562.5,
-    "texto": "so"
-   },
-   {
-    "inicio": 3401.791,
-    "texto": "su"
-   }
-  ]
- },
  "sa_se_si_so_su": {
   "texto": "sa se si so su",
   "avisos": [
@@ -301,31 +197,6 @@
    {
     "inicio": 1264.291,
     "texto": "tú"
-   }
-  ]
- },
- "comas_ga_go_gu_ga_gu": {
-  "texto": "ga, go, gu, ga, gu",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "ga"
-   },
-   {
-    "inicio": 1050,
-    "texto": "go"
-   },
-   {
-    "inicio": 1853.583,
-    "texto": "gu"
-   },
-   {
-    "inicio": 2782.125,
-    "texto": "ga"
-   },
-   {
-    "inicio": 3567.875,
-    "texto": "gu"
    }
   ]
  },
@@ -375,31 +246,6 @@
    }
   ]
  },
- "comas_an_en_in_on_un": {
-  "texto": "an, en, in, on, un",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "an"
-   },
-   {
-    "inicio": 925,
-    "texto": "en"
-   },
-   {
-    "inicio": 1585.708,
-    "texto": "in"
-   },
-   {
-    "inicio": 2246.416,
-    "texto": "on"
-   },
-   {
-    "inicio": 2960.708,
-    "texto": "un"
-   }
-  ]
- },
  "an_en_in_on_un": {
   "texto": "an en in on un",
   "avisos": [
@@ -439,31 +285,6 @@
    {
     "inicio": 907.125,
     "texto": "atún"
-   }
-  ]
- },
- "comas_al_el_il_ol_ul": {
-  "texto": "al, el, il, ol, ul",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "al"
-   },
-   {
-    "inicio": 996.416,
-    "texto": "el"
-   },
-   {
-    "inicio": 1603.583,
-    "texto": "il"
-   },
-   {
-    "inicio": 2335.708,
-    "texto": "ol"
-   },
-   {
-    "inicio": 3050,
-    "texto": "ul"
    }
   ]
  },
@@ -510,31 +331,6 @@
    {
     "inicio": 1175,
     "texto": "azul"
-   }
-  ]
- },
- "comas_sol_sol_sol_sol_sol": {
-  "texto": "sol, sol, sol, sol, sol",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "sol"
-   },
-   {
-    "inicio": 1085.708,
-    "texto": "sol"
-   },
-   {
-    "inicio": 1960.708,
-    "texto": "sol"
-   },
-   {
-    "inicio": 2817.875,
-    "texto": "sol"
-   },
-   {
-    "inicio": 3657.125,
-    "texto": "sol"
    }
   ]
  },
@@ -609,31 +405,6 @@
    }
   ]
  },
- "comas_as_es_is_os_us": {
-  "texto": "as, es, is, os, us",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "as"
-   },
-   {
-    "inicio": 1175,
-    "texto": "es"
-   },
-   {
-    "inicio": 2067.875,
-    "texto": "is"
-   },
-   {
-    "inicio": 2925,
-    "texto": "os"
-   },
-   {
-    "inicio": 3853.583,
-    "texto": "us"
-   }
-  ]
- },
  "as_es_is_os_us": {
   "texto": "as es is os us",
   "avisos": [
@@ -677,31 +448,6 @@
    {
     "inicio": 1067.875,
     "texto": "bus"
-   }
-  ]
- },
- "comas_ar_er_ir_or_ur": {
-  "texto": "ar, er, ir, or, ur",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "ar"
-   },
-   {
-    "inicio": 1032.125,
-    "texto": "er"
-   },
-   {
-    "inicio": 1871.416,
-    "texto": "ir"
-   },
-   {
-    "inicio": 2639.291,
-    "texto": "or"
-   },
-   {
-    "inicio": 3389.291,
-    "texto": "ur"
    }
   ]
  },
@@ -755,31 +501,6 @@
    }
   ]
  },
- "comas_tra_tre_tri_tro_tru": {
-  "texto": "tra, tre, tri, tro, tru",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "tra"
-   },
-   {
-    "inicio": 907.125,
-    "texto": "tre"
-   },
-   {
-    "inicio": 1603.583,
-    "texto": "tri"
-   },
-   {
-    "inicio": 2335.708,
-    "texto": "tro"
-   },
-   {
-    "inicio": 3050,
-    "texto": "tru"
-   }
-  ]
- },
  "tra_tre_tri_tro_tru": {
   "texto": "tra tre tri tro tru",
   "avisos": [
@@ -826,31 +547,6 @@
    }
   ]
  },
- "comas_bla_ble_bli_blo_blu": {
-  "texto": "bla, ble, bli, blo, blu",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "bla"
-   },
-   {
-    "inicio": 960.708,
-    "texto": "ble"
-   },
-   {
-    "inicio": 2317.875,
-    "texto": "bli"
-   },
-   {
-    "inicio": 2978.583,
-    "texto": "blo"
-   },
-   {
-    "inicio": 3639.291,
-    "texto": "blu"
-   }
-  ]
- },
  "bla_ble_bli_blo_blu": {
   "texto": "bla ble bli blo blu",
   "avisos": [
@@ -894,31 +590,6 @@
    {
     "inicio": 1478.583,
     "texto": "tú"
-   }
-  ]
- },
- "comas_cla_cla_cla_cla_cla": {
-  "texto": "cla, cla, cla, cla, cla",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "cla"
-   },
-   {
-    "inicio": 942.875,
-    "texto": "cla"
-   },
-   {
-    "inicio": 1692.875,
-    "texto": "cla"
-   },
-   {
-    "inicio": 2442.875,
-    "texto": "cla"
-   },
-   {
-    "inicio": 3175,
-    "texto": "cla"
    }
   ]
  },
@@ -989,31 +660,6 @@
    }
   ]
  },
- "comas_gla_gle_gli_glo_glu": {
-  "texto": "gla, gle, gli, glo, glu",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "gla"
-   },
-   {
-    "inicio": 1067.875,
-    "texto": "gle"
-   },
-   {
-    "inicio": 1764.291,
-    "texto": "gli"
-   },
-   {
-    "inicio": 2478.583,
-    "texto": "glo"
-   },
-   {
-    "inicio": 3121.416,
-    "texto": "glu"
-   }
-  ]
- },
  "gla_gle_gli_glo_glu": {
   "texto": "gla gle gli glo glu",
   "avisos": [
@@ -1057,31 +703,6 @@
    {
     "inicio": 1139.291,
     "texto": "azul"
-   }
-  ]
- },
- "comas_fra_fre_fri_fro_fru": {
-  "texto": "fra, fre, fri, fro, fru",
-  "avisos": [
-   {
-    "inicio": 121.416,
-    "texto": "fra"
-   },
-   {
-    "inicio": 907.125,
-    "texto": "fre"
-   },
-   {
-    "inicio": 1585.708,
-    "texto": "fri"
-   },
-   {
-    "inicio": 2853.583,
-    "texto": "fro"
-   },
-   {
-    "inicio": 3764.291,
-    "texto": "fru"
    }
   ]
  },

@@ -2,7 +2,8 @@
 // sílabas salgan enlazadas como al hablar. `generar.py` les pone la melodía.
 // Uso:  cd tools/gen_voz && npm ci && node ../gen_canciones/grabar.mjs
 // Escribe voz/<clave>.mp3 y voz/versos.json (cuándo suena cada palabra).
-// Las series de sílabas se graban de dos formas: seguidas y con comas.
+// Las series de sílabas se graban además con tilde ("blá blé blí"): sin ella, la
+// voz deletrea algunas.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -21,12 +22,13 @@ const { canciones } = JSON.parse(readFileSync(join(aquí, 'partituras.json'), 'u
 const textos = new Set();
 for (const { letra } of canciones.flatMap((c) => c.versos)) {
   const t = letra.replaceAll('-', '').replace(/[.,]$/, '').toLowerCase();
-  textos.add(t);
-  textos.add(t.replaceAll(',', ''));
+  const seguido = t.replaceAll(',', '');
+  textos.add(seguido);
+  if (t.includes(',')) textos.add(seguido.replace(/[aeiou]/g, (v) => 'áéíóú'['aeiou'.indexOf(v)]));
 }
 
 const clave = (t) =>
-  (t.includes(',') ? 'comas_' : '') +
+  (/^\S*[áéíóú]\S*( \S*[áéíóú]\S*)+$/.test(t) ? 'tilde_' : '') +
   t.normalize('NFD').replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '_');
 
 const nuevo = async () => {
