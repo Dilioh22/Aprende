@@ -18,7 +18,7 @@ Juego para niños que aprenden a leer **sílaba por sílaba**, en español, con 
 - Si una palabra es regional o dudosa, investigarla antes de ilustrarla.
 
 ## Canciones
-- Letra y melodía originales en `tools/gen_canciones/partituras.json`. `python generar.py` (requiere ffmpeg, numpy y pyworld) crea los mp3 de `app/assets/canciones/` cantando con los audios de sílabas del juego.
+- Letra y melodía originales en `tools/gen_canciones/partituras.json`. `grabar.mjs` graba los versos enteros (en la PC), `cantor.py` los canta y `python generar.py` (requiere ffmpeg, numpy, pyworld y praat-parselmouth) crea los mp3 de `app/assets/canciones/`. Si se graba de nuevo un verso, hay que rehacer sus marcas en `voz/marcas.json`.
 - En cuentos y canciones, los personajes se dibujan solo en `lib/features/extras/character.dart`.
 
 ## Voz

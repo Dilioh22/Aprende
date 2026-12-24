@@ -1,6 +1,6 @@
 """Genera las canciones de Silabilandia (letra y música originales).
 
-Uso:  pip install numpy pyworld && python generar.py      (requiere ffmpeg)
+Uso:  pip install numpy pyworld praat-parselmouth && python generar.py      (requiere ffmpeg)
 
 Lee `partituras.json` (letra, melodía y acordes escritos para este juego) y
 escribe:
@@ -8,9 +8,9 @@ escribe:
   - app/assets/books/silabilandia/canciones.json, con el momento en que suena
     cada sílaba, para iluminar la letra.
 
-La voz se arma con los audios de sílabas que ya tiene el juego
-(app/assets/audio): el vocoder WORLD cambia su tono y su duración por los de
-cada nota. Una sílaba sin audio propio se une con dos: "sol" = "so" + "ol".
+La voz sale de versos enteros grabados con la voz del juego (`grabar.mjs`), para
+que las sílabas suenen enlazadas; `cantor.py` les pone el tono y la duración de
+cada nota.
 Los instrumentos se sintetizan aquí: no se usa ninguna grabación ajena.
 """
 
@@ -152,24 +152,6 @@ def cuadros_silaba(silaba, dur):
     return sp, ap, so, antes
 
 
-def cantar(silaba, hz, dur):
-    """Devuelve (audio, segundos de consonante antes del pulso)."""
-    sp, ap, sonoro, antes = cuadros_silaba(silaba, dur)
-    t = (np.arange(len(sp)) - antes) * PASO
-    # Llega a la nota desde un poco abajo y vibra solo en las notas largas.
-    desvio = -0.6 * np.exp(-np.maximum(t, 0) / 0.035)
-    vibrato = 0.22 * np.sin(2 * np.pi * 5.4 * t) * np.clip((t - 0.35) / 0.3, 0, 1)
-    f0 = np.where(sonoro, hz * 2 ** ((desvio + vibrato) / 12), 0.0)
-    y = pyworld.synthesize(f0, sp.copy(order="C"), ap.copy(order="C"), SR,
-                           PASO * 1000)
-    centro = y[round(antes * PASO * SR):]
-    y = y / (np.sqrt(np.mean(centro ** 2)) + 1e-9) * 0.13
-    a, z = round(0.006 * SR), round(0.045 * SR)
-    y[:a] *= np.linspace(0, 1, a)
-    y[-z:] *= np.linspace(1, 0, z)
-    return y, antes * PASO
-
-
 # ------------------------------------------------------------ instrumentos
 
 
@@ -249,6 +231,8 @@ def limpia(s):
 
 
 def componer(cancion):
+    from cantor import cantar_verso  # cantor importa este módulo
+
     negra = 60 / cancion["pulso"]
     compas = cancion["compas"]
     versos = cancion["versos"]
@@ -287,14 +271,15 @@ def componer(cancion):
         for k, a in enumerate(parte["acordes"].split()):
             acompanar(musica, rng, a, t + k * compas * negra, negra, compas)
         melodia(parte, t, 0.045)
-        tiempos, u = [], t
-        for k, (s, (nota, b)) in enumerate(zip(planas, notas)):
+        tiempos, cantadas, u = [], [], 0.0
+        for nota, b in notas:
             dur = float(b) * negra
-            # Deja sitio a la consonante de la sílaba siguiente.
-            y, antes = cantar(limpia(s), hercios(nota), max(0.16, dur - 0.05))
-            sumar(voz, y, u - antes)
-            tiempos.append([round(u * 1000), round((u + dur) * 1000)])
+            cantadas.append((hercios(nota), u, dur))
+            tiempos.append([round((t + u) * 1000), round((t + u + dur) * 1000)])
             u += dur
+        # La vocal de cada sílaba cae en su pulso, así la letra va a la par.
+        y, antes = cantar_verso(v["letra"], cantadas)
+        sumar(voz, y, t - antes)
         it = iter(tiempos)
         salida.append({
             "figura": v["figura"],

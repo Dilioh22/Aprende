@@ -17,12 +17,10 @@ VOZ = Path(__file__).resolve().parent / "voz"
 VERSOS = json.loads((VOZ / "versos.json").read_text(encoding="utf-8"))
 
 
-def clave(letra, comas=False):
-    t = letra.replace("-", "").lower().rstrip(".,")
-    if not comas:
-        t = t.replace(",", "")
-    plano = t.translate(g.SIN_TILDE).replace(",", "")
-    return ("comas_" if "," in t else "") + "_".join(plano.split())
+def clave(letra, tilde=False):
+    t = letra.replace("-", "").lower().translate(g.SIN_TILDE)
+    return ("tilde_" if tilde else "") + "_".join(
+        "".join(c for c in t if c.isalpha() or c == " ").split())
 
 
 def _mel(sp, n=32):
@@ -57,13 +55,13 @@ def _dtw(a, b):
 
 
 @lru_cache(None)
-def alinear(letra, comas=False):
+def alinear(letra, tilde=False):
     """Analiza el verso: dict con f0, sp, ap y, por sílaba, (inicio, vocal, fin).
 
     `inicio` es donde empieza la consonante, `vocal` donde arranca la vocal y
     `fin` donde empieza la sílaba siguiente; todo en cuadros de WORLD.
     """
-    x = g.leer_mp3(VOZ / f"{clave(letra, comas)}.mp3")
+    x = g.leer_mp3(VOZ / f"{clave(letra, tilde)}.mp3")
     f0, t = pyworld.harvest(x, g.SR, f0_floor=90, f0_ceil=600,
                             frame_period=g.PASO * 1000)
     sp = pyworld.cheaptrick(x, f0, t, g.SR)
@@ -88,3 +86,18 @@ def alinear(letra, comas=False):
     fines = inicios[1:] + [b]
     return {"x": x, "f0": f0, "sp": sp, "ap": ap, "energia": e,
             "silabas": list(zip(inicios, vocales, fines))}
+
+
+@lru_cache(None)
+def mejor_toma(letra):
+    """La grabación del verso con las sílabas más parejas.
+
+    Una sílaba mucho más larga que las demás es señal de que la voz la deletreó.
+    """
+    tomas = [alinear(letra, t) for t in (False, True) if clave(letra, t) in VERSOS]
+
+    def disparidad(r):
+        d = [f - i for i, _, f in r["silabas"]][:-1] or [1]
+        return max(d) / float(np.median(d))
+
+    return min(tomas, key=disparidad)
