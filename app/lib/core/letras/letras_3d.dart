@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:silabilandia/core/theme/tokens.dart';
 
 /// Letras con versión 3D. Salen de `tools/gen_figuras_3d/letras.mjs`.
 const String kLetras3d =
@@ -228,7 +229,7 @@ class _Pintor extends CustomPainter {
       // El estilo de un tramo hereda del texto completo.
       final base = parrafo.text.style;
       final estilo = base?.merge(tramo.style) ?? tramo.style;
-      final color = estilo?.color ?? const Color(0xFF000000);
+      final color = estilo?.color ?? Tokens.ink;
       final em = parrafo.textScaler.scale(estilo?.fontSize ?? 14);
       for (final letra in tramo.text!.split('')) {
         final n = i++;

@@ -35,7 +35,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Center(child: WordImage(book: book, word: word)),
+            body: Center(
+              child: WordImage(book: book, word: word),
+            ),
           ),
         ),
       );
@@ -61,12 +63,12 @@ void main() {
       .widgetList<Image>(find.byType(Image))
       .map((i) => (i.image as AssetImage).assetName);
 
-  testWidgets('las palabras de vocales, M y P se ven en 3D y las demás no', (
+  testWidgets('todas las palabras de las lecciones se ven en 3D', (
     tester,
   ) async {
     final book = await brokenBook(tester);
     final conClip = <String>{};
-    for (final l in book.niveles.where((l) => {'v', 'm', 'p'}.contains(l.id))) {
+    for (final l in book.niveles) {
       for (final w in l.palabrasConImagen) {
         final clip = palabra3d(book.imagenes[w]!);
         expect(clip, isNotNull, reason: w);
@@ -83,14 +85,18 @@ void main() {
       unorderedEquals(kPalabras3d),
     );
     Widget con(String w) => MaterialApp(
-      home: Center(child: WordImage(book: book, word: w)),
+      home: Center(
+        child: WordImage(book: book, word: w),
+      ),
     );
     await tester.pumpWidget(con('uva'));
     expect(rutas(tester), ['assets/palabras3d/uva.webp']);
     await tester.pumpWidget(con('oso'));
     expect(rutas(tester), ['assets/figuras/v/saludo.webp']);
     await tester.pumpWidget(con('casa'));
-    expect(rutas(tester).single, book.imagenes['casa']);
+    expect(rutas(tester), ['assets/palabras3d/casa.webp']);
+    await tester.pumpWidget(con('vaca'));
+    expect(rutas(tester), ['assets/figuras/vv/saludo.webp']);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -102,7 +108,9 @@ void main() {
       MaterialApp(
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: Center(child: WordImage(book: book, word: 'uva')),
+          child: Center(
+            child: WordImage(book: book, word: 'uva'),
+          ),
         ),
       ),
     );

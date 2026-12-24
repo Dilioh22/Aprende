@@ -1,5 +1,16 @@
 // Escenas en ciclo: las portadas de los mundos y los dibujos de palabras.
 import { PALABRAS } from './palabras.js';
+import { PALABRAS_1 } from './palabras_1.js';
+import { PALABRAS_2 } from './palabras_2.js';
+import { PALABRAS_3 } from './palabras_3.js';
+import { PALABRAS_4 } from './palabras_4.js';
+
+// Un dibujo puede ser solo sus medidas, o "medidas|ALTO|altura a la que mira".
+const completa = (d) => {
+  if (typeof d !== 'string') return d;
+  const [, mide, alto, mira] = d.match(/^(.*?)(?:\|([\d.]*)\|([\d.]+))?$/s);
+  return [mide, '', '', alto ? `#define ALTO ${alto}\n#define MIRA vec3(0.,${mira},0.)` : ''];
+};
 
 const portada = (n) => ({ archivo: `portada${n}.glsl`, w: 700, h: 500, seg: 4, fps: 15, salida: `brand/mundo${n}.webp` });
 const palabra = (id, [mide, colores = '', funciones = '', defs = '']) => ({
@@ -14,5 +25,5 @@ return c; }`,
 });
 export const ESCENAS = {
   mundo1: portada(1), mundo2: portada(2), mundo3: portada(3),
-  ...Object.fromEntries(Object.entries(PALABRAS).map(([id, p]) => [id, palabra(id, p)])),
+  ...Object.fromEntries(Object.entries({ ...PALABRAS, ...PALABRAS_1, ...PALABRAS_2, ...PALABRAS_3, ...PALABRAS_4 }).map(([id, p]) => [id, palabra(id, completa(p))])),
 };

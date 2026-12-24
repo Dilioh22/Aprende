@@ -25,12 +25,12 @@ try {
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     return { t, f };
   };
-  const [base, comun, brillo, luz] = await Promise.all(['base.glsl', 'escena_base.glsl', 'brillo.glsl', 'escena_luz.glsl'].map(lee));
+  const [base, comun, piezas, brillo, luz] = await Promise.all(['base.glsl', 'escena_base.glsl', 'piezas.glsl', 'brillo.glsl', 'escena_luz.glsl'].map(lee));
   for (const id of q.get('escenas').split(',')) {
     try {
       const { archivo, glsl, w, h, seg, fps } = ESCENAS[id], total = muestras || Math.round(seg * fps);
       const [defs, resto] = (glsl ?? await lee(archivo)).split(/\/\/--\r?\n/);
-      const p = prog(`#version 300 es\n${defs}\n${base}${comun}${resto}\n${brillo}${luz}`);
+      const p = prog(`#version 300 es\n${defs}\n${base}${comun}${glsl ? piezas : ''}${resto}\n${brillo}${luz}`);
       const p2 = prog(`#version 300 es
       precision highp float; uniform sampler2D t; out vec4 o;
       void main(){ ivec2 b=ivec2(gl_FragCoord.x,${h}.-gl_FragCoord.y)*${SS}; vec4 s=vec4(0.);

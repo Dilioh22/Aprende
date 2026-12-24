@@ -58,7 +58,7 @@ void pintaCabeza(float id, inout vec3 c, inout float br){
   cara(gC[i],gS[i],parpadea(.35+.13*float(i))*parpadea(.82-.09*float(i)),gBoca[i],c,br);
 }
 float gemaS(vec3 p, float s){ p/=s; vec2 q=polar(p.xz,8.); return max(p.y-.34,max(dot(vec2(q.x,p.y),vec2(.644,.765))-.644,dot(vec2(q.x,p.y),vec2(.724,-.69))-.724))*s; }
-void hojaV(inout vec2 r, vec3 p, float s, float a, float col){ p.xy=rot(a)*p.xy; p/=s; p.z-=.25*p.x*p.x; une(r,elip(p-vec3(.5,0.,0.),vec3(.5,.24*(1.-.35*p.x),.05))*.6*s,col); }
+void hojaV(inout vec2 r, vec3 p, float s, float a, float col){ p.xy=rot(a)*p.xy; p/=s; p.z-=.25*p.x*p.x; une(r,max(elip(p-vec3(.5,0.,0.),vec3(.5,.24*(1.-.35*p.x),.05))*.6,length(p-vec3(.5,0.,0.))-.62)*s,col); }
 /// Muñeco de pie en el origen, de alto 1.65*e. `mi` y `md` son sus manos.
 void persona(inout vec2 r, vec3 p, float e, int n, float ropa, float pelo, float piernas, float falda, vec3 mi, vec3 md, float giro){
   p/=e; vec2 q=vec2(1e3,0.); const float PIEL=float(0xF4B98C);
