@@ -29,7 +29,7 @@ try {
   for (const id of q.get('escenas').split(',')) {
     try {
       const { archivo, glsl, w, h, seg, fps } = ESCENAS[id], total = muestras || Math.round(seg * fps);
-      const [defs, resto] = (glsl ?? await lee(archivo)).split('//--\n');
+      const [defs, resto] = (glsl ?? await lee(archivo)).split(/\/\/--\r?\n/);
       const p = prog(`#version 300 es\n${defs}\n${base}${comun}${resto}\n${brillo}${luz}`);
       const p2 = prog(`#version 300 es
       precision highp float; uniform sampler2D t; out vec4 o;
