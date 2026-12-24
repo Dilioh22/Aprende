@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/letras/letras_3d.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_tile.dart';
 
@@ -18,6 +19,7 @@ class OptionButton extends StatefulWidget {
     this.color,
     this.fontSize = 30,
     this.semanticLabel,
+    this.letters = false,
     super.key,
   });
 
@@ -26,6 +28,10 @@ class OptionButton extends StatefulWidget {
   /// Lo que dice el lector de pantalla (por defecto, [label]); útil cuando el
   /// texto es un emoji (🧽 → "Borrar").
   final String? semanticLabel;
+
+  /// La etiqueta es algo que el niño lee (sílaba o palabra): se muestra con su
+  /// tipo de letra.
+  final bool letters;
   final VoidCallback? onTap;
   final OptionState state;
 
@@ -100,6 +106,16 @@ class _OptionButtonState extends State<OptionButton>
     final fg = light ? Tokens.onColor(bg) : Tokens.ink;
     final onTap = state == OptionState.used ? null : widget.onTap;
 
+    final style = TextStyle(
+      fontSize: widget.fontSize,
+      fontWeight: FontWeight.bold,
+      color: fg,
+      shadows: light && tinted && fg == Tokens.white
+          ? const [
+              Tokens.textShadow,
+            ]
+          : null,
+    );
     final button = AppTile(
       duration: const Duration(milliseconds: 150),
       color: bg,
@@ -115,19 +131,9 @@ class _OptionButtonState extends State<OptionButton>
             heightFactor: 1,
             child: Letras3d(
               jugada: state,
-              child: Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: widget.fontSize,
-                  fontWeight: FontWeight.bold,
-                  color: fg,
-                  shadows: light && tinted && fg == Tokens.white
-                      ? const [
-                          Tokens.textShadow,
-                        ]
-                      : null,
-                ),
-              ),
+              child: widget.letters
+                  ? LetterText(widget.label, style: style)
+                  : Text(widget.label, style: style),
             ),
           ),
           if (state == OptionState.right || state == OptionState.wrong)

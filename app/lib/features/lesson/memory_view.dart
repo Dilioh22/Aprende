@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:silabilandia/core/letras/letras_3d.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/domain/activity.dart';
@@ -198,7 +199,7 @@ class _CardTile extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Letras3d(
             jugada: matched,
-            child: Text(
+            child: LetterText(
               card.pair.syllable,
               maxLines: 1,
               style: const TextStyle(

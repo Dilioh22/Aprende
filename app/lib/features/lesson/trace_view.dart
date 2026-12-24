@@ -64,7 +64,7 @@ class _TraceViewState extends State<TraceView> with SolvableMixin<TraceView> {
     }
     _sentenceTimer = Timer(kTracedWait, () {
       if (!mounted) return;
-      widget.ctx.hud.setMessage(sentence);
+      widget.ctx.hud.setMessage(sentence, letters: sentence);
       widget.ctx.say(sentence);
     });
     solve(widget.ctx.onDone, delay: kTracedWait + kTraceSentenceWait);

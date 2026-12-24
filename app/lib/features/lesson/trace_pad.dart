@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
@@ -15,35 +16,53 @@ const _kMinFont = 32.0;
 const _kFontStep = 2.0;
 const _kLineHeight = 1.25;
 
+/// La cursiva tiene palos más largos arriba y abajo, y rayas que se salen del
+/// ancho de la palabra (en em).
+const _kCursiveLineHeight = 1.7;
+const _kCursiveLift = 0.1;
+const _kCursiveOverhang = 0.3;
+
+double _lineHeightOf(LetterStyle letters) =>
+    letters == LetterStyle.cursive ? _kCursiveLineHeight : _kLineHeight;
+
 /// Grosor del trazo del dedo: crece con la letra, entre 9 y 15.
 double _strokeWidthFor(double fontSize) => (fontSize * 0.1).clamp(9.0, 15.0);
 
 /// Único estilo de la frase del trazo: lo usan tanto la medición de renglones
 /// como el pintado (un TextPainter no hereda el DefaultTextStyle).
-TextStyle traceTextStyle(double size) => TextStyle(
-  fontFamily: kAppFontFamily,
-  fontSize: size,
-  fontWeight: FontWeight.bold,
-  color: Tokens.tracePhrase,
-  height: _kLineHeight,
-);
+TextStyle traceTextStyle(
+  double size, [
+  LetterStyle letters = LetterStyle.lower,
+]) {
+  final cursive = letters == LetterStyle.cursive;
+  return TextStyle(
+    fontFamily: cursive ? kCursiveFontFamily : kAppFontFamily,
+    fontSize: size,
+    fontWeight: cursive ? FontWeight.normal : FontWeight.bold,
+    color: Tokens.tracePhrase,
+    height: _lineHeightOf(letters),
+  );
+}
 
 /// Parte [phrase] en renglones por palabras que caben en [maxWidth], con la
 /// letra más grande (de 150 a 32) que quepa en el lienzo. A 32 una palabra más
 /// ancha que [maxWidth] queda sola en su renglón.
 ({double fontSize, List<String> lines, TextStyle style}) layoutTracePhrase(
   String phrase,
-  double maxWidth,
-) {
+  double maxWidth, [
+  LetterStyle letters = LetterStyle.lower,
+]) {
+  final lineHeight = _lineHeightOf(letters);
+  final overhang = letters == LetterStyle.cursive ? _kCursiveOverhang : 0;
   final words = phrase.split(' ').where((w) => w.isNotEmpty).toList();
   ({List<String> lines, bool fits}) wrap(double size) {
-    final style = traceTextStyle(size);
+    final style = traceTextStyle(size, letters);
     double measure(String s) {
       final tp = TextPainter(
         text: TextSpan(text: s, style: style),
         textDirection: TextDirection.ltr,
       )..layout();
-      final w = tp.width;
+      final w = tp.width + overhang * size;
       tp.dispose();
       return w;
     }
@@ -69,14 +88,14 @@ TextStyle traceTextStyle(double size) => TextStyle(
 
   for (var size = _kMaxFont; size > _kMinFont; size -= _kFontStep) {
     final (:lines, :fits) = wrap(size);
-    if (fits && lines.length * size * _kLineHeight <= _kCanvasHeight) {
-      return (fontSize: size, lines: lines, style: traceTextStyle(size));
+    if (fits && lines.length * size * lineHeight <= _kCanvasHeight) {
+      return (fontSize: size, lines: lines, style: traceTextStyle(size, letters));
     }
   }
   return (
     fontSize: _kMinFont,
     lines: wrap(_kMinFont).lines,
-    style: traceTextStyle(_kMinFont),
+    style: traceTextStyle(_kMinFont, letters),
   );
 }
 
@@ -87,10 +106,13 @@ void _forEachLine(
   Size size,
   double fontSize,
   List<String> lines,
+  LetterStyle letters,
   TextSpan Function(int line) spanOf,
   void Function(int line, TextPainter text, Offset at) visit,
 ) {
-  var y = (size.height - lines.length * fontSize * _kLineHeight) / 2;
+  final step = fontSize * _lineHeightOf(letters);
+  var y = (size.height - lines.length * step) / 2;
+  if (letters == LetterStyle.cursive) y -= fontSize * _kCursiveLift;
   for (var i = 0; i < lines.length; i++) {
     final tp = TextPainter(
       text: spanOf(i),
@@ -98,22 +120,47 @@ void _forEachLine(
     )..layout();
     visit(i, tp, Offset((size.width - tp.width) / 2, y));
     tp.dispose();
-    y += fontSize * _kLineHeight;
+    y += step;
   }
 }
 
 /// Letras de [lines] con la línea que debe seguir el dedo, colocadas donde
 /// las pinta [TracePainter] en un lienzo de [size].
-List<TraceTarget> traceTargets(Size size, double fontSize, List<String> lines) {
-  final style = traceTextStyle(fontSize);
+List<TraceTarget> traceTargets(
+  Size size,
+  double fontSize,
+  List<String> lines, [
+  LetterStyle letters = LetterStyle.lower,
+]) {
+  final style = traceTextStyle(fontSize, letters);
   final out = <TraceTarget>[];
   _forEachLine(
     size,
     fontSize,
     lines,
+    letters,
     (i) => TextSpan(text: lines[i], style: style),
     (line, tp, at) {
       final base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      if (letters == LetterStyle.cursive) {
+        for (final w in RegExp(r'\S+').allMatches(lines[line])) {
+          final boxes = tp.getBoxesForSelection(
+            TextSelection(baseOffset: w.start, extentOffset: w.end),
+          );
+          if (boxes.isEmpty) continue;
+          out.addAll(
+            TraceTarget.ofCursive(
+              w[0]!,
+              line: line,
+              index: w.start,
+              origin: at + Offset(boxes.first.left, base),
+              width: boxes.last.right - boxes.first.left,
+              fontSize: fontSize,
+            ),
+          );
+        }
+        return;
+      }
       for (var i = 0; i < lines[line].length; i++) {
         final box = tp
             .getBoxesForSelection(
@@ -145,6 +192,7 @@ class TracePainter extends CustomPainter {
     required this.strokes,
     required this.fontSize,
     required this.lines,
+    this.letters = LetterStyle.lower,
     this.missing = const [],
     this.guide,
   });
@@ -153,6 +201,7 @@ class TracePainter extends CustomPainter {
   final List<List<Offset>> strokes;
   final double fontSize;
   final List<String> lines;
+  final LetterStyle letters;
   final List<TraceTarget> missing;
   final List<Offset>? guide;
 
@@ -178,7 +227,7 @@ class TracePainter extends CustomPainter {
   }
 
   /// Estilo con que se pinta (el mismo con que se midieron los renglones).
-  TextStyle get style => traceTextStyle(fontSize);
+  TextStyle get style => traceTextStyle(fontSize, letters);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -195,6 +244,7 @@ class TracePainter extends CustomPainter {
       size,
       fontSize,
       lines,
+      letters,
       _spanOf,
       (_, text, at) => text.paint(canvas, at),
     );
@@ -348,22 +398,35 @@ class _TracePadState extends State<TracePad> {
   /// dedo repinta, pero no vuelve a medir los renglones.
   ({double fontSize, List<String> lines, TextStyle style})? _layout;
   String? _layoutPhrase;
+  LetterStyle? _layoutLetters;
   double? _layoutWidth;
   List<TraceTarget> _targets = const [];
 
   ({double fontSize, List<String> lines, TextStyle style}) _layoutFor(
     double maxWidth,
+    LetterStyle letters,
   ) {
     final cached = _layout;
     if (cached != null &&
         _layoutPhrase == widget.phrase &&
+        _layoutLetters == letters &&
         _layoutWidth == maxWidth) {
       return cached;
     }
     _layoutPhrase = widget.phrase;
+    _layoutLetters = letters;
     _layoutWidth = maxWidth;
-    final layout = _layout = layoutTracePhrase(widget.phrase, maxWidth);
-    _targets = traceTargets(_canvasSize, layout.fontSize, layout.lines);
+    final layout = _layout = layoutTracePhrase(
+      letters.show(widget.phrase),
+      maxWidth,
+      letters,
+    );
+    _targets = traceTargets(
+      _canvasSize,
+      layout.fontSize,
+      layout.lines,
+      letters,
+    );
     _updateGuide(_targets);
     return layout;
   }
@@ -460,6 +523,7 @@ class _TracePadState extends State<TracePad> {
 
   @override
   Widget build(BuildContext context) {
+    final letters = LetterStyleScope.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Tokens.s16),
       child: Column(
@@ -478,7 +542,10 @@ class _TracePadState extends State<TracePad> {
           LayoutBuilder(
             builder: (context, constraints) {
               _canvasSize = Size(constraints.maxWidth, _kCanvasHeight);
-              final layout = _layoutFor(constraints.maxWidth - 2 * _kMargin);
+              final layout = _layoutFor(
+                constraints.maxWidth - 2 * _kMargin,
+                letters,
+              );
               final canvas = RawGestureDetector(
                 // Gana la arena al instante: arrastrar dibuja y no desplaza
                 // el scroll que envuelve la actividad.
@@ -499,6 +566,7 @@ class _TracePadState extends State<TracePad> {
                     size: const Size(double.infinity, _kCanvasHeight),
                     painter: TracePainter(
                       phrase: widget.phrase,
+                      letters: letters,
                       strokes: List.of(_strokes),
                       fontSize: layout.fontSize,
                       lines: layout.lines,

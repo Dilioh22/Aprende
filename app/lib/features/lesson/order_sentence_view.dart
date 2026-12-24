@@ -171,6 +171,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
             child: DashedSlots(
               key: const Key('order-slots'),
               placed: _placed,
+              letters: true,
               placeholder: 'toca en orden',
               chipFontSize: 22,
               chipPadding: const EdgeInsets.symmetric(
@@ -190,6 +191,7 @@ class _OrderSentenceViewState extends State<OrderSentenceView>
               OptionButton(
                 key: ValueKey(i),
                 label: _chips[i],
+                letters: true,
                 color: Tokens.optionColors[i % 5],
                 fontSize: Tokens.fontTitle,
                 state: _stateOf(i, hint),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:silabilandia/features/lesson/trace_cursive.dart';
 import 'package:silabilandia/features/lesson/trace_glyphs.dart';
 
 // Valores calibrados con todo lo que se traza en el libro (ver
@@ -73,6 +74,39 @@ class TraceTarget {
       strokes: place(glyph.strokes),
       guide: place(glyph.guide),
     );
+  }
+
+  /// Las letras de [word] en cursiva, con el origen de la palabra en [origin] y
+  /// ancho [width]. [index] es la posición de su primera letra en el renglón.
+  /// Vacía si la palabra no está en `trace_cursive.dart`.
+  static List<TraceTarget> ofCursive(
+    String word, {
+    required int line,
+    required int index,
+    required Offset origin,
+    required double width,
+    required double fontSize,
+  }) {
+    final shape = cursiveWords[word];
+    if (shape == null) return const [];
+    final sx = width / shape.advance;
+    final sy = fontSize / 1000;
+    List<List<Offset>> place(int left, List<List<int>> paths) => [
+      for (final s in paths)
+        [
+          for (var i = 0; i < s.length; i += 2)
+            origin + Offset((left + s[i]) * sx, s[i + 1] * sy),
+        ],
+    ];
+    return [
+      for (final (i, (letter, left)) in shape.letters.indexed)
+        TraceTarget(
+          line: line,
+          index: index + i,
+          strokes: place(left, cursiveLetters[letter].strokes),
+          guide: place(left, cursiveLetters[letter].guide),
+        ),
+    ];
   }
 
   /// Renglón y posición de la letra dentro de él.
