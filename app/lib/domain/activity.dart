@@ -24,10 +24,18 @@ class LearnActivity extends Activity {
 
 /// Escucha una sílaba y tócala entre las opciones.
 class SyllableListenActivity extends Activity {
-  const SyllableListenActivity({required this.syllable, required this.options});
+  const SyllableListenActivity({
+    required this.syllable,
+    required this.options,
+    this.review = false,
+  });
 
   final String syllable;
   final List<String> options;
+
+  /// Repaso de una sílaba de otro nivel que al niño le cuesta: ni suma puntos
+  /// ni resta estrellas en este.
+  final bool review;
 
   @override
   String toString() => 'SyllableListen($syllable,$options)';

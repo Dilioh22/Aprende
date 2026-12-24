@@ -8,7 +8,7 @@ Future<void> tracePhrase(WidgetTester tester, {int from = 0, int? to}) async {
   final canvas = find.byKey(const Key('trace-canvas'));
   final p = tester.widget<CustomPaint>(canvas).painter! as TracePainter;
   final box = tester.getRect(canvas);
-  final targets = traceTargets(box.size, p.fontSize, p.lines);
+  final targets = traceTargets(box.size, p.fontSize, p.lines, p.letters);
   for (final t in targets.sublist(from, to)) {
     for (final s in t.strokes) {
       await drawStroke(tester, s);

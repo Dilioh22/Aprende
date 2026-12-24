@@ -16,6 +16,7 @@ class ActivityContext {
     required this.onMistake,
     required this.onDone,
     this.onCheer,
+    this.onSyllable,
   });
 
   final Book book;
@@ -34,6 +35,10 @@ class ActivityContext {
   /// Se llama en los aciertos parciales (p. ej. cada letra trazada), para que
   /// la figura del nivel los celebre.
   final VoidCallback? onCheer;
+
+  /// Se llama una vez por cada sílaba que el niño tuvo que reconocer, con si
+  /// acertó a la primera (alimenta el resumen para padres y el repaso).
+  final void Function(String syllable, {required bool correct})? onSyllable;
 
   void say(String text) => unawaited(speech.speak(text));
 
@@ -65,9 +70,12 @@ class ActivityContext {
   void hit() => hud.setMessage(kWellDone);
 
   /// Fija el mensaje del globo y el altavoz (llamar tras el primer frame).
-  void announce(String message, VoidCallback? speaker) {
+  ///
+  /// [letters] es la parte final de [message] que el niño lee (la sílaba o
+  /// palabra pedida): se muestra con su tipo de letra.
+  void announce(String message, VoidCallback? speaker, {String? letters}) {
     hud
-      ..setMessage(message)
+      ..setMessage(message, letters: letters)
       ..setSpeaker(speaker);
   }
 }

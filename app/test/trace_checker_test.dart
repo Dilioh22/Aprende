@@ -4,8 +4,10 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/features/lesson/trace_checker.dart';
+import 'package:silabilandia/features/lesson/trace_cursive.dart';
 import 'package:silabilandia/features/lesson/trace_glyphs.dart';
 import 'package:silabilandia/features/lesson/trace_pad.dart';
 
@@ -125,14 +127,26 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/Nunito-Regular.ttf'))
       ..addFont(rootBundle.load('assets/fonts/Nunito-Bold.ttf'));
     await loader.load();
+    final cursive = FontLoader(kCursiveFontFamily)
+      ..addFont(rootBundle.load('assets/fonts/PlaywriteMX-Regular.ttf'));
+    await cursive.load();
   });
 
-  Pad padFor(String phrase, {double width = 296}) {
-    final layout = layoutTracePhrase(phrase, width - 32);
+  Pad padFor(
+    String phrase, {
+    double width = 296,
+    LetterStyle letters = LetterStyle.lower,
+  }) {
+    final layout = layoutTracePhrase(
+      letters.show(phrase),
+      width - 32,
+      letters,
+    );
     final targets = traceTargets(
       Size(width, 210),
       layout.fontSize,
       layout.lines,
+      letters,
     );
     return (
       fontSize: layout.fontSize,
@@ -154,14 +168,27 @@ void main() {
     final letters = phrases.join().replaceAll(' ', '').split('').toSet();
     for (final l in letters) {
       expect(traceGlyphs[l]?.guide, isNotEmpty, reason: l);
+      final upper = l.toUpperCase();
+      expect(traceGlyphs[upper]?.guide, isNotEmpty, reason: upper);
+    }
+    // Si falla: repetir tools/gen_trazos/generar.py.
+    for (final word in phrases.expand((p) => p.split(' '))) {
+      final shape = cursiveWords[word];
+      expect(shape?.letters.length, word.length, reason: word);
+      for (final (i, _) in shape!.letters) {
+        expect(cursiveLetters[i].guide, isNotEmpty, reason: word);
+      }
     }
   });
 
   // Pantalla de teléfono y de tableta.
-  for (final width in [254.0, 700.0]) {
-    test('acepta copias torcidas y temblorosas (ancho $width)', () {
+  for (final (width, letters) in [
+    for (final w in [254.0, 700.0])
+      for (final l in LetterStyle.values) (w, l),
+  ]) {
+    test('acepta copias torcidas y temblorosas ($width, ${letters.name})', () {
       for (final p in phrases) {
-        final pad = padFor(p, width: width);
+        final pad = padFor(p, width: width, letters: letters);
         for (final wobble in [0.0, 0.08, 0.12]) {
           final r = check(pad, childTrace(pad, Random(7), wobble));
           expect(r.verdict, TraceVerdict.ok, reason: '$p, pulso $wobble');
@@ -169,10 +196,10 @@ void main() {
       }
     });
 
-    test('rechaza garabatos (ancho $width)', () {
+    test('rechaza garabatos ($width, ${letters.name})', () {
       final accepted = <String, List<String>>{};
       for (final p in phrases) {
-        final pad = padFor(p, width: width);
+        final pad = padFor(p, width: width, letters: letters);
         scribbles(pad, Random(3)).forEach((name, strokes) {
           final ok = check(pad, strokes).verdict == TraceVerdict.ok;
           accepted.putIfAbsent(name, () => []).addAll([if (ok) p]);
@@ -184,9 +211,13 @@ void main() {
         // en pocos casos antes que ser severos con los niños.
         final doubtful = list.where((p) => p.length > 1).toList();
         final close = name == 'círculo' || name.startsWith('zigzag 0.');
+        // En mayúscula y cursiva cuela más el zigzag más apretado, que llena
+        // la letra de tinta casi en su dirección.
+        final tight = name == 'zigzag 0.14' && letters != LetterStyle.lower;
+        final tolerated = tight ? 0.15 : (close ? 0.03 : 0);
         expect(
           doubtful.length,
-          lessThanOrEqualTo(close ? phrases.length * 0.03 : 0),
+          lessThanOrEqualTo(phrases.length * tolerated),
           reason: '$name: $doubtful',
         );
       });

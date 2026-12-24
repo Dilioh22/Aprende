@@ -23,7 +23,7 @@ const _accented = 'áàäéèëíìïóòöúùüÁÀÄÉÈËÍÌÏÓÒÖÚÙÜ'
 const _plain = 'aaaeeeiiiooouuuaaaeeeiiiooouuu';
 
 /// Minúsculas y sin tildes en vocales; la ñ se conserva distinta de la n.
-String _fold(String s) {
+String foldSyllable(String s) {
   final b = StringBuffer();
   for (final c in s.toLowerCase().split('')) {
     final i = _accented.indexOf(c);
@@ -39,9 +39,9 @@ List<Highlight> highlightSyllables(String word, List<String> levelSyllables) {
       (levelSyllables.length < 2 && levelSyllables.first.length == 1)) {
     return [Highlight(word, hit: false)];
   }
-  final targets = levelSyllables.map(_fold).toSet();
+  final targets = levelSyllables.map(foldSyllable).toSet();
   return [
     for (final s in syllabify(word))
-      Highlight(s, hit: targets.contains(_fold(s))),
+      Highlight(s, hit: targets.contains(foldSyllable(s))),
   ];
 }

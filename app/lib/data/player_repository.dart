@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:silabilandia/data/db/app_database.dart';
+import 'package:silabilandia/data/settings_repository.dart';
 
 /// El alias del jugador está vacío o es demasiado largo.
 class InvalidPlayerName implements Exception {
@@ -11,6 +12,11 @@ class InvalidPlayerName implements Exception {
   String toString() => 'InvalidPlayerName("$name")';
 }
 
+/// Ya hay [PlayerRepository.maxPlayers] jugadores.
+class TooManyPlayers implements Exception {
+  const TooManyPlayers();
+}
+
 class PlayerRepository {
   PlayerRepository(this._db);
 
@@ -18,15 +24,22 @@ class PlayerRepository {
 
   static const maxNameLength = 20;
 
+  /// Perfiles por teléfono. Si ya había más de antes, se conservan todos.
+  static const maxPlayers = 3;
+
   /// Crea un jugador. El nombre es un alias (se recorta y se valida).
   Future<int> create({required String name, required String avatar}) {
     final clean = name.trim();
     if (clean.isEmpty || clean.length > maxNameLength) {
       throw InvalidPlayerName(name);
     }
-    return _db.into(_db.players).insert(
-          PlayersCompanion.insert(name: clean, avatar: avatar),
-        );
+    return _db.transaction(() async {
+      final players = await _db.select(_db.players).get();
+      if (players.length >= maxPlayers) throw const TooManyPlayers();
+      return _db.into(_db.players).insert(
+            PlayersCompanion.insert(name: clean, avatar: avatar),
+          );
+    });
   }
 
   Stream<List<Player>> watchAll() => (_db.select(_db.players)
@@ -62,7 +75,14 @@ class PlayerRepository {
         );
   }
 
-  /// Borra al jugador y, en cascada, todo su progreso e historial.
-  Future<void> delete(int id) =>
-      (_db.delete(_db.players)..where((p) => p.id.equals(id))).go();
+  /// Borra al jugador, sus ajustes y, en cascada, todo su progreso e
+  /// historial.
+  Future<void> delete(int id) => _db.transaction(() async {
+        await (_db.delete(_db.players)..where((p) => p.id.equals(id))).go();
+        await (_db.delete(_db.appPrefs)
+              ..where(
+                (t) => t.key.equals(SettingsRepository.letterStyleKey(id)),
+              ))
+            .go();
+      });
 }

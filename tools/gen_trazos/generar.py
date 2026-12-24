@@ -2,17 +2,22 @@
 letra de Nunito-Bold, que usa la validación del trazo, y el orden y sentido en
 que se escribe, que usa la guía.
 
-Solo hace falta repetirlo si cambia la fuente o se necesita otra letra:
+Genera también trace_cursive.dart, lo mismo para la letra cursiva (Playwrite
+MX). Ahí cada letra cambia de forma según sus vecinas, así que se guarda por
+palabras: hay que repetirlo si cambian las sílabas o el `trazo` de niveles.json.
 
-    pip install fonttools scikit-image pillow numpy
+    pip install fonttools scikit-image pillow numpy uharfbuzz freetype-py
     python tools/gen_trazos/generar.py
 """
 
 import heapq
+import json
 import math
 from pathlib import Path
 
+import freetype
 import numpy as np
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 from skimage.morphology import skeletonize
@@ -20,6 +25,9 @@ from skimage.morphology import skeletonize
 ROOT = Path(__file__).resolve().parents[2]
 FONT = ROOT / "app/assets/fonts/Nunito-Bold.ttf"
 OUT = ROOT / "app/lib/features/lesson/trace_glyphs.dart"
+CURSIVE_FONT = ROOT / "app/assets/fonts/PlaywriteMX-Regular.ttf"
+CURSIVE_OUT = ROOT / "app/lib/features/lesson/trace_cursive.dart"
+BOOK = ROOT / "app/assets/books/silabilandia/niveles.json"
 CHARS = "abcdefghijklmnñopqrstuvwxyzáéíóúü"
 CHARS += CHARS.upper()
 EM = 400  # píxeles por em al dibujar la letra
@@ -62,8 +70,85 @@ GUIDES = {
     "x": [[(0, 0), (1, 1)], [(1, 0), (0, 1)]],
     "y": [[(0, 0), (0.5, 0.6)], [(1, 0), (0.2, 1)]],
     "z": [[(0, 0), (1, 0), (0, 1), (1, 1)]],
+    "A": [[(0.5, 0), (0, 1)], [(0.5, 0), (1, 1)], [(0.15, 0.65), (0.85, 0.65)]],
+    "B": [[(0, 0), (0, 1)],
+          [(0, 0), (0.9, 0.25), (0, 0.48), (1, 0.75), (0, 1)]],
+    "C": [[(1, 0.1), (0, 0.5), (1, 0.9)]],
+    "D": [[(0, 0), (0, 1)], [(0, 0), (1, 0.5), (0, 1)]],
+    "E": [[(0, 0), (0, 1)], [(0, 0), (1, 0)], [(0, 0.5), (1, 0.5)],
+          [(0, 1), (1, 1)]],
+    "F": [[(0, 0), (0, 1)], [(0, 0), (1, 0)], [(0, 0.5), (1, 0.5)]],
+    "G": [[(1, 0.1), (0, 0.5), (0.6, 1), (1, 0.8), (1, 0.55), (0.6, 0.55)]],
+    "H": [[(0, 0), (0, 1)], [(1, 0), (1, 1)], [(0, 0.5), (1, 0.5)]],
+    "I": [[(0.5, 0), (0.5, 1)]],
+    "J": [[(1, 0), (1, 0.7), (0, 1)]],
+    "K": [[(0, 0), (0, 1)], [(1, 0), (0, 0.6)], [(0.35, 0.45), (1, 1)]],
+    "L": [[(0, 0), (0, 1), (1, 1)]],
+    "M": [[(0, 1), (0, 0), (0.5, 0.7), (1, 0), (1, 1)]],
+    "N": [[(0, 1), (0, 0), (1, 1), (1, 0)]],
+    "O": [[(0.5, 0), (0, 0.5), (0.5, 1), (1, 0.5), (0.5, 0)]],
+    "P": [[(0, 0), (0, 1)], [(0, 0), (1, 0.3), (0, 0.6)]],
+    "Q": [[(0.5, 0), (0, 0.5), (0.5, 0.95), (1, 0.5), (0.5, 0)],
+          [(0.6, 0.7), (1, 1)]],
+    "R": [[(0, 0), (0, 1)], [(0, 0), (1, 0.28), (0, 0.55)],
+          [(0.5, 0.55), (1, 1)]],
+    "S": [[(1, 0.1), (0, 0.25), (1, 0.75), (0, 0.9)]],
+    "T": [[(0, 0), (1, 0)], [(0.5, 0), (0.5, 1)]],
+    "U": [[(0, 0), (0, 0.6), (0.5, 1), (1, 0.6), (1, 0)]],
+    "V": [[(0, 0), (0.5, 1), (1, 0)]],
+    "W": [[(0, 0), (0.25, 1), (0.5, 0), (0.75, 1), (1, 0)]],
+    "X": [[(0, 0), (1, 1)], [(1, 0), (0, 1)]],
+    "Y": [[(0, 0), (0.5, 0.55)], [(1, 0), (0.5, 0.55), (0.5, 1)]],
+    "Z": [[(0, 0), (1, 0), (0, 1), (1, 1)]],
 }
-PLAIN = dict(zip("áéíóúüñ", "aeiouun"))
+
+# Lo mismo para la cursiva, pero en em desde el origen de la letra (y crece
+# hacia arriba). START es la raya de entrada, si la letra la lleva, y END la de
+# salida hacia la letra siguiente.
+START, END = "start", "end"
+OVAL = [(0.5, 0.44), (0.3, 0.48), (0.05, 0.15), (0.18, 0.02), (0.45, 0.25)]
+CURSIVE_GUIDES = {
+    "a": [[*OVAL, (0.56, 0.48), (0.42, 0.1), END]],
+    "b": [[START, (0.56, 0.85), (0.5, 1), (0.12, 0.12), (0.28, 0.02),
+           (0.6, 0.3), (0.55, 0.48), (0.5, 0.4), END]],
+    "c": [[(0.5, 0.42), (0.35, 0.48), (0.05, 0.15), (0.2, 0.02), END]],
+    "d": [[*OVAL, (0.72, 1), (0.42, 0.1), END]],
+    "e": [[START, (0.1, 0.17), (0.37, 0.4), (0.25, 0.48), (0.05, 0.15),
+           (0.22, 0.02), END]],
+    "f": [[START, (0.57, 0.85), (0.5, 1), (0, -0.4), (0.05, -0.48),
+           (0.27, 0.05), (0.2, 0.18), (0.27, 0.02), END]],
+    "g": [[*OVAL, (0.56, 0.48), (0.1, -0.48), (0, -0.38), END]],
+    "h": [[START, (0.28, 0.47), (0.57, 0.85), (0.5, 1), (0.07, 0), (0.42, 0.48),
+           (0.55, 0.4), (0.45, 0.1), END]],
+    "i": [[(0.22, 0.48), (0.08, 0.1), END]],
+    "l": [[START, (0.57, 0.85), (0.5, 1), (0.12, 0.12), (0.22, 0.02), END]],
+    "m": [[START, (0.12, 0.48), (0.2, 0.45), (0.08, 0), (0.42, 0.48),
+           (0.52, 0.4), (0.4, 0), (0.77, 0.48), (0.88, 0.4), (0.78, 0.1), END]],
+    "n": [[START, (0.12, 0.48), (0.2, 0.45), (0.08, 0), (0.42, 0.48),
+           (0.55, 0.4), (0.45, 0.1), END]],
+    "o": [[(0.42, 0.45), (0.3, 0.48), (0.05, 0.15), (0.18, 0.02),
+           (0.5, 0.25), (0.42, 0.45), END]],
+    "p": [[(0.23, 0.48), (-0.1, -0.48), (0.2, 0.38), (0.42, 0.48),
+           (0.55, 0.35), (0.4, 0.05), (0.13, 0.05), END]],
+    "q": [[*OVAL, (0.56, 0.48), (0.28, -0.3), (0.33, -0.48), (0.46, -0.25),
+           END]],
+    "r": [[START, (0.12, 0.48), (0.2, 0.45), (0.08, 0), (0.42, 0.48),
+           (0.47, 0.37), END]],
+    "s": [[START, (0.27, 0.55), (0.4, 0.2), (0.27, 0.02), (0.1, 0.05), END]],
+    "t": [[(0.3, 0.72), (0.08, 0.12), (0.2, 0.02), END],
+          [(0.07, 0.47), (0.42, 0.47)]],
+    "u": [[(0.2, 0.48), (0.07, 0.1), (0.17, 0.02), (0.57, 0.48),
+           (0.43, 0.1), END]],
+    "v": [[START, (0.12, 0.48), (0.2, 0.42), (0.12, 0.1), (0.24, 0.02),
+           (0.6, 0.3), (0.55, 0.48), (0.46, 0.43), END]],
+    "x": [[(0.22, 0.48), (0.3, 0.25), (0.1, 0.02), (0.03, 0.1)],
+          [(0.62, 0.38), (0.5, 0.48), (0.35, 0.2), (0.48, 0.02), END]],
+    "y": [[START, (0.12, 0.48), (0.2, 0.42), (0.08, 0.12), (0.18, 0.02),
+           (0.62, 0.48), (0.3, -0.33), (0.1, -0.48), (0, -0.38), END]],
+    "z": [[(0.1, 0.4), (0.3, 0.48), (0.42, 0.4), (0.27, 0.18), (0.1, -0.48),
+           (0, -0.38), END]],
+}
+PLAIN = dict(zip("áéíóúüñÁÉÍÓÚÜÑ", "aeiouunAEIOUUN"))
 
 
 def neighbours(p, pixels):
@@ -181,6 +266,23 @@ def guide_paths(ch, paths):
     strokes = GUIDES.get(PLAIN.get(ch, ch))
     if strokes is None:
         return []
+    body = body_of(paths)
+    ys, xs = [p[0] for p in body], [p[1] for p in body]
+    points = [
+        [
+            (
+                min(ys) + y * (max(ys) - min(ys)),
+                min(xs) + x * (max(xs) - min(xs)),
+            )
+            for x, y in stroke
+        ]
+        for stroke in strokes
+    ]
+    return walk_strokes(ch, paths, body, points)
+
+
+def body_of(paths):
+    """Píxeles de la letra sin tildes ni puntos."""
     # Las tildes y puntos quedan por encima del cuerpo, que es lo más bajo.
     low = max(p[0] for path in paths for p in path)
     pixels = {p for path in paths for p in path}
@@ -191,18 +293,16 @@ def guide_paths(ch, paths):
             if q not in body:
                 body.add(q)
                 todo.append(q)
-    ys, xs = [p[0] for p in body], [p[1] for p in body]
+    return body
 
-    def snap(x, y):
-        at = (
-            min(ys) + y * (max(ys) - min(ys)),
-            min(xs) + x * (max(xs) - min(xs)),
-        )
-        return min(sorted(body), key=lambda p: math.dist(p, at))
 
+def walk_strokes(ch, paths, body, strokes):
+    """Recorre el cuerpo por los puntos de cada trazo y añade las tildes."""
     out = []
     for stroke in strokes:
-        points = [snap(*w) for w in stroke]
+        points = [
+            min(sorted(body), key=lambda p: math.dist(p, at)) for at in stroke
+        ]
         path = [points[0]]
         for a, b in zip(points, points[1:]):
             path += walk_along(body, a, b)[1:]
@@ -210,13 +310,123 @@ def guide_paths(ch, paths):
     marks = [p for p in paths if p[0] not in body]
     # La tilde aguda se escribe de arriba abajo; la de la ñ y la ü, de
     # izquierda a derecha.
-    by_top = ch in "áéíóú"
+    by_top = ch in "áéíóúÁÉÍÓÚ"
     marks = [
         p if (p[0] if by_top else p[0][::-1]) <= (p[-1] if by_top else p[-1][::-1])
         else p[::-1]
         for p in marks
     ]
     return out + sorted(marks, key=lambda p: p[0][1])
+
+
+def cursive_guide(ch, paths):
+    """Como guide_paths, con los puntos de CURSIVE_GUIDES."""
+    body = body_of(paths)
+    tips = [p for p in body if len(neighbours(p, body)) == 1]
+    first = min(tips, key=lambda p: p[1], default=None)
+    entry = first is not None and first[1] < PAD + 0.03 * EM
+    wanted = CURSIVE_GUIDES[PLAIN.get(ch, ch)]
+    # La salida es la punta más a la derecha que no sea otra parte de la letra
+    # (como el palo de la "d").
+    known = [
+        (BASE - w[1] * EM, PAD + w[0] * EM)
+        for stroke in wanted
+        for w in stroke
+        if w not in (START, END)
+    ]
+    last = max(
+        (p for p in tips if all(math.dist(p, k) > 0.07 * EM for k in known)),
+        key=lambda p: p[1],
+        default=None,
+    )
+    strokes = []
+    for stroke in wanted:
+        points = []
+        for w in stroke:
+            if w == START:
+                points += [first] if entry else []
+            elif w == END:
+                points += [last] if last else []
+            else:
+                points.append((BASE - w[1] * EM, PAD + w[0] * EM))
+        strokes.append(points)
+    return walk_strokes(ch, paths, body, strokes)
+
+
+def cursive():
+    """Cada palabra que se traza como letras colocadas: la fuente une cada
+    letra con la siguiente mediante un enlace, que se cuenta con la primera."""
+    texts = [
+        t
+        for level in json.loads(BOOK.read_text(encoding="utf-8"))["niveles"]
+        for t in level.get("trazo") or level["silabas"]
+    ]
+    words = sorted({w for t in texts for w in t.split()})
+    shaper = hb.Font(hb.Face(hb.Blob.from_file_path(str(CURSIVE_FONT))))
+    upem = shaper.face.upem
+    face = freetype.Face(str(CURSIVE_FONT))
+    face.set_pixel_sizes(EM, EM)
+
+    def mask_of(glyphs):
+        img = np.zeros((900, EM + 4 * PAD + 400), np.uint8)
+        for gid, x, y in glyphs:
+            face.load_glyph(
+                gid, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING
+            )
+            b = face.glyph.bitmap
+            if not b.width:
+                continue
+            a = np.array(b.buffer, np.uint8).reshape(b.rows, b.pitch)
+            left = PAD + round(x * EM / upem) + face.glyph.bitmap_left
+            top = BASE - round(y * EM / upem) - face.glyph.bitmap_top
+            part = img[top : top + b.rows, left : left + b.width]
+            np.maximum(part, a[:, : b.width], out=part)
+        return img > 127
+
+    letters, rows = {}, []
+    for word in words:
+        buf = hb.Buffer()
+        buf.add_str(word)
+        buf.guess_segment_properties()
+        hb.shape(shaper, buf)
+        placed, x = {}, 0
+        for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+            start, glyphs = placed.setdefault(info.cluster, (x, []))
+            glyphs.append(
+                (info.codepoint, x + pos.x_offset - start, pos.y_offset)
+            )
+            x += pos.x_advance
+        items = []
+        for cluster, (start, glyphs) in sorted(placed.items()):
+            key = (word[cluster], tuple(glyphs))
+            letters.setdefault(key, len(letters))
+            items.append(f"({letters[key]}, {round(start / upem * 1000)})")
+        width = round(x / upem * 1000)
+        rows.append(f"  '{word}': (advance: {width}, letters: [{', '.join(items)}]),")
+    shapes = []
+    for ch, glyphs in letters:
+        paths = skeleton_paths(mask_of(glyphs))
+        strokes = "\n".join(f"    {flat(p)}," for p in paths)
+        guide = "\n".join(f"    {flat(p)}," for p in cursive_guide(ch, paths))
+        shapes.append(
+            f"  ( // {ch}\n   strokes: [\n{strokes}\n   ],\n"
+            f"   guide: [\n{guide}\n   ],\n  ),"
+        )
+    CURSIVE_OUT.write_text(
+        "// GENERADO por tools/gen_trazos/generar.py: no editar a mano.\n"
+        "// dart format off\n\n"
+        "/// Formas de las letras cursivas de lo que se traza, cada una con su\n"
+        "/// enlace a la siguiente. Mismas unidades que `TraceGlyph`, desde el\n"
+        "/// origen de la letra.\n"
+        "const List<({List<List<int>> strokes, List<List<int>> guide})>\n"
+        "cursiveLetters = [\n" + "\n".join(shapes) + "\n];\n\n"
+        "/// Cada palabra que se traza: su ancho y sus letras (posición en\n"
+        "/// [cursiveLetters] y distancia al inicio de la palabra).\n"
+        "const Map<String, ({int advance, List<(int, int)> letters})>\n"
+        "cursiveWords = {\n" + "\n".join(rows) + "\n};\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def main():
@@ -240,8 +450,7 @@ def main():
         "/// Línea central de una letra de Nunito-Bold, en milésimas de em. Cada\n"
         "/// trazo es [x0, y0, x1, y1, ...] con origen en la línea base (y crece\n"
         "/// hacia abajo); un solo punto es un punto, como el de la i.\n"
-        "/// `guide` son los trazos en el orden y sentido en que se escriben (vacío\n"
-        "/// en las mayúsculas, que el libro no traza).\n"
+        "/// `guide` son los trazos en el orden y sentido en que se escriben.\n"
         "typedef TraceGlyph = ({\n"
         "  int advance,\n"
         "  List<List<int>> strokes,\n"
@@ -254,3 +463,4 @@ def main():
 
 
 main()
+cursive()

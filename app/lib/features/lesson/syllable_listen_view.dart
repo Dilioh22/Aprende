@@ -29,6 +29,9 @@ class _SyllableListenViewState extends State<SyllableListenView>
     with SolvableMixin<SyllableListenView> {
   String? _wrong;
   bool _hint = false;
+
+  /// Ya respondió: solo la primera respuesta dice si reconoce la sílaba.
+  bool _answered = false;
   Timer? _introTimer;
 
   @override
@@ -57,7 +60,12 @@ class _SyllableListenViewState extends State<SyllableListenView>
     if (solved) return;
     // Si el niño ya respondió, no se le corta la voz con el objetivo.
     _introTimer?.cancel();
-    if (option == widget.activity.syllable) {
+    final correct = option == widget.activity.syllable;
+    if (!_answered) {
+      _answered = true;
+      widget.ctx.onSyllable?.call(widget.activity.syllable, correct: correct);
+    }
+    if (correct) {
       widget.ctx
         ..hit()
         ..say('muy bien');
@@ -104,6 +112,7 @@ class _SyllableListenViewState extends State<SyllableListenView>
             for (var i = 0; i < options.length; i++)
               OptionButton(
                 label: options[i],
+                letters: true,
                 fontSize: Tokens.fontDisplay,
                 color: Tokens.optionColors[i % Tokens.optionColors.length],
                 state: _stateOf(options[i]),

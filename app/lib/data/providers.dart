@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/player_repository.dart';
 import 'package:silabilandia/data/progress_repository.dart';
+import 'package:silabilandia/data/settings_repository.dart';
 
 /// Base de datos local única de la app. Se cierra al destruir el contenedor.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -18,6 +19,10 @@ final playerRepositoryProvider = Provider<PlayerRepository>(
 
 final progressRepositoryProvider = Provider<ProgressRepository>(
   (ref) => ProgressRepository(ref.watch(appDatabaseProvider)),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepository(ref.watch(appDatabaseProvider)),
 );
 
 /// Todos los jugadores del dispositivo (se actualiza solo).

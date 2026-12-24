@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_tile.dart';
 import 'package:silabilandia/domain/highlight.dart';
@@ -102,6 +103,7 @@ class _LearnViewState extends State<LearnView> {
     _c.announce(
       'Toca la ${t.syl ? 'sílaba' : 'palabra'}: ${t.text}',
       () => _c.say(t.text),
+      letters: t.text,
     );
     final intro = _introFor(t);
     if (intro == null) {
@@ -212,6 +214,7 @@ class _LearnViewState extends State<LearnView> {
     final level = _c.level;
     final showPreview = target != null && !target.syl;
     final total = _queue.length;
+    final letters = LetterStyleScope.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -244,7 +247,7 @@ class _LearnViewState extends State<LearnView> {
                 // grande): se achica lo justo para caber en la ficha.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: LetterText(
                     item.text,
                     maxLines: 1,
                     softWrap: false,
@@ -290,7 +293,7 @@ class _LearnViewState extends State<LearnView> {
                                 level.silabas,
                               ))
                                 TextSpan(
-                                  text: h.text,
+                                  text: letters.show(h.text),
                                   style: TextStyle(
                                     color: h.hit
                                         ? Tokens.pink
@@ -299,9 +302,11 @@ class _LearnViewState extends State<LearnView> {
                                 ),
                             ],
                           ),
-                          style: const TextStyle(
-                            fontSize: Tokens.fontBody,
-                            fontWeight: FontWeight.bold,
+                          style: letters.style(
+                            const TextStyle(
+                              fontSize: Tokens.fontBody,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),

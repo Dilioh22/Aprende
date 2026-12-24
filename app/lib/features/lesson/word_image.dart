@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/domain/book.dart';
@@ -32,7 +33,7 @@ class WordImage extends StatelessWidget {
         padding: const EdgeInsets.all(Tokens.s8),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(word, maxLines: 1, style: const TextStyle(fontSize: Tokens.fontDisplay)),
+          child: LetterText(word, maxLines: 1, style: const TextStyle(fontSize: Tokens.fontDisplay)),
         ),
       ),
     );

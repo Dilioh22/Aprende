@@ -54,6 +54,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       if (mounted) {
         setState(() => _error = 'Escribe tu nombre (hasta 20 letras)');
       }
+    } on TooManyPlayers {
+      if (mounted) setState(() => _creating = false);
     }
   }
 
@@ -159,14 +161,15 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 ),
               ),
             ),
-          OptionButton(
-            label: '＋ Nuevo jugador',
-            fontSize: Tokens.fontBody,
-            onTap: () => setState(() {
-              _creating = true;
-              _error = null;
-            }),
-          ),
+          if (list.length < PlayerRepository.maxPlayers)
+            OptionButton(
+              label: '＋ Nuevo jugador',
+              fontSize: Tokens.fontBody,
+              onTap: () => setState(() {
+                _creating = true;
+                _error = null;
+              }),
+            ),
           // Si ya hay un jugador en uso, se puede volver sin elegir otro.
           if (ref.watch(currentPlayerProvider).value != null) ...[
             const SizedBox(height: Tokens.s16),
@@ -176,6 +179,15 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
               onTap: () => context.go('/'),
             ),
           ],
+          const SizedBox(height: Tokens.s16),
+          TextButton.icon(
+            onPressed: () => unawaited(context.push('/parents')),
+            icon: const Icon(Icons.bar_chart_rounded, color: Tokens.ink),
+            label: const Text(
+              'Para padres',
+              style: TextStyle(fontSize: Tokens.fontSmall, color: Tokens.ink),
+            ),
+          ),
         ],
       );
 

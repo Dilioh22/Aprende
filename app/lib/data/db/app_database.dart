@@ -27,7 +27,7 @@ class LevelProgress extends Table {
   Set<Column<Object>> get primaryKey => {playerId, bookId, levelId};
 }
 
-/// Historial de respuestas (base del futuro panel para padres).
+/// Historial de respuestas (base del resumen para padres).
 class Attempts extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get playerId =>
@@ -52,7 +52,7 @@ class TutorialsSeen extends Table {
   Set<Column<Object>> get primaryKey => {playerId, activityType};
 }
 
-/// Ajustes por jugador.
+/// Ajustes de voz por jugador (aún sin uso; el tipo de letra va en [AppPrefs]).
 @DataClassName('PlayerSetting')
 class PlayerSettings extends Table {
   IntColumn get playerId =>

@@ -18,3 +18,9 @@ Juego para niños que aprenden a leer **sílaba por sílaba**, en español, con 
 ## Voz
 - Audios pregenerados en `app/assets/audio/` (voz neuronal es-MX) con `tools/gen_voz/generar.mjs`; la voz del dispositivo (`flutter_tts`) es el respaldo.
 - Al agregar sílabas, palabras o frases: `cd tools/gen_voz && node generar.mjs` (para rehacer audios existentes: `CLAVES=clave1,clave2 FORZAR=1 node generar.mjs`).
+
+## Perfiles, resumen para padres y tipo de letra
+- Hasta 3 perfiles por teléfono (`PlayerRepository.maxPlayers`). "Para padres" está en "¿Quién juega?" y pide una multiplicación.
+- El resumen sale de la tabla `attempts`: una fila por sílaba reconocida en "Escucha y toca" y "Arma la palabra", con si acertó a la primera. Las reglas (domina, le cuesta) están en `lib/domain/syllable_stats.dart`. Cada lección repasa hasta 2 sílabas difíciles de otros niveles.
+- El tipo de letra se guarda por jugador en `app_prefs`. Todo texto que el niño lee (sílaba, palabra, frase) debe usar `LetterText`, o `letters: true` en `OptionButton` y `DashedSlots`.
+- Si cambian las `silabas` o el `trazo` de `niveles.json`: `python tools/gen_trazos/generar.py` (la cursiva se guarda por palabras; `trace_checker_test` avisa si falta alguna).
