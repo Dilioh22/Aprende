@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
+<script type="module">
+// Cada letra sale de la misma tipografía de la app (Nunito Bold): se mide la
+// distancia a su borde y con ella se le da volumen.
+const q = new URLSearchParams(location.search), LADO = +q.get('lado'), COL = 4, FIL = 3, SS = 3;
+const avisa = (ruta, cuerpo) => fetch(ruta, { method: 'POST', body: cuerpo });
+const T = 512, EM = T / 1.5; // el cuadro mide 1.5 em; el centro está 0.30 em sobre la línea base
+try {
+  const letra = new FontFace('Nunito', 'url(Nunito-Bold.ttf)'); await letra.load(); document.fonts.add(letra);
+  const gl = document.getElementById('c').getContext('webgl2', { antialias: false });
+  const VS = `#version 300 es
+  void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+  const FS = `#version 300 es
+  precision highp float; uniform sampler2D uD; uniform vec4 uM; uniform float uL; uniform vec2 uO; out vec4 salida;
+  // uM: giro, cabeceo, ladeo
+  mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+  float plano(vec2 p){ vec2 q=clamp(p,-.74,.74); return texture(uD,vec2(q.x,-q.y)/1.5+.5).r+length(p-q); }
+  float mapa(vec3 p){ p.xz=rot(uM.x)*p.xz; p.yz=rot(uM.y)*p.yz; p.xy=rot(uM.z)*p.xy;
+    const float r=.052, h=.105; vec2 w=vec2(plano(p.xy)+r-.010,abs(p.z)-h+r); return min(max(w.x,w.y),0.)+length(max(w,0.))-r; }
+  vec3 normal(vec3 p){ vec3 n=vec3(0.); for(int i=0;i<4;i++){ vec3 e=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.); n+=e*mapa(p+e*.004); } return normalize(n); }
+  void main(){
+    vec4 s=vec4(0.);
+    for(int k=0;k<${SS * SS};k++){
+      vec2 uv=((gl_FragCoord.xy-uO+(vec2(k%${SS},k/${SS})+.5)/${SS}.-.5)/uL-.5)*1.5; uv.y=-uv.y; // readPixels va de abajo arriba
+      vec3 rd=normalize(vec3(uv*.12,-1.)), ro=vec3(uv*.94,.9); float t=.2; bool toca=false;
+      for(int i=0;i<60;i++){ float d=mapa(ro+rd*t); if(d<.0012){toca=true;break;} t+=d*.8; if(t>1.7)break; }
+      if(toca){
+        vec3 n=normal(ro+rd*t), L=normalize(vec3(-.45,.8,.75)), H=normalize(L-rd);
+        float v=.6+.55*(dot(n,L)-L.z)*(dot(n,L)<L.z?.75:.45)+.42*pow(max(dot(n,H),0.),60.)-.10*pow(1.-max(n.z,0.),2.);
+        s+=vec4(vec3(clamp(v,.05,1.)),1.);
+      } else { float d=plano(uv+vec2(-.012,.045)); s+=vec4(vec3(.0),.30*smoothstep(.045,-.02,d)); }
+    }
+    s/=${SS * SS}.; salida=vec4(s.a>0.?s.rgb/max(s.a,1e-4):vec3(.6),s.a);
+  }`.replace('s+=vec4(vec3(.0),', 's+=vec4(vec3(0.),');
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+    const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x);
+    if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x);
+  }
+  gl.linkProgram(p); gl.useProgram(p);
+  const W = LADO * COL, H = LADO * FIL, dest = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, dest); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer()); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dest, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16F, T, T);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  // Distancia al cuadrado, exacta (Felzenszwalb).
+  const linea = (f, n) => {
+    const d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1); let k = 0; z[0] = -1e20; z[1] = 1e20;
+    for (let i = 1; i < n; i++) { let s; do { const r = v[k]; s = (f[i] + i * i - f[r] - r * r) / (2 * i - 2 * r); } while (s <= z[k] && --k > -1); k++; v[k] = i; z[k] = s; z[k + 1] = 1e20; }
+    k = 0; for (let i = 0; i < n; i++) { while (z[k + 1] < i) k++; d[i] = (i - v[k]) ** 2 + f[v[k]]; } return d;
+  };
+  const distancia = (g) => {
+    for (let x = 0; x < T; x++) { const c = new Float64Array(T); for (let y = 0; y < T; y++) c[y] = g[y * T + x]; const d = linea(c, T); for (let y = 0; y < T; y++) g[y * T + x] = d[y]; }
+    for (let y = 0; y < T; y++) g.set(linea(g.slice(y * T, y * T + T), T), y * T); return g;
+  };
+  const c2 = new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true });
+  const U = (n) => gl.getUniformLocation(p, n);
+  for (const c of q.get('letras')) {
+    c2.clearRect(0, 0, T, T); c2.font = `bold ${EM}px Nunito`; c2.textAlign = 'center'; c2.fillText(c, T / 2, T / 2 + .30 * EM);
+    const a = c2.getImageData(0, 0, T, T).data, fuera = new Float64Array(T * T), dentro = new Float64Array(T * T);
+    for (let i = 0; i < T * T; i++) { const v = a[i * 4 + 3] / 255; fuera[i] = v >= 1 ? 0 : v <= 0 ? 1e12 : Math.max(0, .5 - v) ** 2; dentro[i] = v <= 0 ? 0 : v >= 1 ? 1e12 : Math.max(0, v - .5) ** 2; }
+    distancia(fuera); distancia(dentro);
+    const d = Float32Array.from(fuera, (v, i) => (Math.sqrt(v) - Math.sqrt(dentro[i])) / EM);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, T, T, gl.RED, gl.FLOAT, d);
+    gl.uniform1f(U('uL'), LADO);
+    gl.enable(gl.SCISSOR_TEST);
+    for (let i = 0; i < COL * FIL; i++) {
+      const u = i / (COL * FIL), s = Math.sin(2 * Math.PI * u) * (1 - .45 * u), x = (i % COL) * LADO, y = Math.floor(i / COL) * LADO;
+      gl.viewport(x, y, LADO, LADO); gl.scissor(x, y, LADO, LADO); gl.uniform2f(U('uO'), x, y);
+      gl.uniform4f(U('uM'), -.20 + .85 * s, -.16 + .14 * Math.sin(4 * Math.PI * u), .10 * Math.sin(2 * Math.PI * u), 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.disable(gl.SCISSOR_TEST);
+    const buf = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    await avisa(`/hoja?n=${c.codePointAt(0).toString(16).padStart(4, '0')}`, buf);
+  }
+  await avisa('/fin', gl.getError() ? 'error de WebGL' : 'ok');
+} catch (e) { await avisa('/fin', String(e.stack || e)); }
+</script>

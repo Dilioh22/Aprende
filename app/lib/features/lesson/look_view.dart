@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letras/letras_3d.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/features/lesson/activity_context.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
@@ -115,14 +116,16 @@ class _LookViewState extends State<LookView>
             // Una sola línea aunque el texto del sistema sea grande.
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                _word,
-                maxLines: 1,
-                softWrap: false,
-                style: const TextStyle(
-                  fontSize: Tokens.fontHero,
-                  fontWeight: FontWeight.bold,
-                  color: Tokens.pink,
+              child: Letras3d(
+                child: Text(
+                  _word,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(
+                    fontSize: Tokens.fontHero,
+                    fontWeight: FontWeight.bold,
+                    color: Tokens.pink,
+                  ),
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letras/letras_3d.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_tile.dart';
 
@@ -112,17 +113,20 @@ class _OptionButtonState extends State<OptionButton>
           Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              widget.label,
-              style: TextStyle(
-                fontSize: widget.fontSize,
-                fontWeight: FontWeight.bold,
-                color: fg,
-                shadows: light && tinted && fg == Tokens.white
-                    ? const [
-                        Tokens.textShadow,
-                      ]
-                    : null,
+            child: Letras3d(
+              jugada: state,
+              child: Text(
+                widget.label,
+                style: TextStyle(
+                  fontSize: widget.fontSize,
+                  fontWeight: FontWeight.bold,
+                  color: fg,
+                  shadows: light && tinted && fg == Tokens.white
+                      ? const [
+                          Tokens.textShadow,
+                        ]
+                      : null,
+                ),
               ),
             ),
           ),

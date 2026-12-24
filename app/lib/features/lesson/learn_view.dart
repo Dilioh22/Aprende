@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letras/letras_3d.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_tile.dart';
 import 'package:silabilandia/domain/highlight.dart';
@@ -244,14 +245,17 @@ class _LearnViewState extends State<LearnView> {
                 // grande): se achica lo justo para caber en la ficha.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    item.text,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: const TextStyle(
-                      fontSize: Tokens.fontHeading,
-                      fontWeight: FontWeight.bold,
-                      color: Tokens.pink,
+                  child: Letras3d(
+                    jugada: _stateOf(item),
+                    child: Text(
+                      item.text,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: const TextStyle(
+                        fontSize: Tokens.fontHeading,
+                        fontWeight: FontWeight.bold,
+                        color: Tokens.pink,
+                      ),
                     ),
                   ),
                 ),
@@ -282,26 +286,29 @@ class _LearnViewState extends State<LearnView> {
                       item,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              for (final h in highlightSyllables(
-                                item.text,
-                                level.silabas,
-                              ))
-                                TextSpan(
-                                  text: h.text,
-                                  style: TextStyle(
-                                    color: h.hit
-                                        ? Tokens.pink
-                                        : _stateInk(_stateOf(item)),
+                        child: Letras3d(
+                          jugada: _stateOf(item),
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                for (final h in highlightSyllables(
+                                  item.text,
+                                  level.silabas,
+                                ))
+                                  TextSpan(
+                                    text: h.text,
+                                    style: TextStyle(
+                                      color: h.hit
+                                          ? Tokens.pink
+                                          : _stateInk(_stateOf(item)),
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
-                          style: const TextStyle(
-                            fontSize: Tokens.fontBody,
-                            fontWeight: FontWeight.bold,
+                              ],
+                            ),
+                            style: const TextStyle(
+                              fontSize: Tokens.fontBody,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -415,8 +422,7 @@ class _LearnTileStateImpl extends State<_LearnTile>
     final bg = switch (s) {
       _LearnTileState.done => Tokens.learnDoneBg,
       _LearnTileState.wrong => Tokens.learnWrongBg,
-      _ =>
-        widget.syllable ? Tokens.syllableBlue : Tokens.white,
+      _ => widget.syllable ? Tokens.syllableBlue : Tokens.white,
     };
     final border = switch (s) {
       _LearnTileState.done => Tokens.success,

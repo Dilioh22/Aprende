@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letras/letras_3d.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/domain/activity.dart';
@@ -195,13 +196,16 @@ class _CardTile extends StatelessWidget {
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            card.pair.syllable,
-            maxLines: 1,
-            style: const TextStyle(
-              fontSize: Tokens.fontBig,
-              fontWeight: FontWeight.bold,
-              color: Tokens.ink,
+          child: Letras3d(
+            jugada: matched,
+            child: Text(
+              card.pair.syllable,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: Tokens.fontBig,
+                fontWeight: FontWeight.bold,
+                color: Tokens.ink,
+              ),
             ),
           ),
         ),

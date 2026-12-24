@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:silabilandia/core/letras/letras_3d.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 
 const _radius = 26.0;
@@ -127,12 +128,14 @@ class _PopChipState extends State<_PopChip>
           color: Tokens.success,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
-          widget.label,
-          style: TextStyle(
-            fontSize: widget.fontSize,
-            fontWeight: FontWeight.bold,
-            color: Tokens.onColor(Tokens.success),
+        child: Letras3d(
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              fontSize: widget.fontSize,
+              fontWeight: FontWeight.bold,
+              color: Tokens.onColor(Tokens.success),
+            ),
           ),
         ),
       ),
