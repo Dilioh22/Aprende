@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silabilandia/core/figura/figura_3d.dart';
+import 'package:silabilandia/core/figura/figura_estado.dart';
 import 'package:silabilandia/data/book_repository.dart';
 import 'package:silabilandia/domain/activity.dart';
 import 'package:silabilandia/domain/activity_generator.dart';
@@ -84,6 +86,18 @@ void main() {
         total += file.lengthSync();
       }
       expect(total, lessThan(30720), reason: 'peso de ${l.id}');
+    }
+  });
+
+  test('cada figura 3D tiene un clip por estado y pesa poco', () {
+    for (final id in kNiveles3d) {
+      var total = 0;
+      for (final e in FiguraEstado.values) {
+        final file = File('assets/figuras/$id/${e.name}.webp');
+        expect(file.existsSync(), isTrue, reason: file.path);
+        total += file.lengthSync();
+      }
+      expect(total, lessThan(2 * 1024 * 1024), reason: 'peso de $id');
     }
   });
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:silabilandia/core/figura/figura_3d.dart';
 import 'package:silabilandia/core/figura/figura_estado.dart';
 
 /// La figura animada de un nivel (Mono en M, Pato en P...). Son 5 capas SVG
 /// apiladas (`assets/figuras/<nivel>/<capa>.svg`) que se animan por separado.
 /// Si el nivel no tiene SVG no se dibuja nada; con "reducir movimiento" queda
-/// quieta.
+/// quieta. Los niveles de [kNiveles3d] usan en su lugar el personaje 3D
+/// ([Figura3d]) y dejan los SVG de respaldo.
 class LevelFigure extends StatelessWidget {
   const LevelFigure({
     required this.levelId,
@@ -41,24 +43,32 @@ class LevelFigure extends StatelessWidget {
       return reduce ? svg : _animada(nombre, svg);
     }
 
+    final capas = SizedBox.square(
+      dimension: size,
+      child: Stack(
+        children: [
+          for (final n in const [
+            'cuerpo',
+            'brazo_izq',
+            'brazo_der',
+            'cabeza',
+            'ojos',
+          ])
+            capa(n),
+        ],
+      ),
+    );
     return Semantics(
       label: etiqueta,
       excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: size,
-        child: Stack(
-          children: [
-            for (final n in const [
-              'cuerpo',
-              'brazo_izq',
-              'brazo_der',
-              'cabeza',
-              'ojos',
-            ])
-              capa(n),
-          ],
-        ),
-      ),
+      child: kNiveles3d.contains(levelId)
+          ? Figura3d(
+              levelId: levelId,
+              estado: estado,
+              size: size,
+              respaldo: capas,
+            )
+          : capas,
     );
   }
 

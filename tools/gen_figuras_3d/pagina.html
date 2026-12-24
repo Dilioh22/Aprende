@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
+<script type="module">
+import { ESTADOS, PERSONAJES, pose } from './poses.js';
+const q = new URLSearchParams(location.search);
+const N = +q.get('px') || 320, SS = 3, M = N * SS;
+const avisa = (ruta, cuerpo) => fetch(ruta, { method: 'POST', body: cuerpo });
+try {
+  const cv = document.getElementById('c'); cv.width = cv.height = N;
+  const gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
+  const VS = `#version 300 es
+  void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+  // Promedia 3x3 muestras y voltea la imagen (readPixels lee de abajo arriba).
+  const FS2 = `#version 300 es
+  precision highp float; uniform sampler2D t; out vec4 o;
+  void main(){ ivec2 b=ivec2(gl_FragCoord.x,${N}.-gl_FragCoord.y)*${SS}; vec4 s=vec4(0.);
+    for(int i=0;i<${SS * SS};i++) s+=texelFetch(t,b+ivec2(i%${SS},i/${SS}),0);
+    s/=${SS * SS}.; o=vec4(s.a>0.?s.rgb/s.a:vec3(0.),s.a); }`;
+  const prog = (fs) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+      const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x));
+      gl.attachShader(p, x);
+    }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    return p;
+  };
+  const fbo = (n) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, n, n);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return { t, f };
+  };
+  const g = fbo(M), s = fbo(N), p2 = prog(FS2);
+  const glsl = await (await fetch('escena.glsl')).text();
+  const niveles = (q.get('niveles') || 'v,m,p').split(',');
+  const pedidos = (q.get('estados') || Object.keys(ESTADOS).join()).split(',');
+  const muestras = +q.get('muestras') || 0; // >0: solo unas fotos por estado
+  const buf = new Uint8Array(N * N * 4);
+  for (const nivel of niveles) {
+    const pj = PERSONAJES[nivel], p = prog(`#version 300 es\n#define PJ ${pj}\n${glsl}`);
+    const U = (n) => gl.getUniformLocation(p, n);
+    for (const estado of pedidos) {
+      const { seg, fps } = ESTADOS[estado], total = muestras || Math.round(seg * fps);
+      for (let i = 0; i < total; i++) {
+        // El reposo es un ciclo; los demás llegan justo a la pose final.
+        const u = i / (estado === 'reposo' || muestras ? total : total - 1), P = pose(pj, estado, u);
+        gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, g.f); gl.viewport(0, 0, M, M);
+        gl.uniform2f(U('uRes'), M, M); gl.uniform4f(U('uRaiz'), P.x, P.y, P.giro, P.lado);
+        gl.uniform1f(U('uAplaste'), P.aplaste); gl.uniform3fv(U('uCabeza'), P.cab);
+        for (const [n, v] of [['uCodo', P.codo], ['uMano', P.mano], ['uPie', P.pie], ['uAla', P.ala], ['uCola', P.colaPts]]) gl.uniform3fv(U(n), v.flat());
+        gl.uniform1f(U('uParpadeo'), Math.min(1, P.parpadeo)); gl.uniform1f(U('uFeliz'), P.feliz);
+        gl.uniform1f(U('uBoca'), P.boca); gl.uniform1f(U('uCeja'), P.ceja);
+        // Por franjas, para no acaparar la tarjeta gráfica del equipo.
+        gl.enable(gl.SCISSOR_TEST);
+        for (let y = 0; y < M; y += M / 6) { gl.scissor(0, y, M, M / 6); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); }
+        gl.disable(gl.SCISSOR_TEST);
+        gl.useProgram(p2); gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.viewport(0, 0, N, N);
+        gl.bindTexture(gl.TEXTURE_2D, g.t); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.readPixels(0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        await avisa(`/cuadro?n=${nivel}&e=${estado}&i=${i}&de=${total}`, buf.slice());
+      }
+    }
+  }
+  await avisa('/fin', 'ok');
+} catch (e) { await avisa('/fin', String(e.stack || e)); }
+</script>
