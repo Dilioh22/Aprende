@@ -751,5 +751,384 @@
     "texto": "tú"
    }
   ]
+ },
+ "tilde_ma_me_mi_mo_mu": {
+  "texto": "má mé mí mó mú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "má"
+   },
+   {
+    "inicio": 460.708,
+    "texto": "mé"
+   },
+   {
+    "inicio": 710.708,
+    "texto": "mí"
+   },
+   {
+    "inicio": 907.125,
+    "texto": "mó"
+   },
+   {
+    "inicio": 1121.416,
+    "texto": "mú"
+   }
+  ]
+ },
+ "tilde_pa_pe_pi_po_pu": {
+  "texto": "pá pé pí pó pú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "pá"
+   },
+   {
+    "inicio": 371.416,
+    "texto": "pé"
+   },
+   {
+    "inicio": 657.125,
+    "texto": "pí"
+   },
+   {
+    "inicio": 978.583,
+    "texto": "pó"
+   },
+   {
+    "inicio": 1478.583,
+    "texto": "pú"
+   }
+  ]
+ },
+ "tilde_la_la_la_la_la_la": {
+  "texto": "lá lá lá lá lá lá",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "lá"
+   },
+   {
+    "inicio": 442.875,
+    "texto": "lá"
+   },
+   {
+    "inicio": 657.125,
+    "texto": "lá"
+   },
+   {
+    "inicio": 871.416,
+    "texto": "lá"
+   },
+   {
+    "inicio": 1067.875,
+    "texto": "lá"
+   },
+   {
+    "inicio": 1264.291,
+    "texto": "lá"
+   }
+  ]
+ },
+ "tilde_sa_se_si_so_su": {
+  "texto": "sá sé sí só sú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "sá"
+   },
+   {
+    "inicio": 514.291,
+    "texto": "sé"
+   },
+   {
+    "inicio": 817.875,
+    "texto": "sí"
+   },
+   {
+    "inicio": 1067.875,
+    "texto": "só"
+   },
+   {
+    "inicio": 1282.125,
+    "texto": "sú"
+   }
+  ]
+ },
+ "tilde_ga_go_gu_ga_gu": {
+  "texto": "gá gó gú gá gú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "gá"
+   },
+   {
+    "inicio": 550,
+    "texto": "gó"
+   },
+   {
+    "inicio": 889.291,
+    "texto": "gú"
+   },
+   {
+    "inicio": 1210.708,
+    "texto": "gá"
+   },
+   {
+    "inicio": 1460.708,
+    "texto": "gú"
+   }
+  ]
+ },
+ "tilde_an_en_in_on_un": {
+  "texto": "án én ín ón ún",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "án"
+   },
+   {
+    "inicio": 425,
+    "texto": "én"
+   },
+   {
+    "inicio": 657.125,
+    "texto": "ín"
+   },
+   {
+    "inicio": 889.291,
+    "texto": "ón"
+   },
+   {
+    "inicio": 1103.583,
+    "texto": "ún"
+   }
+  ]
+ },
+ "tilde_al_el_il_ol_ul": {
+  "texto": "ál él íl ól úl",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "ál"
+   },
+   {
+    "inicio": 425,
+    "texto": "él"
+   },
+   {
+    "inicio": 657.125,
+    "texto": "íl"
+   },
+   {
+    "inicio": 907.125,
+    "texto": "ól"
+   },
+   {
+    "inicio": 1121.416,
+    "texto": "úl"
+   }
+  ]
+ },
+ "tilde_sol_sol_sol_sol_sol": {
+  "texto": "sól sól sól sól sól",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "sól"
+   },
+   {
+    "inicio": 621.416,
+    "texto": "sól"
+   },
+   {
+    "inicio": 1032.125,
+    "texto": "sól"
+   },
+   {
+    "inicio": 1425,
+    "texto": "sól"
+   },
+   {
+    "inicio": 1800,
+    "texto": "sól"
+   }
+  ]
+ },
+ "tilde_as_es_is_os_us": {
+  "texto": "ás és ís ós ús",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "ás"
+   },
+   {
+    "inicio": 460.708,
+    "texto": "és"
+   },
+   {
+    "inicio": 710.708,
+    "texto": "ís"
+   },
+   {
+    "inicio": 942.875,
+    "texto": "ós"
+   },
+   {
+    "inicio": 1175,
+    "texto": "ús"
+   }
+  ]
+ },
+ "tilde_ar_er_ir_or_ur": {
+  "texto": "ár ér ír ór úr",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "ár"
+   },
+   {
+    "inicio": 425,
+    "texto": "ér"
+   },
+   {
+    "inicio": 621.416,
+    "texto": "ír"
+   },
+   {
+    "inicio": 853.583,
+    "texto": "ór"
+   },
+   {
+    "inicio": 1103.583,
+    "texto": "úr"
+   }
+  ]
+ },
+ "tilde_tra_tre_tri_tro_tru": {
+  "texto": "trá tré trí tró trú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "trá"
+   },
+   {
+    "inicio": 407.125,
+    "texto": "tré"
+   },
+   {
+    "inicio": 728.583,
+    "texto": "trí"
+   },
+   {
+    "inicio": 1032.125,
+    "texto": "tró"
+   },
+   {
+    "inicio": 1300,
+    "texto": "trú"
+   }
+  ]
+ },
+ "tilde_bla_ble_bli_blo_blu": {
+  "texto": "blá blé blí bló blú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "blá"
+   },
+   {
+    "inicio": 532.125,
+    "texto": "blé"
+   },
+   {
+    "inicio": 871.416,
+    "texto": "blí"
+   },
+   {
+    "inicio": 1192.875,
+    "texto": "bló"
+   },
+   {
+    "inicio": 1514.291,
+    "texto": "blú"
+   }
+  ]
+ },
+ "tilde_cla_cla_cla_cla_cla": {
+  "texto": "clá clá clá clá clá",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "clá"
+   },
+   {
+    "inicio": 407.125,
+    "texto": "clá"
+   },
+   {
+    "inicio": 710.708,
+    "texto": "clá"
+   },
+   {
+    "inicio": 1014.291,
+    "texto": "clá"
+   },
+   {
+    "inicio": 1317.875,
+    "texto": "clá"
+   }
+  ]
+ },
+ "tilde_gla_gle_gli_glo_glu": {
+  "texto": "glá glé glí gló glú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "glá"
+   },
+   {
+    "inicio": 567.875,
+    "texto": "glé"
+   },
+   {
+    "inicio": 942.875,
+    "texto": "glí"
+   },
+   {
+    "inicio": 1335.708,
+    "texto": "gló"
+   },
+   {
+    "inicio": 1692.875,
+    "texto": "glú"
+   }
+  ]
+ },
+ "tilde_fra_fre_fri_fro_fru": {
+  "texto": "frá fré frí fró frú",
+  "avisos": [
+   {
+    "inicio": 121.416,
+    "texto": "frá"
+   },
+   {
+    "inicio": 496.416,
+    "texto": "fré"
+   },
+   {
+    "inicio": 800,
+    "texto": "frí"
+   },
+   {
+    "inicio": 1175,
+    "texto": "fró"
+   },
+   {
+    "inicio": 1514.291,
+    "texto": "frú"
+   }
+  ]
  }
 }
