@@ -32,6 +32,12 @@ const kListenOrderSentence = 'Escucha y ordena la frase';
 /// Instrucción hablada de Arma la palabra.
 const kOrderWord = 'Ordena la palabra';
 
+/// Instrucción hablada de la pizarra de letras.
+const kBuildWord = 'Arma la palabra';
+
+/// Lo que se dice al terminar una ronda de la pizarra.
+const kCongratulations = 'Felicitaciones';
+
 /// Instrucción hablada del juego de memoria.
 const kFindPairs = 'Busca las parejas';
 

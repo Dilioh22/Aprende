@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:silabilandia/features/board/board_screen.dart';
 import 'package:silabilandia/features/extras/player_letters.dart';
 import 'package:silabilandia/features/lesson/lesson_screen.dart';
 import 'package:silabilandia/features/map/map_screen.dart';
@@ -17,6 +18,10 @@ final router = GoRouter(
     GoRoute(
       path: '/level/:id',
       builder: (_, state) => LessonScreen(levelId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/pizarra',
+      builder: (_, _) => const PlayerLetters(child: BoardScreen()),
     ),
     GoRoute(path: '/cuentos', builder: (_, _) => const StoriesScreen()),
     GoRoute(
