@@ -7,6 +7,9 @@ void main(){
     vec2 m=mapa(ro+rd*t); if(m.x<.0004*t){toca=true;id=m.y;break;}
     t+=m.x*.8; if(t>TMAX)break;
   }
+#ifdef SIN_FONDO
+  if(!toca){ salida=vec4(0.); return; }
+#endif
   if(!toca){
     vec3 c=fondo(uv,rd);
 #ifdef MESA

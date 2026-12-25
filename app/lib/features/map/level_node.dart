@@ -21,6 +21,7 @@ class LevelNode extends StatefulWidget {
     required this.onOpen,
     required this.onLockedTap,
     this.imagePath,
+    this.art,
     super.key,
   });
 
@@ -40,10 +41,12 @@ class LevelNode extends StatefulWidget {
   /// Asset del dibujo del nivel; null muestra la etiqueta como texto.
   final String? imagePath;
 
+  /// Dibujo propio del nivel cuando no hay [imagePath] (null = la etiqueta).
+  final Widget? art;
+
   @override
   State<LevelNode> createState() => _LevelNodeState();
 }
-
 
 class _LevelNodeState extends State<LevelNode>
     with SingleTickerProviderStateMixin {
@@ -97,8 +100,8 @@ class _LevelNodeState extends State<LevelNode>
     final borderColor = done
         ? Tokens.gold
         : path != null
-            ? base
-            : Tokens.white;
+        ? base
+        : Tokens.white;
 
     final labelText = Padding(
       padding: const EdgeInsets.all(10),
@@ -143,7 +146,12 @@ class _LevelNodeState extends State<LevelNode>
           ? const Center(
               child: Icon(Icons.lock_rounded, color: Tokens.white, size: 34),
             )
-          : labelText;
+          : (widget.art == null
+                ? labelText
+                : Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: FittedBox(child: widget.art),
+                  ));
     }
 
     Widget button = Container(
@@ -230,8 +238,9 @@ class _LevelNodeState extends State<LevelNode>
                     top: LevelNode.circleTop + LevelNode.circle - 14,
                     child: Container(
                       key: const ValueKey('level-pill'),
-                      constraints:
-                          const BoxConstraints(maxWidth: LevelNode.width),
+                      constraints: const BoxConstraints(
+                        maxWidth: LevelNode.width,
+                      ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 2,
@@ -276,14 +285,14 @@ class _Stars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 3; i++)
-            Icon(
-              Icons.star_rounded,
-              size: 22,
-              color: i < count ? Tokens.accent : Tokens.whiteVeil,
-            ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < 3; i++)
+        Icon(
+          Icons.star_rounded,
+          size: 22,
+          color: i < count ? Tokens.accent : Tokens.whiteVeil,
+        ),
+    ],
+  );
 }

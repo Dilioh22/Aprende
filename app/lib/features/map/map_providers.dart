@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
+import 'package:silabilandia/domain/math/math_levels.dart';
 
 /// Id del libro que se muestra (el selector de libros llega en la fase 8).
 const currentBookId = 'silabilandia';
@@ -27,9 +28,19 @@ final currentPlayerProvider = FutureProvider<Player?>((ref) async {
 /// Progreso del jugador actual en el libro, indexado por id de nivel.
 final levelProgressProvider =
     StreamProvider.autoDispose<Map<String, LevelProgressRow>>((ref) async* {
-  final player = await ref.watch(currentPlayerProvider.future);
-  if (player == null) return;
-  yield* ref
-      .watch(progressRepositoryProvider)
-      .watchBook(player.id, currentBookId);
-});
+      final player = await ref.watch(currentPlayerProvider.future);
+      if (player == null) return;
+      yield* ref
+          .watch(progressRepositoryProvider)
+          .watchBook(player.id, currentBookId);
+    });
+
+/// Progreso del jugador actual en Matemáticas (mapa y tablas).
+final mathProgressProvider =
+    StreamProvider.autoDispose<Map<String, LevelProgressRow>>((ref) async* {
+      final player = await ref.watch(currentPlayerProvider.future);
+      if (player == null) return;
+      yield* ref
+          .watch(progressRepositoryProvider)
+          .watchBook(player.id, mathBookId);
+    });

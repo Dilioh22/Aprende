@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/avatars.dart';
 import 'package:silabilandia/core/plural.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_circle_button.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 
 /// Encabezado del mapa: título, píldoras de progreso y barra del jugador.
@@ -13,6 +14,7 @@ class MapHeader extends StatelessWidget {
     required this.levelsTotal,
     required this.stars,
     required this.points,
+    this.title = 'Sílabo Mágico',
     super.key,
   });
 
@@ -21,29 +23,40 @@ class MapHeader extends StatelessWidget {
   final int levelsTotal;
   final int stars;
   final int points;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: Tokens.s8),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              'Sílabo Mágico',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Tokens.white,
-                fontSize: Tokens.fontDisplay,
-                fontWeight: FontWeight.bold,
-                shadows: [
-                  Shadow(color: Tokens.danger, offset: Offset(0, 3)),
-                  Tokens.textShadowSoft,
-                ],
+        Row(
+          children: [
+            AppCircleButton(
+              icon: Icons.home_rounded,
+              label: 'Elegir materia',
+              color: Tokens.white,
+              onTap: () => context.go('/inicio'),
+            ),
+            const SizedBox(width: Tokens.s8),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Tokens.white,
+                    fontSize: Tokens.fontDisplay,
+                    fontWeight: FontWeight.bold,
+                    shadows: [
+                      Shadow(color: Tokens.danger, offset: Offset(0, 3)),
+                      Tokens.textShadowSoft,
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
         const SizedBox(height: Tokens.s8),
         Wrap(
@@ -112,13 +125,13 @@ class MapHeader extends StatelessWidget {
 }
 
 Widget _pillText(String text) => Text(
-      text,
-      style: const TextStyle(
-        fontWeight: FontWeight.bold,
-        fontSize: Tokens.fontSmall,
-        color: Tokens.ink,
-      ),
-    );
+  text,
+  style: const TextStyle(
+    fontWeight: FontWeight.bold,
+    fontSize: Tokens.fontSmall,
+    color: Tokens.ink,
+  ),
+);
 
 /// El número "rueda" al cambiar, como en las apps de recompensas.
 class _RollingNumber extends StatelessWidget {
@@ -128,12 +141,12 @@ class _RollingNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(end: value.toDouble()),
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 600),
-        builder: (_, v, _) => _pillText(v.round().toString()),
-      );
+    tween: Tween(end: value.toDouble()),
+    duration: MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 600),
+    builder: (_, v, _) => _pillText(v.round().toString()),
+  );
 }
 
 class _Pill extends StatelessWidget {
@@ -149,25 +162,25 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: semantics,
-        excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: Tokens.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              Tokens.shadowSoft,
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: Tokens.fontSmall)),
-              const SizedBox(width: 6),
-              child,
-            ],
-          ),
-        ),
-      );
+    label: semantics,
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: Tokens.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          Tokens.shadowSoft,
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(emoji, style: const TextStyle(fontSize: Tokens.fontSmall)),
+          const SizedBox(width: 6),
+          child,
+        ],
+      ),
+    ),
+  );
 }

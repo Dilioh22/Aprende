@@ -41,7 +41,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
 
   void _select(int id) {
     ref.read(activePlayerIdProvider.notifier).select(id);
-    context.go('/');
+    context.go('/inicio');
   }
 
   Future<void> _create() async {
@@ -176,7 +176,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
             OptionButton(
               label: 'Volver al mapa',
               fontSize: Tokens.fontBody,
-              onTap: () => context.go('/'),
+              onTap: () => context.go('/inicio'),
             ),
           ],
           const SizedBox(height: Tokens.s16),

@@ -14,19 +14,24 @@ import 'package:silabilandia/features/lesson/word_image.dart';
 /// Pantalla de fin de nivel: sticker con el dibujo, estrellas, puntos y botones.
 class ResultView extends StatefulWidget {
   const ResultView({
-    required this.level,
-    required this.book,
     required this.result,
     required this.hasNext,
     required this.onMap,
     required this.onRepeat,
     required this.onNext,
+    this.level,
+    this.book,
+    this.sticker,
     this.closing = LevelClosing.none,
     super.key,
   });
 
-  final Book book;
-  final Level level;
+  /// Libro y nivel de Español: de ahí sale el sticker ganado.
+  final Book? book;
+  final Level? level;
+
+  /// Dibujo que se muestra en vez del sticker de un libro.
+  final Widget? sticker;
   final LevelResult result;
   final bool hasNext;
   final VoidCallback onMap;
@@ -57,15 +62,23 @@ class _ResultViewState extends State<ResultView> {
   Widget build(BuildContext context) {
     final result = widget.result;
     final reduce = MediaQuery.of(context).disableAnimations;
-    final word = levelIconWord(widget.level, widget.book.imagenes);
+    final book = widget.book;
+    final level = widget.level;
+    final word = book == null || level == null
+        ? null
+        : levelIconWord(level, book.imagenes);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Tokens.s24),
         child: Column(
           children: [
+            if (widget.sticker case final sticker?) ...[
+              sticker,
+              const SizedBox(height: Tokens.s16),
+            ],
             if (word != null) ...[
               WordImage(
-                book: widget.book,
+                book: book!,
                 word: word,
                 size: 130,
                 borderColor: Tokens.rimAmber,
@@ -121,11 +134,13 @@ class _ResultViewState extends State<ResultView> {
                 color: Tokens.ink,
               ),
             ),
-            const SizedBox(height: Tokens.s8),
-            const Text(
-              '¡Ganaste un sticker!',
-              style: TextStyle(fontSize: Tokens.fontBody, color: Tokens.ink),
-            ),
+            if (widget.sticker == null) ...[
+              const SizedBox(height: Tokens.s8),
+              const Text(
+                '¡Ganaste un sticker!',
+                style: TextStyle(fontSize: Tokens.fontBody, color: Tokens.ink),
+              ),
+            ],
             const SizedBox(height: Tokens.s24),
             Wrap(
               alignment: WrapAlignment.center,

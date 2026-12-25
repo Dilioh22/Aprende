@@ -24,7 +24,7 @@ class ExtrasBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: _Entry(
+              child: ExtrasEntry(
                 emoji: '🧩',
                 label: 'Pizarra',
                 color: Tokens.optionColors[1],
@@ -33,7 +33,7 @@ class ExtrasBar extends StatelessWidget {
             ),
             const SizedBox(width: Tokens.s8),
             Expanded(
-              child: _Entry(
+              child: ExtrasEntry(
                 emoji: '📖',
                 label: 'Cuentos',
                 color: Tokens.optionColors[3],
@@ -42,7 +42,7 @@ class ExtrasBar extends StatelessWidget {
             ),
             const SizedBox(width: Tokens.s8),
             Expanded(
-              child: _Entry(
+              child: ExtrasEntry(
                 emoji: '🎵',
                 label: 'Canciones',
                 color: Tokens.optionColors[4],
@@ -56,12 +56,14 @@ class ExtrasBar extends StatelessWidget {
   );
 }
 
-class _Entry extends StatelessWidget {
-  const _Entry({
+/// Botón grande de la barra del mapa.
+class ExtrasEntry extends StatelessWidget {
+  const ExtrasEntry({
     required this.emoji,
     required this.label,
     required this.color,
     required this.onTap,
+    super.key,
   });
 
   final String emoji;

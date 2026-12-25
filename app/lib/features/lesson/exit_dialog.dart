@@ -16,7 +16,7 @@ import 'package:silabilandia/features/lesson/phrases.dart';
 Future<bool> confirmExitLesson(
   BuildContext context,
   SpeechService speech, {
-  required Level level,
+  Level? level,
 }) async {
   unawaited(speech.speak(kExitQuestion));
   final result = await showDialog<bool>(
@@ -30,7 +30,8 @@ Future<bool> confirmExitLesson(
 class _ExitDialog extends StatelessWidget {
   const _ExitDialog({required this.level});
 
-  final Level level;
+  /// Nivel de Español, para mostrar su figura.
+  final Level? level;
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -44,11 +45,11 @@ class _ExitDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (level.figura != null)
+            if (level?.figura case final figura?)
               LevelFigure(
-                levelId: level.id,
+                levelId: level!.id,
                 estado: FiguraEstado.reposo,
-                etiqueta: level.figura!.nombre,
+                etiqueta: figura.nombre,
                 size: 110,
               )
             else

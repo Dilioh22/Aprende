@@ -37,3 +37,11 @@ Juego para niños que aprenden a leer **sílaba por sílaba**, en español, con 
 - El resumen sale de la tabla `attempts`: una fila por sílaba reconocida en "Escucha y toca" y "Arma la palabra", con si acertó a la primera. Las reglas (domina, le cuesta) están en `lib/domain/syllable_stats.dart`. Cada lección repasa hasta 2 sílabas difíciles de otros niveles.
 - El tipo de letra se guarda por jugador en `app_prefs`. Todo texto que el niño lee (sílaba, palabra, frase) debe usar `LetterText`, o `letters: true` en `OptionButton` y `DashedSlots`.
 - Si cambian las `silabas` o el `trazo` de `niveles.json`: `python tools/gen_trazos/generar.py` (la cursiva se guarda por palabras; `trace_checker_test` avisa si falta alguna).
+
+## Matemáticas
+- La app abre en `/inicio` (Español o Matemáticas). Español sigue en `/`; Matemáticas está en `/matematicas`, sus lecciones en `/mate/:id` y las tablas en `/tablas` y `/tabla/:n`.
+- 8 mundos en `app/lib/domain/math/math_levels.dart`: números del 1 al 5, hasta el 10 (y el 0), contar figuras y objetos, hasta el 20, sumar, restar, multiplicar y dividir. El primer nivel de cada mundo está siempre abierto; los demás se abren en orden.
+- Los ejercicios se arman al azar en `math_generator.dart`. Conocer un número es enseñanza y no da puntos.
+- El progreso se guarda con el libro `matematicas`, aparte del de Español.
+- Todo es 3D: los números y signos son letras de `app/assets/letras/`, y los 14 objetos salen de `tools/gen_figuras_3d/objetos.js` a `app/assets/numeros/`.
+- Las frases están en `math_speech.dart`. Al cambiar una: `ACTUALIZAR=1 flutter test test/math_speech_test.dart` y luego `node generar.mjs` en `tools/gen_voz`.

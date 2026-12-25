@@ -12,7 +12,8 @@ import 'package:silabilandia/core/theme/tokens.dart';
 const String kLetras3d =
     'abcdefghijklmnopqrstuvwxyzñáéíóúü'
     'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚÜ'
-    '.,¡!¿?';
+    '.,¡!¿?'
+    '0123456789+−×÷=';
 
 /// Hoja con los cuadros de la [letra].
 String rutaLetra3d(String letra) {

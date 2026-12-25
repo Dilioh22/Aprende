@@ -35,7 +35,7 @@ void main() {
       initialLocation: '/players',
       routes: [
         GoRoute(
-          path: '/',
+          path: '/inicio',
           builder: (_, _) => const Scaffold(body: Text('MAPA')),
         ),
         GoRoute(path: '/players', builder: (_, _) => const PlayersScreen()),

@@ -1,5 +1,6 @@
 // Dibuja las escenas en ciclo (portadas y dibujos de palabras) como WebP.
 //   node escenas.mjs [--escenas mundo1,uva]            los clips, en app/assets
+//   node escenas.mjs --escenas contar_pato         las figuras de contar (objetos.js)
 //   node escenas.mjs --hoja hoja.png [--muestras 3]    solo fotos para revisar
 import { mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,7 +20,7 @@ const r = await dibuja('escenas.html', { muestras, escenas }, async ({ n, i, de 
   if (+i === 0) {
     while (comprimiendo.size >= 4) await Promise.race(comprimiendo);
     archivo = join(activos, e.salida); mkdirSync(dirname(archivo), { recursive: true });
-    actual = ffmpeg(e.w, e.h, e.fps, ['-c:v', 'libwebp_anim', '-pix_fmt', 'yuv420p', '-quality', calidad, '-compression_level', '4', '-loop', '0', archivo]);
+    actual = ffmpeg(e.w, e.h, e.fps, e.hoja ? ['-vf', 'tile=4x3', '-c:v', 'libwebp', '-pix_fmt', 'yuva420p', '-quality', '82', '-compression_level', '6', '-frames:v', '1', archivo] : ['-c:v', 'libwebp_anim', '-pix_fmt', 'yuv420p', '-quality', calidad, '-compression_level', '4', '-loop', '0', archivo]);
   }
   actual.stdin.write(datos);
   if (+i === de - 1) {

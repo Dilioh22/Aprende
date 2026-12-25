@@ -7,20 +7,36 @@ import 'package:silabilandia/features/lesson/lesson_hud.dart';
 import 'package:silabilandia/features/lesson/phrases.dart';
 
 /// Lo que cada vista necesita del exterior.
-class ActivityContext {
+class ActivityContext extends LessonContext {
   const ActivityContext({
     required this.book,
     required this.level,
-    required this.speech,
-    required this.hud,
-    required this.onMistake,
-    required this.onDone,
-    this.onCheer,
+    required super.speech,
+    required super.hud,
+    required super.onMistake,
+    required super.onDone,
+    super.onCheer,
     this.onSyllable,
   });
 
   final Book book;
   final Level level;
+
+  /// Se llama una vez por cada sílaba que el niño tuvo que reconocer, con si
+  /// acertó a la primera (alimenta el resumen para padres y el repaso).
+  final void Function(String syllable, {required bool correct})? onSyllable;
+}
+
+/// Voz, globo y avisos de una lección, sea de Español o de Matemáticas.
+class LessonContext {
+  const LessonContext({
+    required this.speech,
+    required this.hud,
+    required this.onMistake,
+    required this.onDone,
+    this.onCheer,
+  });
+
   final SpeechService speech;
 
   /// Mensaje del globo y altavoz del escenario de la lección.
@@ -35,10 +51,6 @@ class ActivityContext {
   /// Se llama en los aciertos parciales (p. ej. cada letra trazada), para que
   /// la figura del nivel los celebre.
   final VoidCallback? onCheer;
-
-  /// Se llama una vez por cada sílaba que el niño tuvo que reconocer, con si
-  /// acertó a la primera (alimenta el resumen para padres y el repaso).
-  final void Function(String syllable, {required bool correct})? onSyllable;
 
   void say(String text) => unawaited(speech.speak(text));
 

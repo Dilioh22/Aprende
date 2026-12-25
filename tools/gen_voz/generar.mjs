@@ -63,6 +63,9 @@ function recolectar() {
   );
   const silabas = new Set();
   const palabras = new Set();
+  // Matemáticas (la lista sale de app/test/math_speech_test.dart).
+  for (const t of JSON.parse(readFileSync(join(aquí, 'textos_matematicas.json'), 'utf8')))
+    (t.includes(' ') ? textos : palabras).add(t);
   for (const n of libro.niveles) {
     for (const s of n.silabas ?? []) silabas.add(s);
     for (const p of n.palabras ?? []) palabras.add(p);

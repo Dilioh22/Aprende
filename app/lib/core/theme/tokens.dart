@@ -9,6 +9,7 @@ abstract final class Tokens {
   static const grassLight = Color(0xFF9BE37A);
   static const accent = Color(0xFFFFB703);
   static const ink = Color(0xFF3B2F2F);
+
   /// Rojo de error, más oscuro que `optionColors[2]` para no confundirse con
   /// una opción normal.
   static const danger = Color(0xFFA81C2B);
@@ -26,8 +27,10 @@ abstract final class Tokens {
   // Colores semánticos (antes repetidos por las pantallas)
   /// Borde ámbar claro de las tarjetas de palabra/imagen.
   static const rimAmber = Color(0xFFFFE08A);
+
   /// Relleno crema-ámbar de huecos y chips.
   static const amberFill = Color(0xFFFFF8DC);
+
   /// Azul de acción (botones de volver / siguiente).
   static const blueAction = Color(0xFF2F6FE0);
   static const successLight = Color(0xFF6FD882);
@@ -35,6 +38,7 @@ abstract final class Tokens {
   static const lockedGrey = Color(0xFFB8B8B8);
   static const glowYellow = Color(0xFFFFF3B0);
   static const tracePhrase = Color(0xFFD9D9D9);
+
   /// Blanco translúcido (estrella sin ganar).
   static const whiteVeil = Color(0x66FFFFFF);
 
@@ -80,23 +84,37 @@ abstract final class Tokens {
   static const shadowS = BoxShadow(color: Colors.black26, offset: Offset(0, 3));
   static const shadowM = BoxShadow(color: Colors.black26, offset: Offset(0, 4));
   static const shadowL = BoxShadow(color: Colors.black26, offset: Offset(0, 5));
-  static const shadowXL = BoxShadow(color: Colors.black26, offset: Offset(0, 8));
+  static const shadowXL = BoxShadow(
+    color: Colors.black26,
+    offset: Offset(0, 8),
+  );
+
   /// Sombra suave de píldoras claras.
-  static const shadowSoft = BoxShadow(color: Colors.black12, offset: Offset(0, 3));
+  static const shadowSoft = BoxShadow(
+    color: Colors.black12,
+    offset: Offset(0, 3),
+  );
+
   /// Sombra difusa de tarjetas blancas.
   static const shadowCard = BoxShadow(
     color: Colors.black12,
     blurRadius: 10,
     offset: Offset(0, 4),
   );
+
   /// Sombra de una ficha mientras se arrastra.
   static const shadowDrag = BoxShadow(
     color: Colors.black38,
     blurRadius: 12,
     offset: Offset(0, 12),
   );
+
   /// Sombra de los círculos del mapa de niveles.
-  static const shadowNode = BoxShadow(color: Color(0x40000000), offset: Offset(0, 6));
+  static const shadowNode = BoxShadow(
+    color: Color(0x40000000),
+    offset: Offset(0, 6),
+  );
+
   /// Sombras de texto.
   static const textShadow = Shadow(color: Colors.black38, offset: Offset(0, 2));
   static const textShadowSoft = Shadow(
@@ -138,6 +156,10 @@ abstract final class Tokens {
   static const fontBig = 40.0;
   static const fontHero = 48.0;
 
+  /// Números de Matemáticas: opciones, cuentas y el que se presenta.
+  static const fontNumber = 44.0;
+  static const fontNumberHero = 120.0;
+
   // Accesibilidad: objetivo táctil mínimo
   static const minTouch = 64.0;
 
@@ -145,7 +167,8 @@ abstract final class Tokens {
   static double contrast(Color a, Color b) {
     final la = a.computeLuminance();
     final lb = b.computeLuminance();
-    return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
+    return (la > lb ? la + 0.05 : lb + 0.05) /
+        (la > lb ? lb + 0.05 : la + 0.05);
   }
 
   /// Texto legible sobre [bg]: blanco o tinta, el que más contraste dé.
