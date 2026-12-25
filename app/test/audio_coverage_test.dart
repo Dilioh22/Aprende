@@ -57,7 +57,6 @@ void main() {
     final needed = [
       ...fixed,
       for (final s in tutorialSpecs.values) '${s.title}. ${s.text}',
-      'Felicitaciones',
       'Muy bien',
       'no',
       kTryAgain,
@@ -69,6 +68,8 @@ void main() {
       kTapWord,
       kListenOrderSentence,
       kOrderWord,
+      kBuildWord,
+      kCongratulations,
       kFindPairs,
       kListenRepeat,
       ...allResultSpeech(),
@@ -98,6 +99,8 @@ void main() {
       kTapWord,
       kListenOrderSentence,
       kOrderWord,
+      kBuildWord,
+      kCongratulations,
       kFindPairs,
       kListenRepeat,
     ];

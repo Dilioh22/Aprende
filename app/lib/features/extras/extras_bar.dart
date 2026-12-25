@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_tile.dart';
 
-/// Barra fija del mapa con la entrada a los cuentos y las canciones.
+/// Barra fija del mapa con la entrada a la pizarra, los cuentos y las canciones.
 class ExtrasBar extends StatelessWidget {
   const ExtrasBar({super.key});
 
@@ -25,13 +25,22 @@ class ExtrasBar extends StatelessWidget {
           children: [
             Expanded(
               child: _Entry(
+                emoji: '🧩',
+                label: 'Pizarra',
+                color: Tokens.optionColors[1],
+                onTap: () => unawaited(context.push('/pizarra')),
+              ),
+            ),
+            const SizedBox(width: Tokens.s8),
+            Expanded(
+              child: _Entry(
                 emoji: '📖',
                 label: 'Cuentos',
                 color: Tokens.optionColors[3],
                 onTap: () => unawaited(context.push('/cuentos')),
               ),
             ),
-            const SizedBox(width: Tokens.s12),
+            const SizedBox(width: Tokens.s8),
             Expanded(
               child: _Entry(
                 emoji: '🎵',
@@ -70,17 +79,19 @@ class _Entry extends StatelessWidget {
       onTap: onTap,
       child: AppTile(
         color: color,
-        height: Tokens.minTouch,
+        height: 76,
+        padding: const EdgeInsets.all(Tokens.s6),
         alignment: Alignment.center,
         shadow: Tokens.shadowS,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            '$emoji $label',
-            maxLines: 1,
+            '$emoji\n$label',
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: Tokens.fontBody,
               fontWeight: FontWeight.bold,
+              height: 1.25,
               color: Tokens.onColor(color),
             ),
           ),

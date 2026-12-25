@@ -38,6 +38,18 @@ abstract final class Tokens {
   /// Blanco translúcido (estrella sin ganar).
   static const whiteVeil = Color(0x66FFFFFF);
 
+  // Pizarra de formar palabras
+  static const boardLight = Color(0xFF3E8A6A);
+  static const boardDark = Color(0xFF246048);
+  static const boardWood = Color(0xFFD9A15C);
+  static const boardWoodDark = Color(0xFF9A6530);
+  static const boardWall = [Color(0xFFFFF1D0), Color(0xFFFFDFA8)];
+  static const boardTable = [Color(0xFFE9BC7E), Color(0xFFCB9150)];
+
+  /// Letras de la pizarra: vocales y consonantes, cada una con su color.
+  static const boardVowel = Color(0xFFFFB02E);
+  static const boardConsonant = blueAction;
+
   // Estados de la ficha de aprender (hecho / error)
   static const learnDoneBg = Color(0xFFCDECCB);
   static const learnDoneInk = Color(0xFF2E7D32);

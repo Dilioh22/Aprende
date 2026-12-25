@@ -21,6 +21,11 @@ Juego para niños que aprenden a leer **sílaba por sílaba**, en español, con 
 - Letra y melodía originales en `tools/gen_canciones/partituras.json`. `grabar.mjs` graba los versos enteros (en la PC), `cantor.py` los canta y `python generar.py` (requiere ffmpeg, numpy, pyworld y praat-parselmouth) crea los mp3 de `app/assets/canciones/`. Si se graba de nuevo un verso, hay que rehacer sus marcas en `voz/marcas.json`.
 - En cuentos y canciones, los personajes se dibujan solo en `lib/features/extras/character.dart`.
 
+## Pizarra
+- "Pizarra" (barra del mapa, `lib/features/board/`): rondas de 5 palabras que se forman arrastrando o tocando letras. Salen de `palabrasConImagen` de los niveles ya abiertos, de 3 a 6 letras; las reglas (letras de sobra, palabras con guía) están en `lib/domain/board_round.dart`. No da estrellas ni entra en el resumen para padres.
+- La pizarra y las fichas son 3D dibujado en el momento (`board_solids.dart`), sin archivos nuevos; las letras usan las hojas de `assets/letras/`.
+- "mani" está sin tilde en `niveles.json` y por eso no sale en la pizarra (`_misspelled`); al corregirla, quitarla de ahí.
+
 ## Voz
 - Audios pregenerados en `app/assets/audio/` (voz neuronal es-MX) con `tools/gen_voz/generar.mjs`; la voz del dispositivo (`flutter_tts`) es el respaldo.
 - Los cuentos anotan en `app/assets/audio/tiempos.json` cuándo suena cada palabra. Mientras una página no tenga audio, se lee palabra por palabra.
