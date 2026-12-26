@@ -66,6 +66,9 @@ function recolectar() {
   // Matemáticas (la lista sale de app/test/math_speech_test.dart).
   for (const t of JSON.parse(readFileSync(join(aquí, 'textos_matematicas.json'), 'utf8')))
     (t.includes(' ') ? textos : palabras).add(t);
+  // Juegos, Crear y Trazar (la lista sale de app/test/game_speech_test.dart).
+  for (const t of JSON.parse(readFileSync(join(aquí, 'textos_juegos.json'), 'utf8')))
+    (t.includes(' ') ? textos : palabras).add(t);
   for (const n of libro.niveles) {
     for (const s of n.silabas ?? []) silabas.add(s);
     for (const p of n.palabras ?? []) palabras.add(p);

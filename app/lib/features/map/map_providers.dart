@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
+import 'package:silabilandia/domain/create/work.dart';
+import 'package:silabilandia/domain/games/game_level.dart';
 import 'package:silabilandia/domain/math/math_levels.dart';
 
 /// Id del libro que se muestra (el selector de libros llega en la fase 8).
@@ -44,3 +46,30 @@ final mathProgressProvider =
           .watch(progressRepositoryProvider)
           .watchBook(player.id, mathBookId);
     });
+
+/// Progreso del jugador actual en Juegos.
+final gamesProgressProvider =
+    StreamProvider.autoDispose<Map<String, LevelProgressRow>>((ref) async* {
+      final player = await ref.watch(currentPlayerProvider.future);
+      if (player == null) return;
+      yield* ref
+          .watch(progressRepositoryProvider)
+          .watchBook(player.id, gamesBookId);
+    });
+
+/// Lo que el jugador actual ya trazó.
+final traceProgressProvider =
+    StreamProvider.autoDispose<Map<String, LevelProgressRow>>((ref) async* {
+      final player = await ref.watch(currentPlayerProvider.future);
+      if (player == null) return;
+      yield* ref
+          .watch(progressRepositoryProvider)
+          .watchBook(player.id, traceBookId);
+    });
+
+/// Obras del jugador actual, las más nuevas primero.
+final worksProvider = StreamProvider.autoDispose<List<Work>>((ref) async* {
+  final player = await ref.watch(currentPlayerProvider.future);
+  if (player == null) return;
+  yield* ref.watch(worksRepositoryProvider).watch(player.id);
+});

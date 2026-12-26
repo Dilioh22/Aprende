@@ -1,6 +1,7 @@
 <!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
 <script type="module">
 import { ELENCO, codigo } from './elenco.js';
+import { EMOCIONES, GENTE } from './emociones.js';
 import { ESTADOS, PERSONAJES, pose } from './poses.js';
 const q = new URLSearchParams(location.search);
 const N = +q.get('px') || 320, SS = 3, M = N * SS;
@@ -41,24 +42,31 @@ try {
   const pedidos = (q.get('estados') || Object.keys(ESTADOS).join()).split(',');
   const muestras = +q.get('muestras') || 0; // >0: solo unas fotos por estado
   const buf = new Uint8Array(N * N * 4);
+  const emociones = q.get('emociones') === '1';
   const malos = [];
   for (const nivel of niveles) {
    try {
-    const pj = PERSONAJES[nivel] ?? ELENCO[nivel].pose ?? {};
-    const [antes, despues] = ELENCO[nivel] ? codigo(nivel) : [`#define PJ ${pj}\n`, ''];
-    const p = prog(`#version 300 es\n${base}${antes}${ELENCO[nivel] ? elenco : trio}${despues}${brillo}${luz}`);
+    const ficha = emociones ? GENTE[nivel] : ELENCO[nivel];
+    const pj = ficha ? ficha.pose ?? {} : PERSONAJES[nivel];
+    const [antes, despues] = ficha ? codigo(nivel, ficha) : [`#define PJ ${pj}\n`, ''];
+    const p = prog(`#version 300 es\n${emociones ? '#define GESTO\n' : ''}${base}${antes}${ficha ? elenco : trio}${despues}${brillo}${luz}`);
     const U = (n) => gl.getUniformLocation(p, n);
     for (const estado of pedidos) {
-      const { seg, fps } = ESTADOS[estado], total = muestras || Math.round(seg * fps);
+      const emocion = emociones && EMOCIONES[estado], { seg, fps } = emocion || ESTADOS[estado], total = muestras || Math.round(seg * fps);
       for (let i = 0; i < total; i++) {
         // El reposo es un ciclo; los demás llegan justo a la pose final.
-        const u = i / (estado === 'reposo' || muestras ? total : total - 1), P = pose(pj, estado, u);
+        const u = i / (estado === 'reposo' || emocion || muestras ? total : total - 1), P = emocion ? pose(pj, 'reposo', u, emocion.cuerpo) : pose(pj, estado, u);
         gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, g.f); gl.viewport(0, 0, M, M);
         gl.uniform2f(U('uRes'), M, M); gl.uniform4f(U('uRaiz'), P.x, P.y, P.giro, P.lado);
         gl.uniform1f(U('uAplaste'), P.aplaste); gl.uniform3fv(U('uCabeza'), P.cab);
         for (const [n, v] of [['uHom', P.hom], ['uCodo', P.codo], ['uMano', P.mano], ['uPie', P.pie], ['uAla', P.ala], ['uCola', P.colaPts]]) gl.uniform3fv(U(n), v.flat());
         gl.uniform1f(U('uParpadeo'), Math.min(1, P.parpadeo)); gl.uniform1f(U('uFeliz'), P.feliz);
         gl.uniform1f(U('uBoca'), P.boca); gl.uniform1f(U('uCeja'), P.ceja);
+        if (emocion) {
+          const { boca = [0, 0, 0], ceja, ojo = 1, lagrima = 0, rubor = 0 } = emocion.gesto;
+          gl.uniform3fv(U('uGesto'), boca); gl.uniform2fv(U('uCejas'), ceja);
+          gl.uniform3f(U('uCara'), ojo, lagrima ? (u + .4) % 1 : -1, rubor);
+        }
         // Por franjas, para no acaparar la tarjeta gráfica del equipo.
         gl.enable(gl.SCISSOR_TEST);
         for (let y = 0; y < M; y += M / 6) { gl.scissor(0, y, M, M / 6); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); }

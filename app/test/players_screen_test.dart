@@ -39,6 +39,11 @@ void main() {
           builder: (_, _) => const Scaffold(body: Text('MAPA')),
         ),
         GoRoute(path: '/players', builder: (_, _) => const PlayersScreen()),
+        GoRoute(
+          path: '/areas/:player',
+          builder: (_, s) =>
+              Scaffold(body: Text('ÁREAS ${s.pathParameters['player']}')),
+        ),
       ],
     );
     return ProviderScope(
@@ -82,12 +87,16 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '  Ana ');
     await tester.tap(find.text('¡Listo!'));
-    await pumpUntil(tester, find.text('MAPA'));
-
-    expect(find.text('MAPA'), findsOneWidget);
+    // Al crear un perfil se eligen sus áreas; al cerrar queda el inicio.
+    await pumpUntil(tester, find.textContaining('ÁREAS'));
     final rows = await tester.runAsync(() => db.select(db.players).get());
+    expect(find.text('ÁREAS ${rows!.single.id}'), findsOneWidget);
+    GoRouter.of(tester.element(find.textContaining('ÁREAS'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('MAPA'), findsOneWidget);
     expect(rows, hasLength(1));
-    expect(rows!.single.name, 'Ana');
+    expect(rows.single.name, 'Ana');
     expect(rows.single.avatar, 'lalo');
     await disposeApp(tester);
   });
@@ -156,10 +165,14 @@ void main() {
 
   testWidgets('con varios jugadores pregunta quién juega', (tester) async {
     await tester.runAsync(() async {
-      await db.into(db.players).insert(
+      await db
+          .into(db.players)
+          .insert(
             PlayersCompanion.insert(name: 'Ana', avatar: 'lalo'),
           );
-      await db.into(db.players).insert(
+      await db
+          .into(db.players)
+          .insert(
             PlayersCompanion.insert(name: 'Beto', avatar: 'gato'),
           );
     });
@@ -175,15 +188,20 @@ void main() {
     await disposeApp(tester);
   });
 
-  Future<List<int>> seedTwo(WidgetTester tester) async => (await tester.runAsync(() async {
-    final a = await db.into(db.players).insert(
-          PlayersCompanion.insert(name: 'Ana', avatar: 'lalo'),
-        );
-    final b = await db.into(db.players).insert(
-          PlayersCompanion.insert(name: 'Beto', avatar: 'gato'),
-        );
-    return [a, b];
-  }))!;
+  Future<List<int>> seedTwo(WidgetTester tester) async =>
+      (await tester.runAsync(() async {
+        final a = await db
+            .into(db.players)
+            .insert(
+              PlayersCompanion.insert(name: 'Ana', avatar: 'lalo'),
+            );
+        final b = await db
+            .into(db.players)
+            .insert(
+              PlayersCompanion.insert(name: 'Beto', avatar: 'gato'),
+            );
+        return [a, b];
+      }))!;
 
   testWidgets('al abrir el formulario de nombre lo dice en voz alta', (
     tester,
@@ -211,7 +229,9 @@ void main() {
     tester,
   ) async {
     final ids = await seedTwo(tester);
-    await tester.runAsync(() => PlayerRepository(db).saveActivePlayerId(ids[0]));
+    await tester.runAsync(
+      () => PlayerRepository(db).saveActivePlayerId(ids[0]),
+    );
     await start(tester, find.text('¿Quién juega?'));
     final handle = tester.ensureSemantics();
     await tester.pump();

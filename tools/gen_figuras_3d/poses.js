@@ -33,8 +33,11 @@ function brazo(M, lado, a, d, z = 0.1) {
   return { codo: [s * c[0], c[1], c[2]], mano: [s * m[0], m[1], m[2]], ala: [s * (1 - n), 0.05, n + 0.05] };
 }
 
-/** `quien` es 0, 1 o 2 (los tres primeros) o las medidas de elenco.js. */
-export function pose(quien, estado, u) {
+/**
+ * `quien` es 0, 1 o 2 (los tres primeros) o las medidas de elenco.js.
+ * `cambia(P, M, u)` ajusta la postura antes de calcular brazos y cola.
+ */
+export function pose(quien, estado, u, cambia) {
   const M = { ...MEDIDAS, ...(typeof quien === 'number' ? DEL_TRIO[quien] : quien) };
   const seg = ESTADOS[estado].seg, t = u * seg, w = 2 * PI * u;
   const P = {
@@ -90,6 +93,7 @@ export function pose(quien, estado, u) {
     P.boca = meseta(0.15, 0.3, 2.3, 2.6, t);
     P.cab[2] = -P.lado; P.cola = sin(3 * w);
   }
+  cambia?.(P, M, u);
   // Los que flotan (nube, globo) nunca se posan.
   if (M.flota) P.y += M.flota + 0.35 * M.flota * sin(w);
   const b = [0, 1].map((i) => brazo(M, i, P.a[i], P.d[i], P.z[i]));

@@ -45,3 +45,16 @@ Juego para niños que aprenden a leer **sílaba por sílaba**, en español, con 
 - El progreso se guarda con el libro `matematicas`, aparte del de Español.
 - Todo es 3D: los números y signos son letras de `app/assets/letras/`, y los 14 objetos salen de `tools/gen_figuras_3d/objetos.js` a `app/assets/numeros/`.
 - Las frases están en `math_speech.dart`. Al cambiar una: `ACTUALIZAR=1 flutter test test/math_speech_test.dart` y luego `node generar.mjs` en `tools/gen_voz`.
+
+## Juegos, Crear, Trazar y áreas
+- `/juegos` abre desde el inicio. Los juegos son Memoria, Rompecabezas, Lógica (series, sombras, el diferente y canastas), Letra inicial y Emociones: 33 niveles en `app/lib/domain/games/game_level.dart`. Todos están abiertos desde el principio.
+- Los ejercicios se arman al azar en `game_generator.dart`. En Letra inicial nunca salen juntas letras que suenan igual (b y v; c, s y z). Emociones no resta estrellas: conocer una emoción no es un examen, y en las situaciones vale cualquier cara con sentido.
+- El progreso se guarda con los libros `juegos` y `trazar`, aparte de Español y Matemáticas.
+- `/trazar` tiene las letras y los números del 0 al 9, con trazo de arcoíris sobre una hoja cuyo paisaje se colorea. Las guías salen de `tools/gen_trazos/generar.py`.
+- `/crear` tiene Mi escena, Dibujo libre, Colorear y Mis obras (hasta 24 por niño).
+- `/areas/:player` deja a un adulto elegir hasta 3 áreas, que salen primero en el inicio. Aparece al crear un perfil y se cambia en "Para padres".
+- No cambia el esquema de la base (sigue en 3): las áreas y las obras van en `app_prefs`, con las claves `areas.<id>` y `obras.<id>`, y se borran con el perfil.
+- Las portadas (`Cover`) son solo dibujo y no reciben toques; el toque es de la tarjeta que las contiene.
+- Las 18 caras de `app/assets/emociones/` salen de `node render.mjs --emociones` en `tools/gen_figuras_3d`. En Linux sin tarjeta gráfica, `CHROME` debe apuntar a un script que abra Chromium con `--no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader`.
+- Las frases están en `game_speech.dart`. Al cambiar una: `ACTUALIZAR=1 flutter test test/game_speech_test.dart` y luego `node generar.mjs` en `tools/gen_voz`.
+- Capturas de estas pantallas: `CAPTURAS=/ruta flutter test test/games_flow_test.dart`.

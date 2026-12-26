@@ -39,7 +39,10 @@ final List<Level> _mapLevels = [
 /// Mapa de Matemáticas. El primer nivel de cada mundo está siempre abierto,
 /// para que cada niño empiece por lo que le toca; los demás se abren en orden.
 class MathMapScreen extends ConsumerStatefulWidget {
-  const MathMapScreen({super.key});
+  const MathMapScreen({this.world, super.key});
+
+  /// Mundo (1 a 8) al que baja al abrir; null para seguir donde iba.
+  final int? world;
 
   @override
   ConsumerState<MathMapScreen> createState() => _MathMapScreenState();
@@ -54,13 +57,16 @@ class _MathMapScreenState extends ConsumerState<MathMapScreen> {
   void _scrollOnce(Map<String, int> stars) {
     if (_scrolled) return;
     _scrolled = true;
+    final asked = widget.world?.clamp(1, mathWorlds.length);
     var world = 0;
     for (final l in mathLevels) {
       if (stars.containsKey(l.id)) world = l.world - 1;
     }
+    if (asked != null) world = asked - 1;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _currentKeys[world].currentContext;
-      if (target == null || !target.mounted || stars.isEmpty) return;
+      if (target == null || !target.mounted) return;
+      if (stars.isEmpty && (asked ?? 1) == 1) return;
       final reduce = MediaQuery.disableAnimationsOf(target);
       unawaited(
         Scrollable.ensureVisible(
@@ -211,7 +217,7 @@ class _MathMapScreenState extends ConsumerState<MathMapScreen> {
   }
 }
 
-/// Entrada a las tablas, siempre a la vista.
+/// Entrada a las tablas y a trazar números, siempre a la vista.
 class _TablesBar extends StatelessWidget {
   const _TablesBar();
 
@@ -235,6 +241,15 @@ class _TablesBar extends StatelessWidget {
                 label: 'Las tablas',
                 color: Tokens.optionColors[4],
                 onTap: () => unawaited(context.push('/tablas')),
+              ),
+            ),
+            const SizedBox(width: Tokens.s8),
+            Expanded(
+              child: ExtrasEntry(
+                emoji: '✏️',
+                label: 'Trazar',
+                color: Tokens.optionColors[3],
+                onTap: () => unawaited(context.push('/trazar?numeros=1')),
               ),
             ),
           ],

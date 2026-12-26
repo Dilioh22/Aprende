@@ -49,7 +49,10 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       final id = await ref
           .read(playerRepositoryProvider)
           .create(name: _name.text, avatar: _avatar);
-      if (mounted) _select(id);
+      if (!mounted) return;
+      _select(id);
+      // Un adulto puede elegir ya en qué enfocarse, o dejarlo para después.
+      unawaited(context.push('/areas/$id'));
     } on InvalidPlayerName {
       if (mounted) {
         setState(() => _error = 'Escribe tu nombre (hasta 20 letras)');

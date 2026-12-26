@@ -162,6 +162,8 @@ void main() {
     ))!;
     await open(tester, '/parents', find.text('Entrar'));
     await passGate(tester, find.text('Cursiva'));
+    await tester.ensureVisible(find.text('Cursiva'));
+    await tester.pump();
     await tester.tap(find.text('Cursiva'));
     await tester.pump();
     final saved = await tester.runAsync(() async {
@@ -182,6 +184,8 @@ void main() {
     });
     await open(tester, '/parents', find.text('Entrar'));
     await passGate(tester, find.text('Borrar el perfil de Ana'));
+    await tester.ensureVisible(find.text('Borrar el perfil de Ana'));
+    await tester.pump();
     await tester.tap(find.text('Borrar el perfil de Ana'));
     await until(tester, find.text('Cancelar'));
     await tester.tap(find.text('Cancelar'));
