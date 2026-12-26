@@ -159,8 +159,8 @@ export const ELENCO = {
 };
 
 /** GLSL propio de un personaje, para poner entre base.glsl y elenco.glsl. */
-export function codigo(id) {
-  const f = ELENCO[id], def = { ...f.def };
+export function codigo(id, f = ELENCO[id]) {
+  const def = { ...f.def };
   if (f.colaR) def['COLA(t)'] = `(${f.colaR})`;
   delete def.COLA;
   for (const k of ['C4', 'METAL']) if (f[k]) def[k] = H(f[k]);

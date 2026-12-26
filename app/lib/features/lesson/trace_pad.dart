@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:silabilandia/core/letters/letter_style.dart';
 import 'package:silabilandia/core/theme/app_theme.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/features/games/game_widgets.dart';
 import 'package:silabilandia/features/lesson/confetti.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 import 'package:silabilandia/features/lesson/trace_checker.dart';
@@ -195,6 +196,7 @@ class TracePainter extends CustomPainter {
     this.letters = LetterStyle.lower,
     this.missing = const [],
     this.guide,
+    this.rainbow = false,
   });
 
   final String phrase;
@@ -204,6 +206,9 @@ class TracePainter extends CustomPainter {
   final LetterStyle letters;
   final List<TraceTarget> missing;
   final List<Offset>? guide;
+
+  /// Tinta con los colores del arcoíris en vez de roja.
+  final bool rainbow;
 
   TextSpan _spanOf(int line) {
     final marked = {
@@ -255,12 +260,28 @@ class TracePainter extends CustomPainter {
       ..strokeWidth = _strokeWidthFor(fontSize)
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+    final dot = Paint()..color = Tokens.danger;
+    if (rainbow) {
+      // El color cambia a lo largo de las letras, no de todo el lienzo.
+      final wide = lines.fold(0, (m, l) => math.max(m, l.length)) * fontSize;
+      paint.shader = dot.shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: kRainbow,
+      ).createShader(
+        Rect.fromCenter(
+          center: size.center(Offset.zero),
+          width: math.min(wide * 0.6, size.width),
+          height: fontSize,
+        ),
+      );
+    }
     for (final s in strokes) {
       if (s.length == 1) {
         canvas.drawCircle(
           s.first,
           _strokeWidthFor(fontSize) / 2,
-          Paint()..color = Tokens.danger,
+          dot,
         );
       } else if (s.length > 1) {
         final path = Path()..moveTo(s.first.dx, s.first.dy);
@@ -359,6 +380,8 @@ class TracePad extends StatefulWidget {
     required this.onDone,
     this.onRetry,
     this.onLetter,
+    this.rainbow = false,
+    this.showButtons = true,
     super.key,
   });
 
@@ -370,6 +393,12 @@ class TracePad extends StatefulWidget {
 
   /// Se llama cada vez que una letra más queda hecha.
   final VoidCallback? onLetter;
+
+  /// Ver [TracePainter.rainbow].
+  final bool rainbow;
+
+  /// En falso no se ven "Borrar" ni "Listo" (al terminar).
+  final bool showButtons;
 
   @override
   State<TracePad> createState() => _TracePadState();
@@ -572,6 +601,7 @@ class _TracePadState extends State<TracePad> {
                       lines: layout.lines,
                       missing: _missing,
                       guide: _guide,
+                      rainbow: widget.rainbow,
                     ),
                     foregroundPainter: const _DashedBorderPainter(),
                   ),
@@ -585,7 +615,7 @@ class _TracePadState extends State<TracePad> {
             },
           ),
           const SizedBox(height: Tokens.s16),
-          Wrap(
+          if (widget.showButtons) Wrap(
             alignment: WrapAlignment.center,
             spacing: Tokens.s16,
             runSpacing: Tokens.s16,

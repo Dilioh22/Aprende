@@ -12,11 +12,14 @@ import 'package:silabilandia/core/widgets/friendly_error.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/providers.dart';
 import 'package:silabilandia/domain/book.dart';
+import 'package:silabilandia/domain/games/game_level.dart';
+import 'package:silabilandia/domain/math/math_levels.dart';
 import 'package:silabilandia/domain/syllable_stats.dart';
 import 'package:silabilandia/features/home/providers.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
 import 'package:silabilandia/features/parents/adult_gate.dart';
 import 'package:silabilandia/features/parents/parents_providers.dart';
+import 'package:silabilandia/features/trace_free/trace_screen.dart';
 
 const _body = TextStyle(fontSize: Tokens.fontSmall, color: Tokens.ink);
 const _title = TextStyle(
@@ -47,7 +50,7 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
       builder: (context) => AlertDialog(
         title: Text('¿Borrar el perfil de ${p.name}?'),
         content: const Text(
-          'Se borran sus estrellas, sus niveles y su resumen. '
+          'Se borran sus estrellas, sus niveles, sus obras y su resumen. '
           'No se puede deshacer.',
           style: _body,
         ),
@@ -225,12 +228,13 @@ class _Summary extends ConsumerWidget {
           title: '${avatarEmoji(player.avatar)} ${player.name}',
           children: [
             Text(
-              '${rows.length} de ${book.niveles.length} niveles completados\n'
+              'Español: ${rows.length} de ${book.niveles.length} niveles\n'
               '$stars de ${book.niveles.length * 3} estrellas',
               style: _body,
             ),
           ],
         ),
+        _OtherProgress(player: player),
         if (noData)
           _Section(
             title: 'Sílabas',
@@ -327,6 +331,101 @@ class _Summary extends ConsumerWidget {
                       ),
                     ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Matemáticas, Juegos, trazos, obras y las áreas elegidas.
+class _OtherProgress extends ConsumerWidget {
+  const _OtherProgress({required this.player});
+
+  final Player player;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final math = ref.watch(playerMathProvider(player.id)).value ?? const {};
+    final games = ref.watch(playerGamesProvider(player.id)).value ?? const {};
+    final traced = ref.watch(playerTraceProvider(player.id)).value ?? const {};
+    final works = ref.watch(playerWorksProvider(player.id)).value ?? const [];
+    final areas = ref.watch(playerAreasProvider(player.id)).value ?? const [];
+
+    String summary(int done, int total, int stars) =>
+        '$done de $total niveles, $stars de ${total * 3} estrellas';
+    int stars(Iterable<LevelProgressRow?> rows) =>
+        rows.nonNulls.fold(0, (sum, r) => sum + r.stars);
+
+    final mathRows = [for (final l in mathLevels) ?math[l.id]];
+    final tables = [
+      for (final n in kTables)
+        if (math.containsKey(tableLevelId(n))) n,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Section(
+          title: 'Matemáticas',
+          children: [
+            Text(
+              [
+                summary(mathRows.length, mathLevels.length, stars(mathRows)),
+                if (tables.isNotEmpty)
+                  'Tablas practicadas: ${tables.join(', ')}',
+              ].join('\n'),
+              style: _body,
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Juegos',
+          children: [
+            for (final g in Game.values)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Tokens.s4),
+                child: Text(
+                  '${g.title}: ${() {
+                    final all = gameLevelsOf(g);
+                    final done = [for (final l in all) ?games[l.id]];
+                    return summary(done.length, all.length, stars(done));
+                  }()}',
+                  style: _body,
+                ),
+              ),
+            Text(
+              'Letras trazadas: '
+              '${kTraceLetters.where(traced.containsKey).length} de '
+              '${kTraceLetters.length}\n'
+              'Números trazados: '
+              '${kTraceNumbers.where(traced.containsKey).length} de '
+              '${kTraceNumbers.length}\n'
+              'Obras guardadas: ${works.length}',
+              style: _body,
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Áreas para empezar',
+          children: [
+            Text(
+              areas.isEmpty
+                  ? 'Ninguna elegida. El inicio muestra todo por igual.'
+                  : areas.map((a) => a.title).join(', '),
+              style: _body,
+            ),
+            const SizedBox(height: Tokens.s8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton(
+                onPressed: () =>
+                    unawaited(context.push('/areas/${player.id}')),
+                child: Text(
+                  areas.isEmpty ? 'Elegir áreas' : 'Cambiar áreas',
+                  style: const TextStyle(fontSize: Tokens.fontSmall),
+                ),
               ),
             ),
           ],

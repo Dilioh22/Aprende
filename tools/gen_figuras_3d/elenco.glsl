@@ -71,6 +71,16 @@
 #define COLA_ID 1.
 #endif
 
+// Gestos de emociones.js: el resto de los personajes no los usa.
+#ifdef GESTO
+uniform vec3 uGesto;    // boca: curva, ancho, abertura
+uniform vec2 uCejas;    // inclinación hacia el centro, altura
+uniform vec3 uCara;     // tamaño del ojo, lágrima (0 a 1; -1 sin ella), rubor
+#define OJO_GESTO uCara.x
+#else
+#define OJO_GESTO 1.
+#endif
+
 float caja(vec3 p, vec3 b, float r){ vec3 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
 float cil(vec3 p, float R, float H, float r){ vec2 q=vec2(length(p.xz)-R,abs(p.y)-H)+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
 float cono(vec3 p, float R0, float R1, float H, float r){ // de R0 (abajo) a R1 (arriba)
@@ -179,8 +189,12 @@ vec2 mapa(vec3 pm){
 #endif
   vec3 o = a-OJO;
   o.y += uFeliz*uParpadeo*9.*o.x*o.x - uFeliz*uParpadeo*.02;
-  une(r, elip(o,vec3(OJO_R.x,mix(OJO_R.y,.017,uParpadeo),.05)), 5.);
-#ifdef CEJAS
+  une(r, elip(o,vec3(OJO_R.x*OJO_GESTO,mix(OJO_R.y*OJO_GESTO,.017,uParpadeo),.05)), 5.);
+#ifdef GESTO
+  une(r, cap(a,OJO+vec3(-.075,.165+uCejas.y-uCejas.x,-.012),OJO+vec3(.075,.165+uCejas.y+uCejas.x,-.055),.024,.018), 8.);
+  if(uCara.y>=0.){ vec3 g=a-OJO-vec3(.02,-.10-.26*uCara.y,.02-.06*uCara.y); float s=smoothstep(0.,.15,uCara.y)*(1.-smoothstep(.85,1.,uCara.y));
+    if(s>.05) une(r, smin(length(g)-.046*s,cap(g,vec3(0.),vec3(0.,.085*s,0.),.03*s,.006),.02), 16.); }
+#elif defined(CEJAS)
   une(r, cap(a,OJO+vec3(-.035,.160+uCeja*.05,-.035),OJO+vec3(.05,.151+uCeja*.035,-.07),.017,.012), 8.);
 #endif
 #ifdef PESTANAS
@@ -200,6 +214,20 @@ vec3 boca(vec3 base, vec3 h){
   }
   return c;
 }
+#ifdef GESTO
+/// Boca de un gesto: una línea hacia abajo o, abierta, un óvalo oscuro.
+vec3 bocaGesto(vec3 base, vec3 h){
+  float w=uGesto.y, k=uGesto.x, y0=BOCA.x-.02-.6*k*w*w;
+  if(uGesto.z>.01){
+    vec2 q=h.xy-vec2(0.,BOCA.x-.05); q.y-=k*q.x*q.x;
+    float d=length(q/vec2(w,.045+.075*uGesto.z))-1.;
+    vec3 in_=mix(hex(0x7A1F24),hex(0xF0787C),smoothstep(.02,-.02,length((q-vec2(0.,-.03-.06*uGesto.z))*vec2(.8,1.))-.05));
+    return mix(mix(base,TINTA,smoothstep(.16,.10,d)),in_,smoothstep(.04,-.04,d));
+  }
+  float g = abs(h.x)<w ? abs(h.y-y0-k*h.x*h.x) : length(vec2(abs(h.x)-w,h.y-(y0+k*w*w)));
+  return mix(base,TINTA,linea(g,.018));
+}
+#endif
 float disco(vec2 p, float R){ return smoothstep(.01,-.01,length(p)-R); }
 
 vec3 color(vec3 pm, float id, out float brillo, out float felpa){
@@ -227,7 +255,12 @@ vec3 color(vec3 pm, float id, out float brillo, out float felpa){
     } else c = HOCICO;
     pinta(id,p,h,a,enCab,c);
     if(enCab>.5||id>1.5){
+#ifdef GESTO
+      c = mix(c, hex(0xE23A2A), .42*max(uCara.z,0.));
+      if(h.z>.1) c = uGesto.y>0. ? bocaGesto(c,h) : boca(c,h);
+#else
       if(h.z>.1) c = boca(c,h);
+#endif
       if(id<1.5) c = mix(c, MEJILLA, step(.1,h.z)*.55*smoothstep(.09,.03,length((a.xy-vec2(OJO.x+.13,OJO.y-.15))*vec2(1.,1.25))));
     }
     return c;
@@ -264,6 +297,7 @@ vec3 color(vec3 pm, float id, out float brillo, out float felpa){
     pinta(id,p,h,a,enCab,c); return c; }
   if(id<7.5){ brillo=.2; felpa=0.; return hex(0x9A2A2C); }
   if(id<8.5){ felpa=0.; return hex(0x3A2418); }
+  if(id>15.5){ brillo=1.; felpa=0.; return hex(0x7CCBFF); }
   if(id>13.5){ brillo=.75; felpa=0.; c=METAL; pinta(id,p,h,a,enCab,c); return c; }
   brillo=.12;
   c = id<10.5?C1:id<11.5?C2:id<12.5?C3:C4;

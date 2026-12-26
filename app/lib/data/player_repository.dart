@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:silabilandia/data/db/app_database.dart';
 import 'package:silabilandia/data/settings_repository.dart';
+import 'package:silabilandia/data/works_repository.dart';
 
 /// El alias del jugador está vacío o es demasiado largo.
 class InvalidPlayerName implements Exception {
@@ -75,13 +76,17 @@ class PlayerRepository {
         );
   }
 
-  /// Borra al jugador, sus ajustes y, en cascada, todo su progreso e
+  /// Borra al jugador, sus ajustes, sus obras y, en cascada, todo su progreso e
   /// historial.
   Future<void> delete(int id) => _db.transaction(() async {
         await (_db.delete(_db.players)..where((p) => p.id.equals(id))).go();
         await (_db.delete(_db.appPrefs)
               ..where(
-                (t) => t.key.equals(SettingsRepository.letterStyleKey(id)),
+                (t) => t.key.isIn([
+                  SettingsRepository.letterStyleKey(id),
+                  SettingsRepository.areasKey(id),
+                  WorksRepository.key(id),
+                ]),
               ))
             .go();
       });

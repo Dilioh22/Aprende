@@ -8,12 +8,17 @@ import 'package:silabilandia/core/speech/speech_service.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
 import 'package:silabilandia/core/widgets/app_card.dart';
 import 'package:silabilandia/core/widgets/friendly_error.dart';
+import 'package:silabilandia/domain/games/areas.dart';
+import 'package:silabilandia/domain/games/game_speech.dart';
 import 'package:silabilandia/domain/math/math_item.dart';
 import 'package:silabilandia/domain/math/math_speech.dart';
+import 'package:silabilandia/features/areas/area_card.dart';
+import 'package:silabilandia/features/games/game_covers.dart';
 import 'package:silabilandia/features/map/map_providers.dart';
 import 'package:silabilandia/features/math/math_cover.dart';
+import 'package:silabilandia/features/parents/parents_providers.dart';
 
-/// Entrada de la app: Español o Matemáticas.
+/// Entrada de la app: las áreas elegidas, Español, Matemáticas y Juegos.
 class SubjectsScreen extends ConsumerStatefulWidget {
   const SubjectsScreen({super.key});
 
@@ -49,6 +54,7 @@ class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
     if (p == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final areas = ref.watch(playerAreasProvider(p.id)).value ?? const <Area>[];
     if (!_asked) {
       _asked = true;
       unawaited(ref.read(speechServiceProvider).speak(kChooseSubject));
@@ -79,6 +85,10 @@ class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
                     ),
                   ),
                   const SizedBox(height: Tokens.s16),
+                  if (areas.isNotEmpty) ...[
+                    _areas(areas),
+                    const SizedBox(height: Tokens.s16),
+                  ],
                   _SubjectCard(
                     name: kSpanish,
                     color: Tokens.optionColors[2],
@@ -103,6 +113,13 @@ class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
                     ),
                     onTap: () => _open(kMath, '/matematicas'),
                   ),
+                  const SizedBox(height: Tokens.s16),
+                  _SubjectCard(
+                    name: kGames,
+                    color: Tokens.optionColors[4],
+                    cover: const GamesCover(),
+                    onTap: () => _open(kGames, '/juegos'),
+                  ),
                 ],
               ),
             ),
@@ -111,6 +128,55 @@ class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
       ),
     );
   }
+
+  /// Lo que un adulto eligió, a un toque. Lo demás sigue debajo.
+  Widget _areas(List<Area> areas) => Row(
+    children: [
+      for (final (i, a) in areas.indexed) ...[
+        if (i > 0) const SizedBox(width: Tokens.s8),
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: a.title,
+            excludeSemantics: true,
+            onTap: () => _open(a.title, a.route),
+            child: GestureDetector(
+              key: ValueKey('inicio-${a.name}'),
+              onTap: () => _open(a.title, a.route),
+              child: AppCard(
+                borderColor: Tokens.white,
+                clipBehavior: Clip.antiAlias,
+                height: 128,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: AreaCover(a)),
+                    Padding(
+                      padding: const EdgeInsets.all(Tokens.s6),
+                      child: SizedBox(
+                        height: 26,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            a.title,
+                            style: const TextStyle(
+                              fontSize: Tokens.fontSmall,
+                              fontWeight: FontWeight.bold,
+                              color: Tokens.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
 
   Widget _player(String avatar, String name) => Semantics(
     button: true,
