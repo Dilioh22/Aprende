@@ -174,7 +174,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
           if (ref.watch(currentPlayerProvider).value != null) ...[
             const SizedBox(height: Tokens.s16),
             OptionButton(
-              label: 'Volver al mapa',
+              label: 'Volver',
               fontSize: Tokens.fontBody,
               onTap: () => context.go('/inicio'),
             ),

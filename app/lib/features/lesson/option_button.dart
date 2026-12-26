@@ -125,6 +125,8 @@ class _OptionButtonState extends State<OptionButton>
       // etiqueta y deja que el boton mida lo que su texto.
       child: Stack(
         clipBehavior: Clip.none,
+        // El botón mide al menos un dedo: el texto corto va en el medio.
+        alignment: Alignment.center,
         children: [
           Center(
             widthFactor: 1,

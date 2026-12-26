@@ -12,10 +12,6 @@ const kBoardMaxLetters = 6;
 /// Las primeras palabras de la ronda muestran la letra tenue en cada casilla.
 const kBoardGuidedWords = 2;
 
-/// Sin tilde en los datos ("maní"): aquí se escribe letra por letra, así que
-/// no se puede usar hasta corregirla.
-const _misspelled = {'mani'};
-
 /// Letras de sobra: las más comunes, para que no haya que descartar rarezas.
 const _extras = 'aeioulmnpstdrbcfg';
 
@@ -27,8 +23,7 @@ const _soundAlike = ['bv', 'cskzq', 'gj', 'yll', 'aá', 'eé', 'ií', 'oó', 'u�
 bool fitsBoard(String word) =>
     word.length >= 3 &&
     word.length <= kBoardMaxLetters &&
-    !word.contains(' ') &&
-    !_misspelled.contains(word);
+    !word.contains(' ');
 
 /// Elige las palabras de una ronda entre los [levels] ya abiertos, de la más
 /// corta a la más larga. Dos salen del último nivel, que es el que se está

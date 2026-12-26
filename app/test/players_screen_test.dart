@@ -207,7 +207,7 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('con un jugador activo se puede volver al mapa sin elegir', (
+  testWidgets('con un jugador activo se puede volver sin elegir', (
     tester,
   ) async {
     final ids = await seedTwo(tester);
@@ -215,8 +215,8 @@ void main() {
     await start(tester, find.text('¿Quién juega?'));
     final handle = tester.ensureSemantics();
     await tester.pump();
-    expect(find.bySemanticsLabel('Volver al mapa'), findsOneWidget);
-    await tester.tap(find.text('Volver al mapa'));
+    expect(find.bySemanticsLabel('Volver'), findsOneWidget);
+    await tester.tap(find.text('Volver'));
     await pumpUntil(tester, find.text('MAPA'));
     expect(find.text('MAPA'), findsOneWidget);
     handle.dispose();
@@ -228,7 +228,7 @@ void main() {
   ) async {
     await seedTwo(tester);
     await start(tester, find.text('¿Quién juega?'));
-    expect(find.text('Volver al mapa'), findsNothing);
+    expect(find.text('Volver'), findsNothing);
     await disposeApp(tester);
   });
 }

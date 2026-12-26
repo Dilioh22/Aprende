@@ -16,6 +16,11 @@ void main() {
     book = await BookRepository().load('silabilandia');
   });
 
+  test('maní se escribe con tilde y se puede armar', () {
+    expect(book.niveles.expand((l) => l.palabrasConImagen), contains('maní'));
+    expect(fitsBoard('maní'), isTrue);
+  });
+
   test('en cada nivel hay ronda completa, solo con lo ya abierto', () {
     for (var n = 1; n <= book.niveles.length; n++) {
       final open = book.niveles.take(n).toList();

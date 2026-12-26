@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silabilandia/core/theme/tokens.dart';
+import 'package:silabilandia/core/widgets/app_tile.dart';
 import 'package:silabilandia/features/lesson/option_button.dart';
 
 Widget _host(Widget child, {bool reduce = false}) => MaterialApp(
@@ -243,5 +244,21 @@ void main() {
       ),
     );
     handle.dispose();
+  });
+
+  testWidgets('el texto queda en el medio del botón', (tester) async {
+    for (final label in ['1', 'Escuchar']) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: OptionButton(label: label, fontSize: 20, onTap: () {}),
+          ),
+        ),
+      );
+      final button = tester.getRect(find.byType(AppTile));
+      final text = tester.getRect(find.text(label));
+      expect(text.center.dy, closeTo(button.center.dy, 1), reason: label);
+      expect(text.center.dx, closeTo(button.center.dx, 1), reason: label);
+    }
   });
 }

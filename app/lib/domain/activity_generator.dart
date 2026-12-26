@@ -6,6 +6,21 @@ import 'package:silabilandia/domain/memory_pairs.dart';
 import 'package:silabilandia/domain/syllabifier.dart';
 import 'package:silabilandia/domain/syllable_stats.dart';
 
+/// Cómo suena una sílaba, para no ofrecer juntas dos que se oyen igual ("ce" y
+/// "se", "ge" y "je", "va" y "ba").
+String soundOf(String syllable) => syllable
+    .replaceAll('ch', 'C')
+    .replaceAll('h', '')
+    .replaceAll('ll', 'y')
+    .replaceAll('qu', 'k')
+    .replaceAllMapped(RegExp('gu([ei])'), (m) => 'G${m[1]}')
+    .replaceAllMapped(RegExp('g([ei])'), (m) => 'j${m[1]}')
+    .replaceAllMapped(RegExp('c([ei])'), (m) => 's${m[1]}')
+    .replaceAll('c', 'k')
+    .replaceAll('z', 's')
+    .replaceAll('v', 'b')
+    .toLowerCase();
+
 /// Genera la secuencia de actividades de un nivel a partir de sus datos.
 class ActivityGenerator {
   ActivityGenerator({Random? random}) : _random = random ?? Random();
@@ -22,6 +37,12 @@ class ActivityGenerator {
   static const maxImages = 3;
   static const maxBuild = 3;
   static const maxBuildLetters = 10;
+
+  /// Opciones de "Escucha y toca", contando la correcta.
+  static const maxOptions = 4;
+
+  /// Los niveles con dos sílabas (gue/gui, que/qui…) se completan hasta aquí.
+  static const minOptions = 3;
 
   List<T> _shuffled<T>(Iterable<T> items) => items.toList()..shuffle(_random);
 
@@ -48,11 +69,10 @@ class ActivityGenerator {
       ].take(maxSyllables),
     );
     for (final s in chosen) {
-      final others = _shuffled(level.silabas.where((x) => x != s)).take(3);
       out.add(
         SyllableListenActivity(
           syllable: s,
-          options: _shuffled([s, ...others]),
+          options: _optionsFor(s, level, allLevels),
         ),
       );
     }
@@ -73,11 +93,10 @@ class ActivityGenerator {
       }
     }
     for (final e in _shuffled(homes.entries).take(maxReview)) {
-      final others = _shuffled(e.value.silabas.where((x) => x != e.key));
       out.add(
         SyllableListenActivity(
           syllable: e.key,
-          options: _shuffled([e.key, ...others.take(3)]),
+          options: _optionsFor(e.key, e.value, allLevels),
           review: true,
         ),
       );
@@ -132,5 +151,26 @@ class ActivityGenerator {
     }
 
     return out;
+  }
+
+  /// [syllable] y otras de su nivel. Si son pocas se añaden de niveles
+  /// anteriores, que el niño ya conoce y que no suenen igual a ninguna.
+  List<String> _optionsFor(String syllable, Level home, List<Level> all) {
+    final options = [
+      syllable,
+      ..._shuffled(
+        home.silabas.where((x) => x != syllable),
+      ).take(maxOptions - 1),
+    ];
+    final earlier = {
+      for (final l in all)
+        if (l.orden < home.orden) ...l.silabas.where((s) => s.length > 1),
+    };
+    for (final s in _shuffled(earlier)) {
+      if (options.length >= minOptions) break;
+      final sound = soundOf(s);
+      if (options.every((o) => soundOf(o) != sound)) options.add(s);
+    }
+    return _shuffled(options);
   }
 }

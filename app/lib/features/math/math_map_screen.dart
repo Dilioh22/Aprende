@@ -231,7 +231,7 @@ class _TablesBar extends StatelessWidget {
           children: [
             Expanded(
               child: ExtrasEntry(
-                emoji: '✖️',
+                emoji: '🧮',
                 label: 'Las tablas',
                 color: Tokens.optionColors[4],
                 onTap: () => unawaited(context.push('/tablas')),
